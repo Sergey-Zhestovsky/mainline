@@ -51,6 +51,26 @@
   --mn-learn-text: #fcb22b;
   --mn-neutral: #e1dcc9;
   --mn-on-neutral: #13110f;
+  /* Interaction states (design components.css). Washes tint outlined, text and icon buttons and
+     menu items: the text colour with 40% accent mixed in. Icon buttons have no outline, so in
+     light their wash is stronger. Field borders move toward the text colour on hover and focus. */
+  --mn-wash: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--mn-text) 60%, var(--mn-accent)) 10%,
+    transparent
+  );
+  --mn-wash-pressed: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--mn-text) 60%, var(--mn-accent)) 18%,
+    transparent
+  );
+  --mn-icon-wash: var(--mn-wash);
+  --mn-icon-wash-pressed: var(--mn-wash-pressed);
+  --mn-field-border-hover: color-mix(in srgb, var(--mn-field-border) 65%, var(--mn-text));
+  --mn-field-border-active: color-mix(in srgb, var(--mn-field-border) 35%, var(--mn-text));
+  --mn-secondary-border: color-mix(in srgb, var(--mn-accent) 55%, transparent);
+  --mn-shadow-menu: 0 16px 40px rgb(0 0 0 / 0.45);
+  --mn-shadow-toast: 0 12px 32px rgb(0 0 0 / 0.45);
   color-scheme: dark;
 }
 
@@ -89,6 +109,31 @@
   --mn-learn-text: #78500a;
   --mn-neutral: #3f5a70;
   --mn-on-neutral: #ffffff;
+  --mn-wash: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--mn-text) 25%, var(--mn-accent)) 6%,
+    transparent
+  );
+  --mn-wash-pressed: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--mn-text) 25%, var(--mn-accent)) 10%,
+    transparent
+  );
+  --mn-icon-wash: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--mn-text) 25%, var(--mn-accent)) 12%,
+    transparent
+  );
+  --mn-icon-wash-pressed: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--mn-text) 25%, var(--mn-accent)) 18%,
+    transparent
+  );
+  --mn-field-border-hover: color-mix(in srgb, var(--mn-field-border) 60%, var(--mn-accent));
+  --mn-field-border-active: color-mix(in srgb, var(--mn-field-border) 25%, var(--mn-accent));
+  --mn-secondary-border: var(--mn-accent);
+  --mn-shadow-menu: 0 16px 40px rgb(23 28 34 / 0.14);
+  --mn-shadow-toast: 0 12px 32px rgb(23 28 34 / 0.16);
   color-scheme: light;
 }
 
@@ -127,6 +172,15 @@
   --color-learn-text: var(--mn-learn-text);
   --color-neutral: var(--mn-neutral);
   --color-on-neutral: var(--mn-on-neutral);
+  --color-wash: var(--mn-wash);
+  --color-wash-pressed: var(--mn-wash-pressed);
+  --color-icon-wash: var(--mn-icon-wash);
+  --color-icon-wash-pressed: var(--mn-icon-wash-pressed);
+  --color-field-border-hover: var(--mn-field-border-hover);
+  --color-field-border-active: var(--mn-field-border-active);
+  --color-secondary-border: var(--mn-secondary-border);
+  --shadow-menu: var(--mn-shadow-menu);
+  --shadow-toast: var(--mn-shadow-toast);
 }
 
 /* Board and side colours: the same in both themes (design components.css). */
