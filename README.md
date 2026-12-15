@@ -35,7 +35,11 @@ pnpm dev
 
 ## Coding guidelines
 
-See [doc/coding-guidelines.md](doc/coding-guidelines.md). AI agents load it through [CLAUDE.md](CLAUDE.md).
+See [docs/coding-guidelines.md](docs/coding-guidelines.md). AI agents load it through [CLAUDE.md](CLAUDE.md).
+
+## Contributing
+
+Work is trunk-based: short-lived branches off `main`, one small PR each, squash-merged. Branch names, commit style and the release flow are in [docs/git-workflow.md](docs/git-workflow.md).
 
 ## Architecture
 
