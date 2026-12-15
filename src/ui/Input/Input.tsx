@@ -1,0 +1,36 @@
+import { Field } from '@base-ui/react/field';
+import { Input as BaseInput } from '@base-ui/react/input';
+import type { ComponentProps } from 'react';
+
+const fieldClasses = (mono: boolean) => {
+  return `box-border w-full rounded border-[1.5px] border-field-border bg-field-bg px-3.5 py-3 text-text transition-colors duration-150 placeholder:text-muted/60 enabled:not-focus:not-aria-invalid:not-data-invalid:hover:border-field-border-hover focus:border-field-border-active focus:outline-none aria-invalid:border-bad aria-invalid:focus:border-bad data-invalid:border-bad data-invalid:focus:border-bad disabled:cursor-default disabled:opacity-40 ${mono ? 'resize-y font-mono text-body/[1.5]' : 'font-sans text-body'}`;
+};
+
+export interface IInputProps extends ComponentProps<typeof BaseInput> {
+  /** Monospaced text. */
+  mono?: boolean;
+  className?: string;
+}
+
+/** A single-line text field. Inside a Base UI `Field` it is that field's control. */
+export function Input({ mono = false, className = '', ...props }: IInputProps) {
+  return <BaseInput className={`${fieldClasses(mono)} ${className}`} {...props} />;
+}
+
+export interface ITextareaProps extends Omit<ComponentProps<typeof Field.Control>, 'render'> {
+  rows?: number;
+  /** Monospaced text. */
+  mono?: boolean;
+  className?: string;
+}
+
+/** A multi-line text field. Inside a Base UI `Field` it is that field's control. */
+export function Textarea({ rows = 3, mono = false, className = '', ...props }: ITextareaProps) {
+  return (
+    <Field.Control
+      render={<textarea rows={rows} />}
+      className={`${fieldClasses(mono)} ${className}`}
+      {...props}
+    />
+  );
+}
