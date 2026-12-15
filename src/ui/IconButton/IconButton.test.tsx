@@ -9,11 +9,7 @@ import { IconButton } from './IconButton';
 describe('IconButton', () => {
   it('is named by its aria-label and handles clicks', async () => {
     const onClick = vi.fn();
-    render(
-      <IconButton aria-label="Delete" onClick={onClick}>
-        <TrashIcon />
-      </IconButton>,
-    );
+    render(<IconButton icon={TrashIcon} aria-label="Delete" onClick={onClick} />);
     const button = screen.getByRole('button', { name: 'Delete' });
     expect(button).toHaveAttribute('type', 'button');
     await userEvent.click(button);

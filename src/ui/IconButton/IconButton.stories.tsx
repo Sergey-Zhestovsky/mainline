@@ -10,7 +10,7 @@ const meta = {
   component: IconButton,
   args: {
     'aria-label': 'Delete',
-    'children': <TrashIcon />,
+    'icon': TrashIcon,
     'variant': EIconButtonVariant.Plain,
     'size': EIconButtonSize.Regular,
     'disabled': false,
@@ -19,7 +19,7 @@ const meta = {
     variant: { control: 'inline-radio', options: Object.values(EIconButtonVariant) },
     size: { control: 'inline-radio', options: Object.values(EIconButtonSize) },
     disabled: { control: 'boolean' },
-    children: { control: false },
+    icon: { control: false },
   },
 } satisfies Meta<typeof IconButton>;
 
@@ -33,7 +33,7 @@ const samples = [
   { variant: EIconButtonVariant.Outline, label: 'Switch theme', Icon: MoonIcon },
 ];
 
-/** Both variants at both sizes, and disabled. Small buttons take a 16px icon. Hover and press them to see the states. */
+/** Both variants at both sizes, and disabled. Small buttons draw a 16px icon. Hover and press them to see the states. */
 export const Matrix: Story = {
   render: () => {
     return (
@@ -46,15 +46,14 @@ export const Matrix: Story = {
         {samples.map(({ variant, label, Icon }) => (
           <div key={variant} className="contents">
             <span className="text-caption text-muted">{variant}</span>
-            <IconButton variant={variant} aria-label={label}>
-              <Icon />
-            </IconButton>
-            <IconButton variant={variant} size={EIconButtonSize.Small} aria-label={label}>
-              <Icon size={16} />
-            </IconButton>
-            <IconButton variant={variant} aria-label={label} disabled>
-              <Icon />
-            </IconButton>
+            <IconButton variant={variant} icon={Icon} aria-label={label} />
+            <IconButton
+              variant={variant}
+              size={EIconButtonSize.Small}
+              icon={Icon}
+              aria-label={label}
+            />
+            <IconButton variant={variant} icon={Icon} aria-label={label} disabled />
           </div>
         ))}
       </div>

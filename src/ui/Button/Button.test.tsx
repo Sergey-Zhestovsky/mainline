@@ -18,7 +18,7 @@ describe('Button', () => {
   });
 
   it('puts the icon before the label and keeps the label as the name', () => {
-    render(<Button icon={<PlayIcon />}>Start</Button>);
+    render(<Button icon={PlayIcon}>Start</Button>);
     const button = screen.getByRole('button', { name: 'Start' });
     expect(button.firstElementChild?.tagName).toBe('svg');
   });

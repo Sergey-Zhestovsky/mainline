@@ -1,5 +1,7 @@
 import { Button as BaseButton } from '@base-ui/react/button';
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentProps, ComponentType } from 'react';
+
+import type { IIconProps } from '@/ui/icons/icons';
 
 import { EButtonSize, EButtonTone, EButtonVariant } from './Button.types';
 
@@ -7,10 +9,15 @@ export interface IButtonProps extends ComponentProps<typeof BaseButton> {
   variant?: EButtonVariant;
   tone?: EButtonTone;
   size?: EButtonSize;
-  /** An icon shown before the label, usually one from `@/ui/icons`. */
-  icon?: ReactNode;
+  /** An icon shown before the label, such as `PlayIcon`. The button sets its size. */
+  icon?: ComponentType<IIconProps>;
   className?: string;
 }
+
+const iconSizes: Record<EButtonSize, number> = {
+  [EButtonSize.Regular]: 18,
+  [EButtonSize.Small]: 16,
+};
 
 const variantClasses: Record<EButtonVariant, string> = {
   [EButtonVariant.Primary]: 'font-bold',
@@ -51,19 +58,19 @@ export function Button({
   variant = EButtonVariant.Primary,
   tone = EButtonTone.Default,
   size = EButtonSize.Regular,
-  icon,
+  icon: Icon,
   className = '',
   children,
   ...props
 }: IButtonProps) {
-  const hasIcon = icon !== undefined && icon !== null;
+  const hasIcon = Icon !== undefined;
 
   return (
     <BaseButton
-      className={`inline-flex cursor-pointer items-center justify-center rounded-full text-body/[1.5] whitespace-nowrap no-underline transition-[background-color,scale] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link not-data-disabled:active:scale-95 data-disabled:cursor-default data-disabled:opacity-40 [&>svg]:size-4.5 [&>svg]:flex-none ${paddingClasses(variant, size, hasIcon)} ${variantClasses[variant]} ${toneClasses[variant][tone]} ${className}`}
+      className={`inline-flex cursor-pointer items-center justify-center rounded-full text-body/[1.5] whitespace-nowrap no-underline transition-[background-color,scale] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link not-data-disabled:active:scale-95 data-disabled:cursor-default data-disabled:opacity-40 ${paddingClasses(variant, size, hasIcon)} ${variantClasses[variant]} ${toneClasses[variant][tone]} ${className}`}
       {...props}
     >
-      {icon}
+      {Icon && <Icon size={iconSizes[size]} className="flex-none" />}
       {children}
     </BaseButton>
   );

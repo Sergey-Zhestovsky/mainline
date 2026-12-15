@@ -58,13 +58,13 @@ export const Matrix: Story = {
             <Button variant={variant} tone={tone}>
               {label}
             </Button>
-            <Button variant={variant} tone={tone} icon={<Icon />}>
+            <Button variant={variant} tone={tone} icon={Icon}>
               {label}
             </Button>
             <Button variant={variant} tone={tone} size={EButtonSize.Small}>
               {label}
             </Button>
-            <Button variant={variant} tone={tone} size={EButtonSize.Small} icon={<Icon />}>
+            <Button variant={variant} tone={tone} size={EButtonSize.Small} icon={Icon}>
               {label}
             </Button>
             <Button variant={variant} tone={tone} disabled>
