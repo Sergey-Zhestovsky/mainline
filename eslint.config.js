@@ -24,7 +24,7 @@ const layers = [
   { type: 'core', pattern: 'src/core' },
 ];
 
-// doc/coding-guidelines.md, "Import order": reach outside the current folder through `@/`.
+// docs/coding-guidelines.md, "Import order": reach outside the current folder through `@/`.
 const noParentImports = {
   regex: '^\\.\\./',
   message: 'Import modules outside the current folder through `@/`, not `../`.',
@@ -95,7 +95,7 @@ export default defineConfig([
       'yoda': 'error',
 
       // TypeScript.
-      // doc/coding-guidelines.md, "Naming". `Register` is TanStack Router's augmentation interface.
+      // docs/coding-guidelines.md, "Naming". `Register` is TanStack Router's augmentation interface.
       '@typescript-eslint/naming-convention': [
         'error',
         {
@@ -112,11 +112,11 @@ export default defineConfig([
       '@typescript-eslint/no-unused-vars': ['error', { args: 'none', ignoreRestSiblings: true }],
 
       // Imports. Layer direction is checked by boundaries below.
-      // doc/coding-guidelines.md, "Exports": no barrel files.
+      // docs/coding-guidelines.md, "Exports": no barrel files.
       'import-x/avoid-barrel-files': ['error', { amountOfExportsToConsiderModuleAsBarrel: 0 }],
       // Catches cycles within a layer.
       'import-x/no-cycle': 'error',
-      // doc/coding-guidelines.md, "Import order".
+      // docs/coding-guidelines.md, "Import order".
       'import-x/order': [
         'error',
         {
@@ -152,7 +152,7 @@ export default defineConfig([
     files: ['**/*.{js,mjs,ts,tsx}'],
     plugins: { '@stylistic': stylistic },
     rules: {
-      // doc/coding-guidelines.md, "Blank lines around blocks". `block-like` covers statements that
+      // docs/coding-guidelines.md, "Blank lines around blocks". `block-like` covers statements that
       // end in a braced block: if, for, while, do-while, try-catch, switch and function declarations.
       '@stylistic/padding-line-between-statements': [
         'error',

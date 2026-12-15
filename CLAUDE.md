@@ -15,4 +15,8 @@ Chess opening drills from the user's own PGN repertoire. MVP 1 is a static, loca
 
 ## Coding guidelines
 
-@doc/coding-guidelines.md
+@docs/coding-guidelines.md
+
+## Git workflow
+
+@docs/git-workflow.md
