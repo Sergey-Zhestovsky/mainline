@@ -12,7 +12,7 @@ export interface ICheckboxProps extends Omit<
   className?: string;
 }
 
-const boxClasses = `group relative inline-flex size-4.5 flex-none cursor-pointer items-center justify-center rounded-[5px] border-2 border-field-border bg-field-bg text-on-accent transition-colors duration-150 not-data-disabled:hover:border-field-border-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link data-checked:border-accent data-checked:bg-accent not-data-disabled:data-checked:hover:border-accent data-disabled:cursor-default data-indeterminate:border-accent data-indeterminate:bg-accent`;
+const boxClasses = `group relative inline-flex size-4.5 flex-none cursor-pointer items-center justify-center rounded-[5px] border-[1.5px] border-field-border bg-field-bg text-on-accent transition-colors duration-150 not-data-disabled:hover:border-field-border-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link data-checked:border-accent data-checked:bg-accent not-data-disabled:data-checked:hover:border-accent data-disabled:cursor-default data-indeterminate:border-accent data-indeterminate:bg-accent`;
 
 export function Checkbox({ label, className = '', disabled, ...props }: ICheckboxProps) {
   const box = (
