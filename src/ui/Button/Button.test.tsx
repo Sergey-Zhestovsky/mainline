@@ -2,10 +2,10 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { PlayIcon } from '@/ui/icons';
+import { PlayIcon } from '@/ui/icons/icons';
 
 import { Button } from './Button';
-import { EButtonVariant } from './Button.types';
+import { EButtonTone } from './Button.types';
 
 describe('Button', () => {
   it('renders a non-submitting button and handles clicks', async () => {
@@ -26,7 +26,7 @@ describe('Button', () => {
   it('ignores clicks while disabled', async () => {
     const onClick = vi.fn();
     render(
-      <Button variant={EButtonVariant.DangerPrimary} disabled onClick={onClick}>
+      <Button tone={EButtonTone.Danger} disabled onClick={onClick}>
         Delete
       </Button>,
     );

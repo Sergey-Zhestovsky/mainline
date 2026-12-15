@@ -52,8 +52,8 @@
   --mn-neutral: #e1dcc9;
   --mn-on-neutral: #13110f;
   /* Interaction states (design components.css). Washes tint outlined, text and icon buttons and
-     menu items: the text colour with 40% accent mixed in. Icon buttons have no outline, so in
-     light their wash is stronger. Field borders move toward the text colour on hover and focus. */
+     menu items: the text color with 40% accent mixed in. Icon buttons have no outline, so in
+     light their wash is stronger. Field borders move toward the text color on hover and focus. */
   --mn-wash: color-mix(
     in srgb,
     color-mix(in srgb, var(--mn-text) 60%, var(--mn-accent)) 10%,
@@ -183,7 +183,7 @@
   --shadow-toast: var(--mn-shadow-toast);
 }
 
-/* Board and side colours: the same in both themes (design components.css). */
+/* Board and side colors: the same in both themes (design components.css). */
 @theme {
   --color-square-light: #f0dab7;
   --color-square-dark: #b68863;
@@ -242,7 +242,13 @@
 }
 
 @layer base {
+  /* The body text size goes on body, not html: Tailwind's spacing scale is in rem, so a 14px root
+     would shrink every padding, gap and size to 87.5%. */
   html {
-    @apply bg-bg font-sans text-body text-text antialiased;
+    @apply bg-bg font-sans text-text antialiased;
+  }
+
+  body {
+    @apply text-body;
   }
 }
