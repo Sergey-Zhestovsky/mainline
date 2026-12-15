@@ -38,6 +38,23 @@ import './styles.css';
 
 - No barrel files. Don't add an `index.ts` (or any module) whose job is to re-export other modules. Import each name from the module that defines it: `@/layer-a/module-a`, not `@/layer-a`.
 
+## Component folders
+
+- Each design-system component in `src/ui/` has its own folder, named after the component. The folder holds the component and everything that belongs only to it: its types, styles, stories and tests.
+
+  ```
+  src/ui/
+    Button/
+      Button.tsx
+      Button.types.ts
+      Button.stories.tsx
+      Button.test.tsx
+  ```
+
+- Closely related components share one folder: `ConfirmDialog` lives in `Modal/`, and `Menu` lives in `Popover/`, because each pair shares styles.
+- With no barrel files, an import names the folder and the file: `import { Button } from '@/ui/Button/Button'`. Inside the same folder, use `./`.
+- Enums and other non-component exports go in a sibling `<Name>.types.ts` or `<Name>.styles.ts`, because Fast Refresh needs a component file to export only components.
+
 ## Functions
 
 - An arrow function whose body fits on one line (after Prettier) may use an expression body. If it spans more than one line, wrap the body in brackets with an explicit `return`.
