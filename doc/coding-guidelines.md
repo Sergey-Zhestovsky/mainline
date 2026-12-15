@@ -1,0 +1,88 @@
+# Coding guidelines
+
+Rules for everyone who writes code in this repository. Lint and Prettier enforce what they can (`pnpm lint`, `pnpm format`); this file covers the rest. When a rule here and a tool disagree, fix one of them.
+
+## Import order
+
+```ts
+/* eslint-disable no-console */
+
+import fs from 'node:fs';
+import path from 'node:path';
+
+import packageA from 'package-a';
+import { packageB } from 'package-b';
+import type { IPackageC } from 'package-c';
+
+import { moduleA } from '@/layer-a/module-a';
+import type { IModuleB } from '@/layer-b/module-b';
+
+import { ComponentA } from './ComponentA';
+import { helperB } from './helper-b';
+import './styles.css';
+```
+
+- Imports come in four groups, in this order:
+  1. Node built-ins, always with the `node:` prefix (`node:fs`, not `fs`).
+  2. External packages from `node_modules`, scoped (`@scope/name`) or not.
+  3. Internal modules through the `@/` alias, which points to `src/` (`paths` in `tsconfig.app.json`).
+  4. Relative modules in the same folder (`./`).
+- Put one blank line between groups and none inside a group. Leave out a group that has no imports.
+- Inside a group, sort imports alphabetically by module path, ignoring case.
+- Reach a module outside the current folder through `@/`, not `../`.
+- An `import type` goes in the group its path belongs to, not in a group of its own.
+- Side-effect imports (`import './styles.css'`) come last in their group.
+- Triple-slash directives (`/// <reference types="vitest/config" />`) and any comments above imports should be separated by one blank line.
+
+## Exports
+
+- No barrel files. Don't add an `index.ts` (or any module) whose job is to re-export other modules. Import each name from the module that defines it: `@/layer-a/module-a`, not `@/layer-a`.
+
+## Functions
+
+- An arrow function whose body fits on one line (after Prettier) may use an expression body. If it spans more than one line, wrap the body in brackets with an explicit `return`.
+
+  ```ts
+  // One line: expression body is fine.
+  const isBoth = (side: ETargetSide) => side === ETargetSide.Both;
+
+  // More than one line: use braces.
+  const toChapter = (record: IChapterRecord) => {
+    return {
+      id: record.id,
+      name: record.name,
+    };
+  };
+  ```
+
+## Blank lines around blocks
+
+- Put a blank line before and after every statement that ends in a braced block: `if () { }`, `for () { }`, `while () { }`, `do { } while ()`, `try { } catch { }`, `switch () { }` and `function name() { }`. A block that opens or closes its parent block needs no blank line on that side.
+- A one-line `if` without braces (`if (!theme) return;`) needs no blank lines of its own.
+
+  ```ts
+  const prefs = readPrefs();
+
+  if (!prefs) {
+    return defaultTheme;
+  }
+
+  if (prefs.theme === ETheme.Auto) return systemTheme();
+  return prefs.theme;
+  ```
+
+## Comments
+
+- Don't cite PRD or TRD requirement IDs or section names in code, comments, tests or other repo files (`UX-1.5`, `FR-6.1`, `TRD "Architecture"`). They change as the docs evolve and tell a reader of the code nothing. Say in plain words what the code does and why.
+
+## Naming
+
+- Interfaces start with `I`, enums with `E`: `IChapterRecord`, `ETargetSide`.
+- Enum names are singular, not plural: `ETargetSide`, not `ETargetSides`.
+- Enum members are PascalCase with string values: `ETargetSide.Both = 'both'`.
+
+## Tests
+
+- Unit and component tests sit next to the code they test: `Button.tsx` and `Button.test.tsx` in the same folder.
+- End-to-end tests (Playwright) live in `e2e/`.
+- `fixtures/` holds only test data (PGN files and their expected results), shared by unit and e2e tests. No test code goes there.

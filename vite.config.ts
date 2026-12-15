@@ -1,0 +1,113 @@
+/// <reference types="vitest/config" />
+
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath, URL } from 'node:url';
+
+import tailwindcss from '@tailwindcss/vite';
+import { tanstackRouter } from '@tanstack/router-plugin/vite';
+import react from '@vitejs/plugin-react';
+import { defineConfig, type Plugin } from 'vite';
+import { VitePWA } from 'vite-plugin-pwa';
+
+// The Latin subsets cover all Latin text, every weight included (variable fonts).
+const PRELOAD_FONTS = [
+  '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2',
+  '@fontsource-variable/lora/files/lora-latin-wght-normal.woff2',
+];
+
+// Adds <link rel="preload"> for PRELOAD_FONTS, so the browser fetches them alongside the JS
+// instead of after the CSS is applied. The href must equal the URL the CSS requests, or the font
+// downloads twice: the hashed file in a build, the real (pnpm .pnpm/…) path in dev.
+function preloadFonts(): Plugin {
+  const require = createRequire(import.meta.url);
+  let root = '';
+  let base = '/';
+  let assetsDir = 'assets';
+
+  return {
+    name: 'mainline:preload-fonts',
+    configResolved(config) {
+      root = config.root;
+      base = config.base;
+      assetsDir = config.build.assetsDir;
+    },
+    transformIndexHtml(_html, ctx) {
+      return PRELOAD_FONTS.map((specifier) => {
+        const file = require.resolve(specifier);
+        let href: string;
+
+        if (ctx.bundle) {
+          const name = path.basename(file, '.woff2');
+          const pattern = new RegExp(`^${assetsDir}/${name}-[\\w-]+\\.woff2$`);
+          const asset = Object.values(ctx.bundle).find((output) => {
+            return output.type === 'asset' && pattern.test(output.fileName);
+          });
+
+          if (!asset) {
+            throw new Error(`preloadFonts: ${specifier} is not in the bundle`);
+          }
+
+          href = base + asset.fileName;
+        } else {
+          href = base + path.relative(root, file).split(path.sep).join('/');
+        }
+
+        return {
+          tag: 'link',
+          attrs: { rel: 'preload', as: 'font', type: 'font/woff2', href, crossorigin: true },
+          injectTo: 'head-prepend',
+        };
+      });
+    },
+  };
+}
+
+export default defineConfig({
+  plugins: [
+    // Must come before the React plugin.
+    tanstackRouter({ target: 'react', autoCodeSplitting: true }),
+    react(),
+    tailwindcss(),
+    preloadFonts(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      // Icons are precached by globPatterns below; don't add them a second time.
+      includeManifestIcons: false,
+      manifest: {
+        name: 'Mainline',
+        short_name: 'Mainline',
+        description: 'Drill the chess openings from your own PGN repertoire.',
+        theme_color: '#13110f',
+        // Matches the icon's own background (design "surface"), so the splash screen shows no edge.
+        background_color: '#1e1a17',
+        display: 'standalone',
+        start_url: '/',
+        icons: [
+          { src: 'mainline-icon-192x192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'mainline-icon-512x512.png', sizes: '512x512', type: 'image/png' },
+          // The mark sits inside the safe zone, so the same file works when Android crops it.
+          {
+            src: 'mainline-icon-512x512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
+        ],
+      },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,mp3}'],
+        navigateFallback: 'index.html',
+      },
+    }),
+  ],
+  resolve: {
+    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+  },
+  worker: { format: 'es' },
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['./src/test-setup.ts'],
+    include: ['src/**/*.test.{ts,tsx}'],
+  },
+});

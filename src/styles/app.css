@@ -1,0 +1,194 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/lora';
+@import '@lichess-org/chessground/assets/chessground.base.css';
+@import '@lichess-org/chessground/assets/chessground.brown.css';
+@import '@lichess-org/chessground/assets/chessground.cburnett.css';
+
+/* Colors from the UI design's "Color palette, dark and light" sheet, with the dark overrides
+   from its components.css (field-bg, bad-tint, learn-tint). Token names match the design's.
+   Theme switching: an inline script in index.html sets data-theme on <html> before the first paint. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+:root,
+[data-theme='dark'] {
+  /* Surfaces */
+  --mn-bg: #13110f;
+  --mn-surface: #1e1a17;
+  --mn-sunken: #0c0b09;
+  --mn-border: #3e3630;
+  /* Text */
+  --mn-text: #faf7f0;
+  --mn-muted: #e1dcc9;
+  --mn-link: #6aa8ff;
+  /* Actions */
+  --mn-accent: #e2c17f;
+  --mn-on-accent: #13110d;
+  --mn-outline: rgb(250 247 240 / 0.55);
+  /* Controls */
+  --mn-chip: rgb(225 220 201 / 0.12);
+  --mn-scrim: rgb(8 7 6 / 0.72);
+  --mn-field-bg: rgb(12 11 9 / 0.6);
+  --mn-field-border: #3e3630;
+  --mn-track: rgb(225 220 201 / 0.28);
+  --mn-seg-bg: rgb(12 11 9 / 0.6);
+  --mn-board-frame: transparent;
+  /* Feedback: correct (ok), wrong (bad), hint, learn, neutral */
+  --mn-ok: #00cdbe;
+  --mn-on-ok: #171c22;
+  --mn-ok-tint: #153d53;
+  --mn-ok-text: #00cdbe;
+  --mn-bad: #e5484d;
+  --mn-on-bad: #ffffff;
+  --mn-bad-tint: #442a2a;
+  --mn-bad-text: #ff9b9e;
+  --mn-hint: #0372ff;
+  --mn-on-hint: #faf7f0;
+  --mn-hint-tint: #15305c;
+  --mn-learn: #fcb22b;
+  --mn-on-learn: #171c22;
+  --mn-learn-tint: #414134;
+  --mn-learn-text: #fcb22b;
+  --mn-neutral: #e1dcc9;
+  --mn-on-neutral: #13110f;
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  --mn-bg: #faf7f0;
+  --mn-surface: #fffdfa;
+  --mn-sunken: #f1ece1;
+  --mn-border: #e1d1c0;
+  --mn-text: #171c22;
+  --mn-muted: #61351b;
+  --mn-link: #0260d9;
+  --mn-accent: #995f2f;
+  --mn-on-accent: #faf7f0;
+  --mn-outline: #171c22;
+  --mn-chip: rgb(23 28 34 / 0.07);
+  --mn-scrim: rgb(23 28 34 / 0.45);
+  --mn-field-bg: #ffffff;
+  --mn-field-border: #e1d1c0;
+  --mn-track: rgb(23 28 34 / 0.18);
+  --mn-seg-bg: rgb(23 28 34 / 0.07);
+  --mn-board-frame: rgb(23 28 34 / 0.2);
+  --mn-ok: #016861;
+  --mn-on-ok: #ffffff;
+  --mn-ok-tint: #b8f5ef;
+  --mn-ok-text: #016861;
+  --mn-bad: #b3261e;
+  --mn-on-bad: #ffffff;
+  --mn-bad-tint: #fbe3e1;
+  --mn-bad-text: #b3261e;
+  --mn-hint: #0260d9;
+  --mn-on-hint: #ffffff;
+  --mn-hint-tint: #dbe9ff;
+  --mn-learn: #78500a;
+  --mn-on-learn: #ffffff;
+  --mn-learn-tint: #fee8bf;
+  --mn-learn-text: #78500a;
+  --mn-neutral: #3f5a70;
+  --mn-on-neutral: #ffffff;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--mn-bg);
+  --color-surface: var(--mn-surface);
+  --color-sunken: var(--mn-sunken);
+  --color-border: var(--mn-border);
+  --color-text: var(--mn-text);
+  --color-muted: var(--mn-muted);
+  --color-link: var(--mn-link);
+  --color-accent: var(--mn-accent);
+  --color-on-accent: var(--mn-on-accent);
+  --color-outline: var(--mn-outline);
+  --color-chip: var(--mn-chip);
+  --color-scrim: var(--mn-scrim);
+  --color-field-bg: var(--mn-field-bg);
+  --color-field-border: var(--mn-field-border);
+  --color-track: var(--mn-track);
+  --color-seg-bg: var(--mn-seg-bg);
+  --color-board-frame: var(--mn-board-frame);
+  --color-ok: var(--mn-ok);
+  --color-on-ok: var(--mn-on-ok);
+  --color-ok-tint: var(--mn-ok-tint);
+  --color-ok-text: var(--mn-ok-text);
+  --color-bad: var(--mn-bad);
+  --color-on-bad: var(--mn-on-bad);
+  --color-bad-tint: var(--mn-bad-tint);
+  --color-bad-text: var(--mn-bad-text);
+  --color-hint: var(--mn-hint);
+  --color-on-hint: var(--mn-on-hint);
+  --color-hint-tint: var(--mn-hint-tint);
+  --color-learn: var(--mn-learn);
+  --color-on-learn: var(--mn-on-learn);
+  --color-learn-tint: var(--mn-learn-tint);
+  --color-learn-text: var(--mn-learn-text);
+  --color-neutral: var(--mn-neutral);
+  --color-on-neutral: var(--mn-on-neutral);
+}
+
+/* Board and side colours: the same in both themes (design components.css). */
+@theme {
+  --color-square-light: #f0dab7;
+  --color-square-dark: #b68863;
+  --color-square-last-move: rgb(252 178 43 / 0.35);
+  --color-square-selected: rgb(252 178 43 / 0.35);
+  --color-square-ok: rgb(172 206 89 / 0.6);
+  --color-square-bad: rgb(255 119 105 / 0.6);
+  --color-square-hint: rgb(27 172 166 / 0.6);
+  --color-move-dot: rgb(23 28 34 / 0.32);
+  --color-badge-ok: #acce59;
+  --color-badge-bad: #ff7769;
+  --color-badge-ink: #171c22;
+  /* Move annotation badges (PGN NAGs) */
+  --color-nag-brilliant: #26c2a3;
+  --color-nag-good: #acce59;
+  --color-nag-interesting: #c8beff;
+  --color-nag-dubious: #f7c045;
+  --color-nag-mistake: #ff9b50;
+  --color-nag-blunder: #e5484d;
+  --color-nag-only: #e1dcc9;
+  /* Side chips: White and Black read the same in both themes */
+  --color-piece-white: #faf7f0;
+  --color-piece-black: #171c22;
+}
+
+@theme {
+  --font-sans:
+    'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-serif: 'Lora Variable', serif;
+  --font-mono: 'Consolas', ui-monospace, Menlo, monospace;
+
+  --radius-sm: 6px;
+  --radius: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+
+  --text-display: 64px;
+  --text-display--line-height: 1.08;
+  --text-h1: 48px;
+  --text-h1--line-height: 1.08;
+  --text-h2: 34px;
+  --text-h2--line-height: 1.2;
+  --text-h3: 24px;
+  --text-h3--line-height: 1.2;
+  --text-h4: 20px;
+  --text-lead: 18px;
+  --text-lead--line-height: 1.45;
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 1.45;
+  --text-body: 14px;
+  --text-body--line-height: 1.45;
+  --text-caption: 12px;
+  --text-caption--line-height: 1.2;
+
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@layer base {
+  html {
+    @apply bg-bg font-sans text-body text-text antialiased;
+  }
+}

@@ -1,0 +1,1 @@
+PGN fixtures for the pipeline tests: a Lichess study export, a Chess.com analysis export, a ChessBase export, a `[FEN]` start, nested variations, NAG combinations including "$1 $2", `[%cal]`/`[%csl]`, malformed files and a multi-game file. Each fixture has its expected drills and keys next to it.
