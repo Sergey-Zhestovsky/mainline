@@ -61,8 +61,8 @@ function ToastList() {
         </span>
 
         <Toast.Content className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <Toast.Title className="m-0 text-body/[1.45] font-semibold" />
-          <Toast.Description className="m-0 text-body/[1.45] text-muted" />
+          <Toast.Title className="m-0 text-title-sm" />
+          <Toast.Description className="m-0 text-body text-muted" />
         </Toast.Content>
 
         <Toast.Close

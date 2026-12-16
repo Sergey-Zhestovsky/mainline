@@ -35,7 +35,7 @@ export function SideChip({ side, className, ...props }: ISideChipProps) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-caption/[1.45] font-semibold whitespace-nowrap',
+        'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-caption whitespace-nowrap',
         chipClasses[side],
         className,
       )}

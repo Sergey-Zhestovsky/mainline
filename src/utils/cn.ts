@@ -7,7 +7,21 @@ import type { ClassNameValue } from 'tailwind-merge';
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
-      text: ['display', 'h1', 'h2', 'h3', 'h4', 'lead', 'body-lg', 'body', 'caption'],
+      text: [
+        'h1',
+        'h2',
+        'h3',
+        'lead',
+        'body-lg',
+        'body',
+        'title',
+        'title-sm',
+        'caption',
+        'label',
+        'help',
+        'pgn',
+        'pgn-sm',
+      ],
       shadow: ['menu', 'toast'],
     },
   },

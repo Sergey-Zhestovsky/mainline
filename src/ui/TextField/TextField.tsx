@@ -62,19 +62,19 @@ export function TextField({
       name={name}
       className={cn('flex flex-col gap-2', className)}
     >
-      <Field.Label className="text-caption font-semibold text-text uppercase">{label}</Field.Label>
+      <Field.Label className="text-label text-text uppercase">{label}</Field.Label>
       {multiline ? (
         <Textarea rows={rows} onValueChange={handleValueChange} {...controlProps} />
       ) : (
         <Input onValueChange={handleValueChange} {...controlProps} />
       )}
       {hasError ? (
-        <Field.Error match className="pl-1 text-caption/[1.4] text-bad-text">
+        <Field.Error match className="pl-1 text-help text-bad-text">
           {error}
         </Field.Error>
       ) : (
         hasContent(description) && (
-          <Field.Description className="m-0 pl-1 text-caption/[1.4] text-muted">
+          <Field.Description className="m-0 pl-1 text-help text-muted">
             {description}
           </Field.Description>
         )

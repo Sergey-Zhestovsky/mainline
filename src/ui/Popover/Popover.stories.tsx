@@ -15,7 +15,7 @@ const meta = {
     'children': (
       <>
         <div className="flex flex-col gap-2">
-          <p className="m-0 text-caption font-semibold text-muted uppercase">Order</p>
+          <p className="m-0 text-label text-muted uppercase">Order</p>
           <p className="m-0 text-body">Controls for the session go here.</p>
         </div>
         <Button>Start</Button>
