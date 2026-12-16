@@ -12,6 +12,7 @@ import {
   viewportClasses,
 } from '@/ui/Modal/Modal.styles';
 import { cn } from '@/utils/cn';
+import { hasContent } from '@/utils/has-content';
 
 export interface IConfirmDialogProps {
   /** Whether it is open, for a controlled dialog. */
@@ -76,7 +77,7 @@ export function ConfirmDialog({
         <Dialog.Viewport className={viewportClasses}>
           <Dialog.Popup role="alertdialog" className={cn(popupClasses, 'max-w-130', className)}>
             <Dialog.Title className={titleClasses}>{title}</Dialog.Title>
-            {children !== undefined && (
+            {hasContent(children) && (
               <Dialog.Description
                 render={<div />}
                 className="flex flex-col gap-6 text-body text-muted"

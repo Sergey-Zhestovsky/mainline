@@ -3,6 +3,7 @@ import type { ComponentProps, ComponentType, ReactNode } from 'react';
 import { BookOpenIcon, CheckIcon, CloseIcon, LightbulbIcon, PlayIcon } from '@/ui/icons/icons';
 import type { IIconProps } from '@/ui/icons/icons';
 import { cn } from '@/utils/cn';
+import { hasContent } from '@/utils/has-content';
 
 export type TAlertTone = 'info' | 'hint' | 'success' | 'warning' | 'error';
 
@@ -73,7 +74,7 @@ export function Alert({
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p className="m-0 text-lead/[1.3] font-semibold">{title}</p>
-        {children !== undefined && <div className="m-0 text-body text-muted">{children}</div>}
+        {hasContent(children) && <div className="m-0 text-body text-muted">{children}</div>}
       </div>
     </div>
   );

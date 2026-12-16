@@ -5,6 +5,7 @@ import { Input } from '@/ui/Input/Input';
 import type { IInputProps } from '@/ui/Input/Input';
 import { Textarea } from '@/ui/Textarea/Textarea';
 import { cn } from '@/utils/cn';
+import { hasContent } from '@/utils/has-content';
 
 export interface ITextFieldProps extends Omit<
   IInputProps,
@@ -48,7 +49,7 @@ export function TextField({
   className,
   ...controlProps
 }: ITextFieldProps) {
-  const hasError = error !== undefined && error !== null && error !== false;
+  const hasError = hasContent(error);
 
   const handleValueChange = (value: string | number | readonly string[] | undefined) => {
     onValueChange?.(String(value ?? ''));
@@ -72,7 +73,7 @@ export function TextField({
           {error}
         </Field.Error>
       ) : (
-        description !== undefined && (
+        hasContent(description) && (
           <Field.Description className="m-0 pl-1 text-caption/[1.4] text-muted">
             {description}
           </Field.Description>

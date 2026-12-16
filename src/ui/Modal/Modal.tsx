@@ -4,6 +4,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { IconButton } from '@/ui/IconButton/IconButton';
 import { CloseIcon } from '@/ui/icons/icons';
 import { cn } from '@/utils/cn';
+import { hasContent } from '@/utils/has-content';
 
 import {
   backdropClasses,
@@ -67,7 +68,7 @@ export function Modal({
               />
             </div>
             {children}
-            {footer !== undefined && <div className={footerClasses}>{footer}</div>}
+            {hasContent(footer) && <div className={footerClasses}>{footer}</div>}
           </Dialog.Popup>
         </Dialog.Viewport>
       </Dialog.Portal>

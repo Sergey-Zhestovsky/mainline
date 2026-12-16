@@ -72,6 +72,9 @@
   /* Filled accent buttons move toward the text color on hover and press. */
   --mn-accent-hover: color-mix(in srgb, var(--mn-accent) 80%, var(--mn-text));
   --mn-accent-pressed: color-mix(in srgb, var(--mn-accent) 70%, var(--mn-text));
+  /* Filled danger buttons too, by the same amount in both themes. */
+  --mn-bad-hover: color-mix(in srgb, var(--mn-bad) 90%, var(--mn-text));
+  --mn-bad-pressed: color-mix(in srgb, var(--mn-bad) 80%, var(--mn-text));
   --mn-field-border-hover: color-mix(in srgb, var(--mn-field-border) 65%, var(--mn-text));
   --mn-field-border-active: color-mix(in srgb, var(--mn-field-border) 35%, var(--mn-text));
   --mn-secondary-border: color-mix(in srgb, var(--mn-accent) 55%, transparent);
@@ -127,6 +130,8 @@
   );
   --mn-accent-hover: color-mix(in srgb, var(--mn-accent) 90%, var(--mn-text));
   --mn-accent-pressed: color-mix(in srgb, var(--mn-accent) 80%, var(--mn-text));
+  --mn-bad-hover: color-mix(in srgb, var(--mn-bad) 90%, var(--mn-text));
+  --mn-bad-pressed: color-mix(in srgb, var(--mn-bad) 80%, var(--mn-text));
   --mn-icon-wash: color-mix(
     in srgb,
     color-mix(in srgb, var(--mn-text) 25%, var(--mn-accent)) 12%,
@@ -186,6 +191,8 @@
   --color-icon-wash-pressed: var(--mn-icon-wash-pressed);
   --color-accent-hover: var(--mn-accent-hover);
   --color-accent-pressed: var(--mn-accent-pressed);
+  --color-bad-hover: var(--mn-bad-hover);
+  --color-bad-pressed: var(--mn-bad-pressed);
   --color-field-border-hover: var(--mn-field-border-hover);
   --color-field-border-active: var(--mn-field-border-active);
   --color-secondary-border: var(--mn-secondary-border);

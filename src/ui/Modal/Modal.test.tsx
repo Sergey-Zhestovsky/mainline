@@ -23,6 +23,17 @@ const renderModal = () => {
 };
 
 describe('Modal', () => {
+  it('leaves out the footer when it renders nothing', async () => {
+    render(
+      <Modal open title="Modal title" footer={false}>
+        <p>Body</p>
+      </Modal>,
+    );
+
+    const dialog = await screen.findByRole('dialog', { name: 'Modal title' });
+    expect(dialog.querySelector('.border-t')).toBeNull();
+  });
+
   it('opens from its trigger as a dialog named by its title', async () => {
     renderModal();
     await userEvent.click(screen.getByRole('button', { name: 'Open' }));

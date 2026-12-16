@@ -37,7 +37,7 @@ const variantClasses: Record<TButtonVariant, string> = {
 const toneClasses: Record<TButtonVariant, Record<TButtonTone, string>> = {
   primary: {
     default: `bg-accent text-on-accent not-data-disabled:hover:bg-accent-hover not-data-disabled:pressed:bg-accent-pressed`,
-    danger: `bg-bad text-on-bad not-data-disabled:hover:bg-[color-mix(in_srgb,var(--color-bad)_90%,var(--color-text))] not-data-disabled:pressed:bg-[color-mix(in_srgb,var(--color-bad)_80%,var(--color-text))]`,
+    danger: `bg-bad text-on-bad not-data-disabled:hover:bg-bad-hover not-data-disabled:pressed:bg-bad-pressed`,
   },
   secondary: {
     default: `border-secondary-border text-text not-data-disabled:hover:bg-wash not-data-disabled:pressed:bg-wash-pressed`,
