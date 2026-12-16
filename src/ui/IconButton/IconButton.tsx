@@ -39,7 +39,7 @@ export function IconButton({
 }: IIconButtonProps) {
   return (
     <BaseButton
-      className={`inline-flex flex-none cursor-pointer items-center justify-center rounded-full text-muted transition-[background-color,transform] duration-150 not-data-disabled:hover:bg-icon-wash focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link not-data-disabled:active:scale-98 not-data-disabled:active:bg-icon-wash-pressed data-disabled:cursor-default data-disabled:opacity-40 ${sizeClasses[size]} ${variantClasses[variant]} ${className}`}
+      className={`inline-flex flex-none cursor-pointer items-center justify-center rounded-full text-muted transition-[background-color,transform] duration-150 not-data-disabled:hover:bg-icon-wash focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link data-disabled:cursor-default data-disabled:opacity-40 not-data-disabled:pressed:scale-98 not-data-disabled:pressed:bg-icon-wash-pressed ${sizeClasses[size]} ${variantClasses[variant]} ${className}`}
       {...props}
     >
       <Icon size={iconSizes[size]} />

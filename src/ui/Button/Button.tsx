@@ -27,16 +27,16 @@ const variantClasses: Record<EButtonVariant, string> = {
 
 const toneClasses: Record<EButtonVariant, Record<EButtonTone, string>> = {
   [EButtonVariant.Primary]: {
-    [EButtonTone.Default]: `bg-accent text-on-accent not-data-disabled:hover:bg-[color-mix(in_srgb,var(--color-accent)_80%,var(--color-text))] not-data-disabled:active:bg-[color-mix(in_srgb,var(--color-accent)_70%,var(--color-text))]`,
-    [EButtonTone.Danger]: `bg-bad text-on-bad not-data-disabled:hover:bg-[color-mix(in_srgb,var(--color-bad)_90%,var(--color-text))] not-data-disabled:active:bg-[color-mix(in_srgb,var(--color-bad)_80%,var(--color-text))]`,
+    [EButtonTone.Default]: `bg-accent text-on-accent not-data-disabled:hover:bg-accent-hover not-data-disabled:pressed:bg-accent-pressed`,
+    [EButtonTone.Danger]: `bg-bad text-on-bad not-data-disabled:hover:bg-[color-mix(in_srgb,var(--color-bad)_90%,var(--color-text))] not-data-disabled:pressed:bg-[color-mix(in_srgb,var(--color-bad)_80%,var(--color-text))]`,
   },
   [EButtonVariant.Secondary]: {
-    [EButtonTone.Default]: `border-secondary-border text-text not-data-disabled:hover:bg-wash not-data-disabled:active:bg-wash-pressed`,
-    [EButtonTone.Danger]: `border-bad text-bad-text not-data-disabled:hover:bg-bad/12 not-data-disabled:active:bg-bad/20`,
+    [EButtonTone.Default]: `border-secondary-border text-text not-data-disabled:hover:bg-wash not-data-disabled:pressed:bg-wash-pressed`,
+    [EButtonTone.Danger]: `border-bad text-bad-text not-data-disabled:hover:bg-bad/12 not-data-disabled:pressed:bg-bad/20`,
   },
   [EButtonVariant.Text]: {
-    [EButtonTone.Default]: `text-accent not-data-disabled:hover:bg-wash not-data-disabled:active:bg-wash-pressed`,
-    [EButtonTone.Danger]: `text-bad-text not-data-disabled:hover:bg-bad/12 not-data-disabled:active:bg-bad/20`,
+    [EButtonTone.Default]: `text-accent not-data-disabled:hover:bg-wash not-data-disabled:pressed:bg-wash-pressed`,
+    [EButtonTone.Danger]: `text-bad-text not-data-disabled:hover:bg-bad/12 not-data-disabled:pressed:bg-bad/20`,
   },
 };
 
@@ -67,7 +67,7 @@ export function Button({
 
   return (
     <BaseButton
-      className={`inline-flex cursor-pointer items-center justify-center rounded-full text-body/[1.5] whitespace-nowrap no-underline transition-[background-color,scale] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link not-data-disabled:active:scale-95 data-disabled:cursor-default data-disabled:opacity-40 ${paddingClasses(variant, size, hasIcon)} ${variantClasses[variant]} ${toneClasses[variant][tone]} ${className}`}
+      className={`inline-flex cursor-pointer items-center justify-center rounded-full text-body/[1.5] whitespace-nowrap no-underline transition-[background-color,scale] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link data-disabled:cursor-default data-disabled:opacity-40 not-data-disabled:pressed:scale-98 ${paddingClasses(variant, size, hasIcon)} ${variantClasses[variant]} ${toneClasses[variant][tone]} ${className}`}
       {...props}
     >
       {Icon && <Icon size={iconSizes[size]} className="flex-none" />}
