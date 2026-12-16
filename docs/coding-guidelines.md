@@ -54,6 +54,13 @@ import './styles.css';
 - With no barrel files, an import names the folder and the file: `import { Button } from '@/ui/Button/Button'`. Inside the same folder, use `./`.
 - A component's types and props interfaces live in its own file. Other runtime exports, such as class strings shared by two components, go in a sibling `<Name>.styles.ts`, because Fast Refresh needs a component file to export only components. Type exports don't count: they disappear at build time.
 
+## Component props in `src/ui/`
+
+- A component that wraps one element extends that element's props, `Omit`s the ones it replaces, and spreads the rest onto it. `Button` takes every prop Base UI's `Button` takes.
+- A component built from several parts, such as `Modal` or `Popover`, lists its own props and gains new ones only when a screen needs them. If one part is clearly its main control, such as the input in `SearchInput` or `TextField`, it also extends that control's props and spreads the rest there.
+- `className` goes on the outermost element. Combine it with the component's own classes through `cn()` from `@/utils/cn`, never a template string, so the caller's classes win when two set the same property.
+- `ref` is an ordinary prop in React 19: pass it to the same element as the other props, with no `forwardRef`. If the component needs that element too, merge the two refs.
+
 ## Functions
 
 - An arrow function whose body fits on one line (after Prettier) may use an expression body. If it spans more than one line, wrap the body in brackets with an explicit `return`.

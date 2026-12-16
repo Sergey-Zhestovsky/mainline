@@ -2,9 +2,13 @@ import { Field } from '@base-ui/react/field';
 import type { ReactNode } from 'react';
 
 import { Input, Textarea } from '@/ui/Input/Input';
+import type { IInputProps } from '@/ui/Input/Input';
 import { cn } from '@/utils/cn';
 
-export interface ITextFieldProps {
+export interface ITextFieldProps extends Omit<
+  IInputProps,
+  'type' | 'value' | 'defaultValue' | 'onValueChange' | 'className'
+> {
   /** The visible label. */
   label: ReactNode;
   /** Help text under the field. */
@@ -15,33 +19,21 @@ export interface ITextFieldProps {
   multiline?: boolean;
   /** Visible lines of text in a multi-line field. Defaults to 3. */
   rows?: number;
-  /** Monospaced text. */
-  mono?: boolean;
   /** The text, for a controlled field. */
   value?: string;
   /** The starting text, for an uncontrolled field. */
   defaultValue?: string;
   /** Called on every change. */
   onValueChange?: (value: string) => void;
-  /** Text shown while the field is empty. */
-  placeholder?: string;
-  /** The name it is submitted under in a form. */
-  name?: string;
   /** The input type of a single-line field. */
   type?: 'text' | 'email' | 'search' | 'url';
-  /** The browser's autofill hint, such as `email`. */
-  autoComplete?: string;
-  /** Turns the field off. */
-  disabled?: boolean;
-  /** Marks the field as required. */
-  required?: boolean;
   /** Classes for the wrapper around the label, field and messages. */
   className?: string;
 }
 
 /**
  * A text field with a label, help text and an error message, all linked to the field for screen
- * readers.
+ * readers. Other props go to the `<input>` or `<textarea>`.
  */
 export function TextField({
   label,
@@ -49,7 +41,6 @@ export function TextField({
   error,
   multiline = false,
   rows,
-  mono = false,
   onValueChange,
   disabled,
   name,
@@ -71,9 +62,9 @@ export function TextField({
     >
       <Field.Label className="text-caption font-semibold text-text uppercase">{label}</Field.Label>
       {multiline ? (
-        <Textarea rows={rows} mono={mono} onValueChange={handleValueChange} {...controlProps} />
+        <Textarea rows={rows} onValueChange={handleValueChange} {...controlProps} />
       ) : (
-        <Input mono={mono} onValueChange={handleValueChange} {...controlProps} />
+        <Input onValueChange={handleValueChange} {...controlProps} />
       )}
       {hasError ? (
         <Field.Error match className="pl-1 text-caption/[1.4] text-bad-text">
