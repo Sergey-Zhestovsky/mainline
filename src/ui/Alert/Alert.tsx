@@ -73,7 +73,7 @@ export function Alert({
         <Icon size={18} strokeWidth={2.5} />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <p className="m-0 text-lead/[1.3] font-semibold">{title}</p>
+        <p className="m-0 text-title">{title}</p>
         {hasContent(children) && <div className="m-0 text-body text-muted">{children}</div>}
       </div>
     </div>

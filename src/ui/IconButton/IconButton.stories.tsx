@@ -42,13 +42,13 @@ export const Matrix: Story = {
     return (
       <div className="grid grid-cols-[repeat(4,max-content)] items-center gap-x-6 gap-y-4">
         {['Variant', 'Regular', 'Small', 'Disabled'].map((heading) => (
-          <span key={heading} className="text-caption font-semibold text-muted uppercase">
+          <span key={heading} className="text-label text-muted uppercase">
             {heading}
           </span>
         ))}
         {samples.map(({ variant, label, Icon }) => (
           <div key={variant} className="contents">
-            <span className="text-caption text-muted">{variant}</span>
+            <span className="text-help text-muted">{variant}</span>
             <IconButton variant={variant} icon={Icon} aria-label={label} />
             <IconButton variant={variant} size="small" icon={Icon} aria-label={label} />
             <IconButton variant={variant} icon={Icon} aria-label={label} disabled />

@@ -52,7 +52,7 @@ export const Matrix: Story = {
     return (
       <div className="grid grid-cols-[repeat(5,max-content)] items-center gap-x-3.5 gap-y-4">
         {['Regular', 'Regular + icon', 'Small', 'Small + icon', 'Disabled'].map((heading) => (
-          <span key={heading} className="text-caption font-semibold text-muted uppercase">
+          <span key={heading} className="text-label text-muted uppercase">
             {heading}
           </span>
         ))}

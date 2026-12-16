@@ -22,7 +22,7 @@ export const Default: Story = {
   render: (args) => {
     return (
       <Card {...args} className="flex flex-col gap-2">
-        <p className="m-0 text-[18px]/[1.3] font-semibold">Sicilian Najdorf</p>
+        <p className="m-0 text-title">Sicilian Najdorf</p>
         <p className="m-0 text-body text-muted">24 drills · playing Black</p>
       </Card>
     );

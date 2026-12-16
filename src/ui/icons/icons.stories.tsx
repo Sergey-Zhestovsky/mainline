@@ -15,7 +15,7 @@ function IconGallery({ size, color, strokeWidth }: IIconProps) {
           style={{ color }}
         >
           <Icon size={size} strokeWidth={strokeWidth} />
-          <span className="text-caption text-muted">{name}</span>
+          <span className="text-help text-muted">{name}</span>
         </li>
       ))}
     </ul>
