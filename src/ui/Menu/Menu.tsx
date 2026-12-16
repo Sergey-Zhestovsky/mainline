@@ -3,10 +3,9 @@ import { useRef } from 'react';
 import type { ComponentProps, ComponentType, ReactElement, ReactNode } from 'react';
 
 import type { IIconProps } from '@/ui/icons/icons';
+import type { TPopupAlign, TPopupSide } from '@/ui/Popover/Popover';
+import { panelClasses } from '@/ui/Popover/Popover.styles';
 import { cn } from '@/utils/cn';
-
-import type { TPopupAlign, TPopupSide } from './Popover';
-import { panelClasses } from './Popover.styles';
 
 export interface IMenuProps {
   /** The element that opens the menu, such as an `IconButton` labeled "More actions". */

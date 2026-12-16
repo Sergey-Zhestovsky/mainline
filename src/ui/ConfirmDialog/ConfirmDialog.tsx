@@ -4,15 +4,14 @@ import type { ComponentType, ReactElement, ReactNode } from 'react';
 import { Button } from '@/ui/Button/Button';
 import type { TButtonTone, TButtonVariant } from '@/ui/Button/Button';
 import type { IIconProps } from '@/ui/icons/icons';
-import { cn } from '@/utils/cn';
-
 import {
   backdropClasses,
   footerClasses,
   popupClasses,
   titleClasses,
   viewportClasses,
-} from './Modal.styles';
+} from '@/ui/Modal/Modal.styles';
+import { cn } from '@/utils/cn';
 
 export interface IConfirmDialogProps {
   /** Whether it is open, for a controlled dialog. */

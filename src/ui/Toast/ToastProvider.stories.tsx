@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 
 import { Button } from '@/ui/Button/Button';
 
-import { ToastProvider } from './Toast';
+import { ToastProvider } from './ToastProvider';
 import { useToast } from './useToast';
 import type { IShowToastOptions } from './useToast';
 

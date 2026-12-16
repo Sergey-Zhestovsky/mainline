@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import { Input, Textarea } from './Input';
+import { Input } from './Input';
 
 /** The bare control. Prefer `TextField`, which adds the label, help text and error. */
 const meta = {
@@ -27,13 +27,4 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 export const Invalid: Story = {
   args: { 'defaultValue': 'Sicilian Najdorf', 'aria-invalid': true },
-};
-/** `Textarea` takes the same field styles, and the same controls apply. */
-export const TextareaStory: Story = {
-  name: 'Textarea',
-  render: ({ placeholder, disabled, mono, 'aria-label': ariaLabel }) => {
-    return (
-      <Textarea placeholder={placeholder} disabled={disabled} mono={mono} aria-label={ariaLabel} />
-    );
-  },
 };

@@ -23,7 +23,7 @@ function IconGallery({ size, color }: IIconProps & { color?: string }) {
 }
 
 const meta = {
-  title: 'UI/Icon',
+  title: 'UI/Icons',
   component: IconGallery,
   args: { size: 18 },
   argTypes: {

@@ -50,7 +50,9 @@ import './styles.css';
       Button.test.tsx
   ```
 
-- Closely related components share one folder: `ConfirmDialog` lives in `Modal/`, and `Menu` lives in `Popover/`, because each pair shares styles.
+- Every exported component has its own folder and file, named after it, so searching for a component finds its folder: `Menu/Menu.tsx`, `ConfirmDialog/ConfirmDialog.tsx`. Styles shared between components stay in the folder of the component that owns them, and the others import them through `@/`: `Menu` uses `@/ui/Popover/Popover.styles`.
+- A file is named after what it exports: `ToastProvider.tsx`, `useToast.ts`. A provider and its hook may share one folder named after the feature (`Toast/`).
+- A folder of related exports that isn't a single component uses a lower-case name: `icons/` holds every icon component.
 - With no barrel files, an import names the folder and the file: `import { Button } from '@/ui/Button/Button'`. Inside the same folder, use `./`.
 - A component's types and props interfaces live in its own file. Other runtime exports, such as class strings shared by two components, go in a sibling `<Name>.styles.ts`, because Fast Refresh needs a component file to export only components. Type exports don't count: they disappear at build time.
 

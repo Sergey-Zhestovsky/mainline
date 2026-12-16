@@ -2,7 +2,7 @@ import { Toast } from '@base-ui/react/toast';
 import { useMemo } from 'react';
 import type { ReactNode } from 'react';
 
-import type { TToastTone } from './Toast';
+import type { TToastTone } from './ToastProvider';
 
 export interface IShowToastOptions {
   /** Sets the color and icon. Defaults to `'info'`. */

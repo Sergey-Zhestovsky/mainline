@@ -1,8 +1,9 @@
 import { Field } from '@base-ui/react/field';
 import type { ReactNode } from 'react';
 
-import { Input, Textarea } from '@/ui/Input/Input';
+import { Input } from '@/ui/Input/Input';
 import type { IInputProps } from '@/ui/Input/Input';
+import { Textarea } from '@/ui/Textarea/Textarea';
 import { cn } from '@/utils/cn';
 
 export interface ITextFieldProps extends Omit<

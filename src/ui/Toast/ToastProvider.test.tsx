@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { Button } from '@/ui/Button/Button';
 
-import { ToastProvider } from './Toast';
+import { ToastProvider } from './ToastProvider';
 import { useToast } from './useToast';
 
 function Raise({ title, timeout }: { title: string; timeout?: number }) {
