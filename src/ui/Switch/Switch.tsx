@@ -1,6 +1,8 @@
 import { Switch as BaseSwitch } from '@base-ui/react/switch';
 import type { ComponentProps, ReactNode } from 'react';
 
+import { cn } from '@/utils/cn';
+
 export interface ISwitchProps extends Omit<
   ComponentProps<typeof BaseSwitch.Root>,
   'children' | 'className'
@@ -14,7 +16,7 @@ export interface ISwitchProps extends Omit<
 /**
  * An on/off switch with an optional label.
  */
-export function Switch({ label, className = '', disabled, ...props }: ISwitchProps) {
+export function Switch({ label, className, disabled, ...props }: ISwitchProps) {
   const control = (
     <BaseSwitch.Root
       className="group inline-flex h-11 w-14 flex-none cursor-pointer items-center focus-visible:outline-none data-disabled:cursor-default"
@@ -29,13 +31,17 @@ export function Switch({ label, className = '', disabled, ...props }: ISwitchPro
 
   if (label === undefined) {
     return (
-      <span className={`inline-flex ${disabled ? 'opacity-40' : ''} ${className}`}>{control}</span>
+      <span className={cn('inline-flex', disabled && 'opacity-40', className)}>{control}</span>
     );
   }
 
   return (
     <label
-      className={`inline-flex items-center gap-3 text-body ${disabled ? 'opacity-40' : 'cursor-pointer'} ${className}`}
+      className={cn(
+        'inline-flex items-center gap-3 text-body',
+        disabled ? 'opacity-40' : 'cursor-pointer',
+        className,
+      )}
     >
       {control}
       {label}

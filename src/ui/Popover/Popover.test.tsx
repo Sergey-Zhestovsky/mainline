@@ -23,4 +23,20 @@ describe('Popover', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(trigger).toHaveFocus();
   });
+
+  it('lets its className override the default padding', async () => {
+    render(
+      <Popover
+        aria-label="Settings"
+        trigger={<Button>Settings</Button>}
+        defaultOpen
+        className="p-0"
+      >
+        <p>Changes apply at once</p>
+      </Popover>,
+    );
+    const panel = await screen.findByRole('dialog', { name: 'Settings' });
+    expect(panel).toHaveClass('p-0');
+    expect(panel).not.toHaveClass('p-5');
+  });
 });

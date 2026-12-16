@@ -2,6 +2,7 @@ import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox';
 import type { ComponentProps, ReactNode } from 'react';
 
 import { CheckIcon, MinusIcon } from '@/ui/icons/icons';
+import { cn } from '@/utils/cn';
 
 export interface ICheckboxProps extends Omit<
   ComponentProps<typeof BaseCheckbox.Root>,
@@ -18,7 +19,7 @@ const boxClasses = `group relative inline-flex size-4.5 flex-none cursor-pointer
 /**
  * A checkbox with an optional label. Pass `indeterminate` for a partly checked state.
  */
-export function Checkbox({ label, className = '', disabled, ...props }: ICheckboxProps) {
+export function Checkbox({ label, className, disabled, ...props }: ICheckboxProps) {
   const box = (
     <BaseCheckbox.Root className={boxClasses} disabled={disabled} {...props}>
       <BaseCheckbox.Indicator className="flex">
@@ -29,14 +30,16 @@ export function Checkbox({ label, className = '', disabled, ...props }: ICheckbo
   );
 
   if (label === undefined) {
-    return (
-      <span className={`inline-flex ${disabled ? 'opacity-40' : ''} ${className}`}>{box}</span>
-    );
+    return <span className={cn('inline-flex', disabled && 'opacity-40', className)}>{box}</span>;
   }
 
   return (
     <label
-      className={`inline-flex items-center gap-2.5 text-body ${disabled ? 'opacity-40' : 'cursor-pointer'} ${className}`}
+      className={cn(
+        'inline-flex items-center gap-2.5 text-body',
+        disabled ? 'opacity-40' : 'cursor-pointer',
+        className,
+      )}
     >
       {box}
       {label}

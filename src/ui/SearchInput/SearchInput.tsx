@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { IconButton } from '@/ui/IconButton/IconButton';
 import { CloseIcon, SearchIcon } from '@/ui/icons/icons';
 import { Input } from '@/ui/Input/Input';
+import { cn } from '@/utils/cn';
 
 export interface ISearchInputProps {
   /** The accessible name; a search field has no visible label. */
@@ -31,7 +32,7 @@ export function SearchInput({
   defaultValue = '',
   onValueChange,
   clearLabel = 'Clear search',
-  className = '',
+  className,
   ...props
 }: ISearchInputProps) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -49,14 +50,17 @@ export function SearchInput({
   };
 
   return (
-    <div className={`relative flex items-center ${className}`}>
+    <div className={cn('relative flex items-center', className)}>
       <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted" />
       <Input
         ref={inputRef}
         type="search"
         value={current}
         onValueChange={(next) => change(String(next))}
-        className={`pl-10.5 [&::-webkit-search-cancel-button]:appearance-none ${current ? 'pr-11' : ''}`}
+        className={cn(
+          'pl-10.5 [&::-webkit-search-cancel-button]:appearance-none',
+          current !== '' && 'pr-11',
+        )}
         {...props}
       />
       {current && !props.disabled && (

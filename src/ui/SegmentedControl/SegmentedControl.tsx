@@ -3,6 +3,8 @@ import { ToggleGroup } from '@base-ui/react/toggle-group';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 
+import { cn } from '@/utils/cn';
+
 export interface ISegmentedOption<TValue extends string> {
   /** The value reported when it is selected. */
   value: TValue;
@@ -38,7 +40,7 @@ export function SegmentedControl<TValue extends string>({
   defaultValue,
   onValueChange,
   disabled,
-  className = '',
+  className,
   ...aria
 }: ISegmentedControlProps<TValue>) {
   const [ownValue, setOwnValue] = useState(defaultValue ?? options[0]?.value);
@@ -57,7 +59,10 @@ export function SegmentedControl<TValue extends string>({
       value={selected === undefined ? [] : [selected]}
       onValueChange={handleChange}
       disabled={disabled}
-      className={`inline-flex gap-1.5 rounded-full bg-seg-bg p-1.5 data-disabled:opacity-40 ${className}`}
+      className={cn(
+        'inline-flex gap-1.5 rounded-full bg-seg-bg p-1.5 data-disabled:opacity-40',
+        className,
+      )}
       {...aria}
     >
       {options.map((option) => (

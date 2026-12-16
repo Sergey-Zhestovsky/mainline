@@ -3,6 +3,7 @@ import type { ReactElement, ReactNode } from 'react';
 
 import { IconButton } from '@/ui/IconButton/IconButton';
 import { CloseIcon } from '@/ui/icons/icons';
+import { cn } from '@/utils/cn';
 
 import {
   backdropClasses,
@@ -29,8 +30,8 @@ export interface IModalProps {
   footer?: ReactNode;
   /** The close button's accessible name. Defaults to "Close". */
   closeLabel?: string;
-  /** Tailwind max-width class for the box. Defaults to 640px. */
-  widthClassName?: string;
+  /** Classes added to the box's own, such as `max-w-200` for a wider box than the default 640px. */
+  className?: string;
 }
 
 /**
@@ -46,7 +47,7 @@ export function Modal({
   children,
   footer,
   closeLabel = 'Close',
-  widthClassName = 'max-w-160',
+  className,
 }: IModalProps) {
   return (
     <Dialog.Root
@@ -59,7 +60,7 @@ export function Modal({
       <Dialog.Portal>
         <Dialog.Backdrop className={backdropClasses} />
         <Dialog.Viewport className={viewportClasses}>
-          <Dialog.Popup className={`${popupClasses} ${widthClassName}`}>
+          <Dialog.Popup className={cn(popupClasses, 'max-w-160', className)}>
             <div className="flex items-center justify-between gap-4">
               <Dialog.Title className={titleClasses}>{title}</Dialog.Title>
               <Dialog.Close

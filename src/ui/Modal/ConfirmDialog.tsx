@@ -4,6 +4,7 @@ import type { ComponentType, ReactElement, ReactNode } from 'react';
 import { Button } from '@/ui/Button/Button';
 import type { TButtonTone, TButtonVariant } from '@/ui/Button/Button';
 import type { IIconProps } from '@/ui/icons/icons';
+import { cn } from '@/utils/cn';
 
 import {
   backdropClasses,
@@ -40,8 +41,8 @@ export interface IConfirmDialogProps {
   onConfirm: () => void;
   /** Let a click outside close it, as Cancel does. Off by default: the user has to choose. */
   closeOnOutsideClick?: boolean;
-  /** Tailwind max-width class for the box. Defaults to 520px. */
-  widthClassName?: string;
+  /** Classes added to the box's own, such as `max-w-160` for a wider box than the default 520px. */
+  className?: string;
 }
 
 /**
@@ -64,7 +65,7 @@ export function ConfirmDialog({
   confirmTone = 'default',
   onConfirm,
   closeOnOutsideClick = false,
-  widthClassName = 'max-w-130',
+  className,
 }: IConfirmDialogProps) {
   return (
     <Dialog.Root
@@ -78,7 +79,7 @@ export function ConfirmDialog({
       <Dialog.Portal>
         <Dialog.Backdrop className={backdropClasses} />
         <Dialog.Viewport className={viewportClasses}>
-          <Dialog.Popup role="alertdialog" className={`${popupClasses} ${widthClassName}`}>
+          <Dialog.Popup role="alertdialog" className={cn(popupClasses, 'max-w-130', className)}>
             <Dialog.Title className={titleClasses}>{title}</Dialog.Title>
             {children !== undefined && (
               <Dialog.Description

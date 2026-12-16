@@ -1,5 +1,7 @@
 import type { ComponentProps } from 'react';
 
+import { cn } from '@/utils/cn';
+
 /** A chapter's target side. The values match the side stored with each chapter. */
 export type TSideChipSide = 'white' | 'black' | 'both';
 
@@ -29,15 +31,19 @@ const dotClasses: Record<TSideChipSide, string> = {
 /**
  * A chip naming a chapter's target side.
  */
-export function SideChip({ side, className = '', ...props }: ISideChipProps) {
+export function SideChip({ side, className, ...props }: ISideChipProps) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-semibold whitespace-nowrap ${chipClasses[side]} ${className}`}
+      className={cn(
+        'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-semibold whitespace-nowrap',
+        chipClasses[side],
+        className,
+      )}
       {...props}
     >
       <span
         aria-hidden="true"
-        className={`size-2 flex-none rounded-full border-[1.5px] ${dotClasses[side]}`}
+        className={cn('size-2 flex-none rounded-full border-[1.5px]', dotClasses[side])}
       />
       {labels[side]}
     </span>

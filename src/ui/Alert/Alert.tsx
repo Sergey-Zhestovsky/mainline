@@ -2,6 +2,7 @@ import type { ComponentProps, ComponentType, ReactNode } from 'react';
 
 import { BookOpenIcon, CheckIcon, CloseIcon, LightbulbIcon, PlayIcon } from '@/ui/icons/icons';
 import type { IIconProps } from '@/ui/icons/icons';
+import { cn } from '@/utils/cn';
 
 export type TAlertTone = 'info' | 'hint' | 'success' | 'warning' | 'error';
 
@@ -49,17 +50,24 @@ export function Alert({
   title,
   icon: Icon = defaultIcons[tone],
   children,
-  className = '',
+  className,
   ...props
 }: IAlertProps) {
   return (
     <div
       role="status"
-      className={`flex items-start gap-3.5 rounded border-[1.5px] p-4 text-text ${toneClasses[tone]} ${className}`}
+      className={cn(
+        'flex items-start gap-3.5 rounded border-[1.5px] p-4 text-text',
+        toneClasses[tone],
+        className,
+      )}
       {...props}
     >
       <span
-        className={`flex size-8 flex-none items-center justify-center rounded-full ${badgeClasses[tone]}`}
+        className={cn(
+          'flex size-8 flex-none items-center justify-center rounded-full',
+          badgeClasses[tone],
+        )}
       >
         <Icon size={18} strokeWidth={2.5} />
       </span>

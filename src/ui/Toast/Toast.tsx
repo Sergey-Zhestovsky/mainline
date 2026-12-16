@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 
 import { IconButton } from '@/ui/IconButton/IconButton';
 import { CheckIcon, CloseIcon, InfoIcon, LightbulbIcon, WarningIcon } from '@/ui/icons/icons';
+import { cn } from '@/utils/cn';
 
 /** The same colors as the alerts. */
 export type TToastTone = 'info' | 'hint' | 'success' | 'warning' | 'error';
@@ -45,10 +46,16 @@ function ToastList() {
       <Toast.Root
         key={toast.id}
         toast={toast}
-        className={`absolute right-0 bottom-0 box-border flex w-full -translate-y-[(var(--toast-offset-y)+var(--toast-index)*8px)] items-center gap-3 rounded border-[1.5px] py-3 pr-2 pl-3.5 text-text shadow-toast transition-[opacity,translate] duration-250 data-ending-style:opacity-0 data-limited:opacity-0 data-starting-style:translate-y-2 data-starting-style:opacity-0 motion-reduce:transition-none ${toneClasses[tone]}`}
+        className={cn(
+          'absolute right-0 bottom-0 box-border flex w-full -translate-y-[(var(--toast-offset-y)+var(--toast-index)*8px)] items-center gap-3 rounded border-[1.5px] py-3 pr-2 pl-3.5 text-text shadow-toast transition-[opacity,translate] duration-250 data-ending-style:opacity-0 data-limited:opacity-0 data-starting-style:translate-y-2 data-starting-style:opacity-0 motion-reduce:transition-none',
+          toneClasses[tone],
+        )}
       >
         <span
-          className={`flex size-7 flex-none items-center justify-center rounded-full ${badgeClasses[tone]}`}
+          className={cn(
+            'flex size-7 flex-none items-center justify-center rounded-full',
+            badgeClasses[tone],
+          )}
         >
           {icons[tone]}
         </span>

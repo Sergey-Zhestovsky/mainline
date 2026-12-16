@@ -2,6 +2,7 @@ import { Button as BaseButton } from '@base-ui/react/button';
 import type { ComponentProps, ComponentType } from 'react';
 
 import type { IIconProps } from '@/ui/icons/icons';
+import { cn } from '@/utils/cn';
 
 export type TButtonVariant = 'primary' | 'secondary' | 'text';
 
@@ -9,7 +10,7 @@ export type TButtonTone = 'default' | 'danger';
 
 export type TButtonSize = 'regular' | 'small';
 
-export interface IButtonProps extends ComponentProps<typeof BaseButton> {
+export interface IButtonProps extends Omit<ComponentProps<typeof BaseButton>, 'className'> {
   /** How much the button stands out. Defaults to `'primary'`. */
   variant?: TButtonVariant;
   /** `'danger'` for a destructive action. Defaults to `'default'`. */
@@ -70,7 +71,7 @@ export function Button({
   tone = 'default',
   size = 'regular',
   icon: Icon,
-  className = '',
+  className,
   children,
   ...props
 }: IButtonProps) {
@@ -78,7 +79,13 @@ export function Button({
 
   return (
     <BaseButton
-      className={`inline-flex cursor-pointer items-center justify-center rounded-full text-body/[1.5] whitespace-nowrap no-underline transition-[background-color,scale] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link data-disabled:cursor-default data-disabled:opacity-40 not-data-disabled:pressed:scale-98 ${paddingClasses(variant, size, hasIcon)} ${variantClasses[variant]} ${toneClasses[variant][tone]} ${className}`}
+      className={cn(
+        'inline-flex cursor-pointer items-center justify-center rounded-full text-body/[1.5] whitespace-nowrap no-underline transition-[background-color,scale] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link data-disabled:cursor-default data-disabled:opacity-40 not-data-disabled:pressed:scale-98',
+        paddingClasses(variant, size, hasIcon),
+        variantClasses[variant],
+        toneClasses[variant][tone],
+        className,
+      )}
       {...props}
     >
       {Icon && <Icon size={iconSizes[size]} className="flex-none" />}

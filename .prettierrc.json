@@ -6,5 +6,6 @@
   "printWidth": 100,
   "quoteProps": "consistent",
   "plugins": ["prettier-plugin-tailwindcss"],
-  "tailwindStylesheet": "./src/styles/app.css"
+  "tailwindStylesheet": "./src/styles/app.css",
+  "tailwindFunctions": ["cn"]
 }

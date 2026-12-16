@@ -2,6 +2,8 @@ import { Popover as BasePopover } from '@base-ui/react/popover';
 import { useRef } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 
+import { cn } from '@/utils/cn';
+
 import { panelClasses } from './Popover.styles';
 
 export type TPopupSide = 'top' | 'bottom' | 'left' | 'right';
@@ -25,7 +27,7 @@ export interface IPopoverProps {
   'side'?: TPopupSide;
   /** How it lines up with the trigger. Defaults to `'end'`. */
   'align'?: TPopupAlign;
-  /** Classes for the panel. They replace the default `p-5`. */
+  /** Classes added to the panel's own. */
   'className'?: string;
 }
 
@@ -41,7 +43,7 @@ export function Popover({
   onOpenChange,
   side = 'bottom',
   align = 'end',
-  className = 'p-5',
+  className,
   'aria-label': ariaLabel,
 }: IPopoverProps) {
   const anchorRef = useRef<HTMLSpanElement>(null);
@@ -67,7 +69,7 @@ export function Popover({
           collisionPadding={16}
           className="z-30"
         >
-          <BasePopover.Popup aria-label={ariaLabel} className={`${panelClasses} ${className}`}>
+          <BasePopover.Popup aria-label={ariaLabel} className={cn(panelClasses, 'p-5', className)}>
             {children}
           </BasePopover.Popup>
         </BasePopover.Positioner>

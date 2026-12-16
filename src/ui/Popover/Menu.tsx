@@ -3,6 +3,7 @@ import { useRef } from 'react';
 import type { ComponentProps, ComponentType, ReactElement, ReactNode } from 'react';
 
 import type { IIconProps } from '@/ui/icons/icons';
+import { cn } from '@/utils/cn';
 
 import type { TPopupAlign, TPopupSide } from './Popover';
 import { panelClasses } from './Popover.styles';
@@ -20,7 +21,7 @@ export interface IMenuProps {
   side?: TPopupSide;
   /** How it lines up with the trigger. Defaults to `'end'`. */
   align?: TPopupAlign;
-  /** Classes for the panel. They replace the default `min-w-48`. */
+  /** Classes added to the panel's own. */
   className?: string;
 }
 
@@ -34,7 +35,7 @@ export function Menu({
   onOpenChange,
   side = 'bottom',
   align = 'end',
-  className = 'min-w-48',
+  className,
 }: IMenuProps) {
   const anchorRef = useRef<HTMLSpanElement>(null);
 
@@ -55,7 +56,7 @@ export function Menu({
           collisionPadding={16}
           className="z-30"
         >
-          <BaseMenu.Popup className={`${panelClasses} p-1.5 ${className}`}>
+          <BaseMenu.Popup className={cn(panelClasses, 'min-w-48 p-1.5', className)}>
             {children}
           </BaseMenu.Popup>
         </BaseMenu.Positioner>
@@ -79,13 +80,17 @@ export interface IMenuItemProps extends Omit<ComponentProps<typeof BaseMenu.Item
 export function MenuItem({
   icon: Icon,
   danger = false,
-  className = '',
+  className,
   children,
   ...props
 }: IMenuItemProps) {
   return (
     <BaseMenu.Item
-      className={`flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-[10px] px-3 py-2 text-body font-medium outline-none select-none data-disabled:cursor-default data-disabled:opacity-40 data-highlighted:bg-wash ${danger ? 'text-bad-text' : 'text-text'} ${className}`}
+      className={cn(
+        'flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-[10px] px-3 py-2 text-body font-medium outline-none select-none data-disabled:cursor-default data-disabled:opacity-40 data-highlighted:bg-wash',
+        danger ? 'text-bad-text' : 'text-text',
+        className,
+      )}
       {...props}
     >
       {Icon && <Icon size={18} className="flex-none" />}

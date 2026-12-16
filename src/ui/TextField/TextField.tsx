@@ -2,6 +2,7 @@ import { Field } from '@base-ui/react/field';
 import type { ReactNode } from 'react';
 
 import { Input, Textarea } from '@/ui/Input/Input';
+import { cn } from '@/utils/cn';
 
 export interface ITextFieldProps {
   /** The visible label. */
@@ -52,7 +53,7 @@ export function TextField({
   onValueChange,
   disabled,
   name,
-  className = '',
+  className,
   ...controlProps
 }: ITextFieldProps) {
   const hasError = error !== undefined && error !== null && error !== false;
@@ -66,7 +67,7 @@ export function TextField({
       invalid={hasError}
       disabled={disabled}
       name={name}
-      className={`flex flex-col gap-2 ${className}`}
+      className={cn('flex flex-col gap-2', className)}
     >
       <Field.Label className="text-caption font-semibold text-text uppercase">{label}</Field.Label>
       {multiline ? (

@@ -1,6 +1,8 @@
 import { Slider as BaseSlider } from '@base-ui/react/slider';
 import type { AriaAttributes } from 'react';
 
+import { cn } from '@/utils/cn';
+
 type TSliderRootPropNames =
   | 'value'
   | 'defaultValue'
@@ -31,14 +33,14 @@ const formatDefault = (value: number) => String(value);
 export function Slider({
   formatValue = formatDefault,
   showValue = true,
-  className = '',
+  className,
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledBy,
   ...props
 }: ISliderProps) {
   return (
     <BaseSlider.Root
-      className={`flex items-center gap-2.5 data-disabled:opacity-40 ${className}`}
+      className={cn('flex items-center gap-2.5 data-disabled:opacity-40', className)}
       {...props}
     >
       <BaseSlider.Control className="flex h-6 w-34.5 cursor-pointer touch-none items-center px-2.25 data-disabled:cursor-default">
