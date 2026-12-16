@@ -2,7 +2,7 @@ import { Dialog } from '@base-ui/react/dialog';
 import type { ComponentType, ReactElement, ReactNode } from 'react';
 
 import { Button } from '@/ui/Button/Button';
-import { EButtonTone, EButtonVariant } from '@/ui/Button/Button.types';
+import type { TButtonTone, TButtonVariant } from '@/ui/Button/Button';
 import type { IIconProps } from '@/ui/icons/icons';
 
 import {
@@ -32,10 +32,10 @@ export interface IConfirmDialogProps {
   cancelLabel?: ReactNode;
   /** An icon before the confirm label, such as `TrashIcon`. */
   confirmIcon?: ComponentType<IIconProps>;
-  /** The confirm button's style. Defaults to `Primary`. */
-  confirmVariant?: EButtonVariant;
-  /** The confirm button's tone. Defaults to `Default`. */
-  confirmTone?: EButtonTone;
+  /** The confirm button's style. Defaults to `'primary'`. */
+  confirmVariant?: TButtonVariant;
+  /** The confirm button's tone. Defaults to `'default'`. */
+  confirmTone?: TButtonTone;
   /** Called when the user confirms; the dialog then closes. */
   onConfirm: () => void;
   /** Let a click outside close it, as Cancel does. Off by default: the user has to choose. */
@@ -60,8 +60,8 @@ export function ConfirmDialog({
   cancelLabel = 'Cancel',
   confirmLabel,
   confirmIcon,
-  confirmVariant = EButtonVariant.Primary,
-  confirmTone = EButtonTone.Default,
+  confirmVariant = 'primary',
+  confirmTone = 'default',
   onConfirm,
   closeOnOutsideClick = false,
   widthClassName = 'max-w-130',
@@ -90,9 +90,7 @@ export function ConfirmDialog({
             )}
 
             <div className={footerClasses}>
-              <Dialog.Close render={<Button variant={EButtonVariant.Secondary} />}>
-                {cancelLabel}
-              </Dialog.Close>
+              <Dialog.Close render={<Button variant="secondary" />}>{cancelLabel}</Dialog.Close>
               <Dialog.Close
                 render={<Button variant={confirmVariant} tone={confirmTone} icon={confirmIcon} />}
                 onClick={onConfirm}

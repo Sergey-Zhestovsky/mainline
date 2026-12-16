@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { MoonIcon, TrashIcon } from '@/ui/icons/icons';
 
 import { IconButton } from './IconButton';
-import { EIconButtonSize, EIconButtonVariant } from './IconButton.types';
+import type { TIconButtonSize, TIconButtonVariant } from './IconButton';
 
 const meta = {
   title: 'UI/IconButton',
@@ -11,13 +11,16 @@ const meta = {
   args: {
     'aria-label': 'Delete',
     'icon': TrashIcon,
-    'variant': EIconButtonVariant.Plain,
-    'size': EIconButtonSize.Regular,
+    'variant': 'plain',
+    'size': 'regular',
     'disabled': false,
   },
   argTypes: {
-    variant: { control: 'inline-radio', options: Object.values(EIconButtonVariant) },
-    size: { control: 'inline-radio', options: Object.values(EIconButtonSize) },
+    variant: {
+      control: 'inline-radio',
+      options: ['plain', 'outline'] satisfies TIconButtonVariant[],
+    },
+    size: { control: 'inline-radio', options: ['regular', 'small'] satisfies TIconButtonSize[] },
     disabled: { control: 'boolean' },
     icon: { control: false },
   },
@@ -29,9 +32,9 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 const samples = [
-  { variant: EIconButtonVariant.Plain, label: 'Delete', Icon: TrashIcon },
-  { variant: EIconButtonVariant.Outline, label: 'Switch theme', Icon: MoonIcon },
-];
+  { variant: 'plain', label: 'Delete', Icon: TrashIcon },
+  { variant: 'outline', label: 'Switch theme', Icon: MoonIcon },
+] as const;
 
 /** Both variants at both sizes, and disabled. Small buttons draw a 16px icon. Hover and press them to see the states. */
 export const Matrix: Story = {
@@ -47,12 +50,7 @@ export const Matrix: Story = {
           <div key={variant} className="contents">
             <span className="text-caption text-muted">{variant}</span>
             <IconButton variant={variant} icon={Icon} aria-label={label} />
-            <IconButton
-              variant={variant}
-              size={EIconButtonSize.Small}
-              icon={Icon}
-              aria-label={label}
-            />
+            <IconButton variant={variant} size="small" icon={Icon} aria-label={label} />
             <IconButton variant={variant} icon={Icon} aria-label={label} disabled />
           </div>
         ))}

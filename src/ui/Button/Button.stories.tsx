@@ -3,22 +3,25 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { PlayIcon, PlusIcon, RetryIcon, TrashIcon, UploadIcon } from '@/ui/icons/icons';
 
 import { Button } from './Button';
-import { EButtonSize, EButtonTone, EButtonVariant } from './Button.types';
+import type { TButtonSize, TButtonTone, TButtonVariant } from './Button';
 
 const meta = {
   title: 'UI/Button',
   component: Button,
   args: {
     children: 'Start',
-    variant: EButtonVariant.Primary,
-    tone: EButtonTone.Default,
-    size: EButtonSize.Regular,
+    variant: 'primary',
+    tone: 'default',
+    size: 'regular',
     disabled: false,
   },
   argTypes: {
-    variant: { control: 'select', options: Object.values(EButtonVariant) },
-    tone: { control: 'inline-radio', options: Object.values(EButtonTone) },
-    size: { control: 'inline-radio', options: Object.values(EButtonSize) },
+    variant: {
+      control: 'select',
+      options: ['primary', 'secondary', 'text'] satisfies TButtonVariant[],
+    },
+    tone: { control: 'inline-radio', options: ['default', 'danger'] satisfies TButtonTone[] },
+    size: { control: 'inline-radio', options: ['regular', 'small'] satisfies TButtonSize[] },
     disabled: { control: 'boolean' },
     icon: { control: false },
   },
@@ -30,18 +33,18 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 const samples = [
-  { variant: EButtonVariant.Primary, tone: EButtonTone.Default, label: 'Start', Icon: PlayIcon },
+  { variant: 'primary', tone: 'default', label: 'Start', Icon: PlayIcon },
   {
-    variant: EButtonVariant.Secondary,
-    tone: EButtonTone.Default,
+    variant: 'secondary',
+    tone: 'default',
     label: 'Import',
     Icon: UploadIcon,
   },
-  { variant: EButtonVariant.Text, tone: EButtonTone.Default, label: 'Add', Icon: PlusIcon },
-  { variant: EButtonVariant.Primary, tone: EButtonTone.Danger, label: 'Delete', Icon: TrashIcon },
-  { variant: EButtonVariant.Secondary, tone: EButtonTone.Danger, label: 'Retry', Icon: RetryIcon },
-  { variant: EButtonVariant.Text, tone: EButtonTone.Danger, label: 'Remove', Icon: TrashIcon },
-];
+  { variant: 'text', tone: 'default', label: 'Add', Icon: PlusIcon },
+  { variant: 'primary', tone: 'danger', label: 'Delete', Icon: TrashIcon },
+  { variant: 'secondary', tone: 'danger', label: 'Retry', Icon: RetryIcon },
+  { variant: 'text', tone: 'danger', label: 'Remove', Icon: TrashIcon },
+] as const;
 
 /** Every variant in both tones, at both sizes, with and without an icon, and disabled. Hover and press them to see the states. */
 export const Matrix: Story = {
@@ -61,10 +64,10 @@ export const Matrix: Story = {
             <Button variant={variant} tone={tone} icon={Icon}>
               {label}
             </Button>
-            <Button variant={variant} tone={tone} size={EButtonSize.Small}>
+            <Button variant={variant} tone={tone} size="small">
               {label}
             </Button>
-            <Button variant={variant} tone={tone} size={EButtonSize.Small} icon={Icon}>
+            <Button variant={variant} tone={tone} size="small" icon={Icon}>
               {label}
             </Button>
             <Button variant={variant} tone={tone} disabled>

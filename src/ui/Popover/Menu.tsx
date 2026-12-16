@@ -4,8 +4,8 @@ import type { ComponentProps, ComponentType, ReactElement, ReactNode } from 'rea
 
 import type { IIconProps } from '@/ui/icons/icons';
 
+import type { TPopupAlign, TPopupSide } from './Popover';
 import { panelClasses } from './Popover.styles';
-import { EPopupAlign, EPopupSide } from './Popover.types';
 
 export interface IMenuProps {
   /** The element that opens the menu, such as an `IconButton` labeled "More actions". */
@@ -16,10 +16,10 @@ export interface IMenuProps {
   open?: boolean;
   /** Called when it opens or closes. */
   onOpenChange?: (open: boolean) => void;
-  /** The side of the trigger it opens on. Defaults to `Bottom`. */
-  side?: EPopupSide;
-  /** How it lines up with the trigger. Defaults to `End`. */
-  align?: EPopupAlign;
+  /** The side of the trigger it opens on. Defaults to `'bottom'`. */
+  side?: TPopupSide;
+  /** How it lines up with the trigger. Defaults to `'end'`. */
+  align?: TPopupAlign;
   /** Classes for the panel. They replace the default `min-w-48`. */
   className?: string;
 }
@@ -32,8 +32,8 @@ export function Menu({
   children,
   open,
   onOpenChange,
-  side = EPopupSide.Bottom,
-  align = EPopupAlign.End,
+  side = 'bottom',
+  align = 'end',
   className = 'min-w-48',
 }: IMenuProps) {
   const anchorRef = useRef<HTMLSpanElement>(null);

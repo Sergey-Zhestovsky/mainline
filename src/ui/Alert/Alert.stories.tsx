@@ -3,18 +3,21 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { WarningIcon } from '@/ui/icons/icons';
 
 import { Alert } from './Alert';
-import { EAlertTone } from './Alert.types';
+import type { TAlertTone } from './Alert';
 
 const meta = {
   title: 'UI/Alert',
   component: Alert,
   args: {
-    tone: EAlertTone.Info,
+    tone: 'info',
     title: 'Your move',
     children: 'Neutral: instructions and status.',
   },
   argTypes: {
-    tone: { control: 'select', options: Object.values(EAlertTone) },
+    tone: {
+      control: 'select',
+      options: ['info', 'hint', 'success', 'warning', 'error'] satisfies TAlertTone[],
+    },
     icon: { control: false },
   },
   decorators: [
@@ -31,21 +34,21 @@ type Story = StoryObj<typeof meta>;
 
 export const Info: Story = {};
 export const Hint: Story = {
-  args: { tone: EAlertTone.Hint, title: 'Hint', children: 'Look at the knight on f6.' },
+  args: { tone: 'hint', title: 'Hint', children: 'Look at the knight on f6.' },
 };
 export const Success: Story = {
-  args: { tone: EAlertTone.Success, title: 'Correct', children: '6...e5. White replies in 0.5 s.' },
+  args: { tone: 'success', title: 'Correct', children: '6...e5. White replies in 0.5 s.' },
 };
 export const Warning: Story = {
   args: {
-    tone: EAlertTone.Warning,
+    tone: 'warning',
     title: 'Learn mode',
     children: 'Play the shown move to learn the line.',
   },
 };
 export const Error: Story = {
   args: {
-    tone: EAlertTone.Error,
+    tone: 'error',
     title: 'Not the move',
     children: 'That is not in your repertoire. Try again.',
   },
@@ -53,7 +56,7 @@ export const Error: Story = {
 export const TitleOnly: Story = { args: { children: undefined } };
 export const CustomIcon: Story = {
   args: {
-    tone: EAlertTone.Error,
+    tone: 'error',
     icon: WarningIcon,
     title: 'This can’t be undone',
     children: 'Export the chapter as PGN first if you may need it again.',

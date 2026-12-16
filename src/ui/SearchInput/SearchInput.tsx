@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 
 import { IconButton } from '@/ui/IconButton/IconButton';
-import { EIconButtonSize } from '@/ui/IconButton/IconButton.types';
 import { CloseIcon, SearchIcon } from '@/ui/icons/icons';
 import { Input } from '@/ui/Input/Input';
 
@@ -63,7 +62,7 @@ export function SearchInput({
       {current && !props.disabled && (
         <IconButton
           icon={CloseIcon}
-          size={EIconButtonSize.Small}
+          size="small"
           aria-label={clearLabel}
           onClick={clear}
           className="absolute top-1/2 right-1.5 -translate-y-1/2"

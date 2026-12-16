@@ -2,44 +2,44 @@ import { Toast } from '@base-ui/react/toast';
 import type { ReactNode } from 'react';
 
 import { IconButton } from '@/ui/IconButton/IconButton';
-import { EIconButtonSize } from '@/ui/IconButton/IconButton.types';
 import { CheckIcon, CloseIcon, InfoIcon, LightbulbIcon, WarningIcon } from '@/ui/icons/icons';
 
-import { EToastTone } from './Toast.types';
+/** The same colors as the alerts. */
+export type TToastTone = 'info' | 'hint' | 'success' | 'warning' | 'error';
 
-const toneClasses: Record<EToastTone, string> = {
-  [EToastTone.Info]: 'border-border bg-surface',
-  [EToastTone.Hint]: 'border-hint bg-hint-tint',
-  [EToastTone.Success]: 'border-ok bg-ok-tint',
-  [EToastTone.Warning]: 'border-learn bg-learn-tint',
-  [EToastTone.Error]: 'border-bad bg-bad-tint',
+const toneClasses: Record<TToastTone, string> = {
+  info: 'border-border bg-surface',
+  hint: 'border-hint bg-hint-tint',
+  success: 'border-ok bg-ok-tint',
+  warning: 'border-learn bg-learn-tint',
+  error: 'border-bad bg-bad-tint',
 };
 
-const badgeClasses: Record<EToastTone, string> = {
-  [EToastTone.Info]: 'bg-neutral text-on-neutral',
-  [EToastTone.Hint]: 'bg-hint text-on-hint',
-  [EToastTone.Success]: 'bg-ok text-on-ok',
-  [EToastTone.Warning]: 'bg-learn text-on-learn',
-  [EToastTone.Error]: 'bg-bad text-on-bad',
+const badgeClasses: Record<TToastTone, string> = {
+  info: 'bg-neutral text-on-neutral',
+  hint: 'bg-hint text-on-hint',
+  success: 'bg-ok text-on-ok',
+  warning: 'bg-learn text-on-learn',
+  error: 'bg-bad text-on-bad',
 };
 
-const icons: Record<EToastTone, ReactNode> = {
-  [EToastTone.Info]: <InfoIcon size={14} strokeWidth={2.5} />,
-  [EToastTone.Hint]: <LightbulbIcon size={14} strokeWidth={2.5} />,
-  [EToastTone.Success]: <CheckIcon size={14} strokeWidth={2.5} />,
-  [EToastTone.Warning]: <WarningIcon size={14} strokeWidth={2.5} />,
-  [EToastTone.Error]: <CloseIcon size={14} strokeWidth={2.5} />,
+const icons: Record<TToastTone, ReactNode> = {
+  info: <InfoIcon size={14} strokeWidth={2.5} />,
+  hint: <LightbulbIcon size={14} strokeWidth={2.5} />,
+  success: <CheckIcon size={14} strokeWidth={2.5} />,
+  warning: <WarningIcon size={14} strokeWidth={2.5} />,
+  error: <CloseIcon size={14} strokeWidth={2.5} />,
 };
 
-const toTone = (type: string | undefined) => {
-  return Object.values(EToastTone).find((tone) => tone === type) ?? EToastTone.Info;
+const isTone = (type: string | undefined): type is TToastTone => {
+  return type !== undefined && Object.hasOwn(toneClasses, type);
 };
 
 function ToastList() {
   const { toasts } = Toast.useToastManager();
 
   return toasts.map((toast) => {
-    const tone = toTone(toast.type);
+    const tone = isTone(toast.type) ? toast.type : 'info';
 
     return (
       <Toast.Root
@@ -60,12 +60,7 @@ function ToastList() {
 
         <Toast.Close
           render={
-            <IconButton
-              icon={CloseIcon}
-              aria-label="Dismiss"
-              size={EIconButtonSize.Small}
-              className="-mt-0.5"
-            />
+            <IconButton icon={CloseIcon} aria-label="Dismiss" size="small" className="-mt-0.5" />
           }
         />
       </Toast.Root>

@@ -40,20 +40,19 @@ import './styles.css';
 
 ## Component folders
 
-- Each design-system component in `src/ui/` has its own folder, named after the component. The folder holds the component and everything that belongs only to it: its types, styles, stories and tests.
+- Each design-system component in `src/ui/` has its own folder, named after the component. The folder holds the component and everything that belongs only to it: its styles, stories and tests.
 
   ```
   src/ui/
     Button/
       Button.tsx
-      Button.types.ts
       Button.stories.tsx
       Button.test.tsx
   ```
 
 - Closely related components share one folder: `ConfirmDialog` lives in `Modal/`, and `Menu` lives in `Popover/`, because each pair shares styles.
 - With no barrel files, an import names the folder and the file: `import { Button } from '@/ui/Button/Button'`. Inside the same folder, use `./`.
-- Enums and other non-component exports go in a sibling `<Name>.types.ts` or `<Name>.styles.ts`, because Fast Refresh needs a component file to export only components.
+- A component's types and props interfaces live in its own file. Other runtime exports, such as class strings shared by two components, go in a sibling `<Name>.styles.ts`, because Fast Refresh needs a component file to export only components. Type exports don't count: they disappear at build time.
 
 ## Functions
 
@@ -61,7 +60,7 @@ import './styles.css';
 
   ```ts
   // One line: expression body is fine.
-  const isBoth = (side: ETargetSide) => side === ETargetSide.Both;
+  const isBoth = (side: TTargetSide) => side === 'both';
 
   // More than one line: use braces.
   const toChapter = (record: IChapterRecord) => {
@@ -84,7 +83,7 @@ import './styles.css';
     return defaultTheme;
   }
 
-  if (prefs.theme === ETheme.Auto) return systemTheme();
+  if (prefs.theme === 'auto') return systemTheme();
   return prefs.theme;
   ```
 
@@ -94,9 +93,9 @@ import './styles.css';
 
 ## Naming
 
-- Interfaces start with `I`, enums with `E`: `IChapterRecord`, `ETargetSide`.
-- Enum names are singular, not plural: `ETargetSide`, not `ETargetSides`.
-- Enum members are PascalCase with string values: `ETargetSide.Both = 'both'`.
+- Interfaces start with `I`, type aliases with `T`: `IChapterRecord`, `TTargetSide`.
+- Don't use enums. Use a union of string literals instead, so callers pass a plain string without importing anything: `type TTargetSide = 'white' | 'black' | 'both'`, used as `<SideChip side="both" />`.
+- Type names are singular, not plural: `TTargetSide`, not `TTargetSides`.
 
 ## Tests
 

@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { Button } from '@/ui/Button/Button';
-import { EButtonVariant } from '@/ui/Button/Button.types';
 
 import { Modal, ModalClose } from './Modal';
 
@@ -14,14 +13,14 @@ const meta = {
     footer: (
       <>
         <ModalClose>
-          <Button variant={EButtonVariant.Secondary}>Cancel</Button>
+          <Button variant="secondary">Cancel</Button>
         </ModalClose>
         <ModalClose>
           <Button>Continue</Button>
         </ModalClose>
       </>
     ),
-    trigger: <Button variant={EButtonVariant.Secondary}>Open modal</Button>,
+    trigger: <Button variant="secondary">Open modal</Button>,
   },
   argTypes: {
     trigger: { control: false },

@@ -3,11 +3,11 @@ import type { ComponentProps, ComponentType, ReactNode } from 'react';
 import { BookOpenIcon, CheckIcon, CloseIcon, LightbulbIcon, PlayIcon } from '@/ui/icons/icons';
 import type { IIconProps } from '@/ui/icons/icons';
 
-import { EAlertTone } from './Alert.types';
+export type TAlertTone = 'info' | 'hint' | 'success' | 'warning' | 'error';
 
 export interface IAlertProps extends Omit<ComponentProps<'div'>, 'title'> {
-  /** Sets the color and the default icon. Defaults to `Info`. */
-  tone?: EAlertTone;
+  /** Sets the color and the default icon. Defaults to `'info'`. */
+  tone?: TAlertTone;
   /** The bold first line. */
   title: ReactNode;
   /** Replaces the tone's icon, such as with `WarningIcon`. The alert sets its size. */
@@ -16,28 +16,28 @@ export interface IAlertProps extends Omit<ComponentProps<'div'>, 'title'> {
   children?: ReactNode;
 }
 
-const toneClasses: Record<EAlertTone, string> = {
-  [EAlertTone.Info]: 'border-border bg-chip',
-  [EAlertTone.Hint]: 'border-hint bg-hint-tint',
-  [EAlertTone.Success]: 'border-ok bg-ok-tint',
-  [EAlertTone.Warning]: 'border-learn bg-learn-tint',
-  [EAlertTone.Error]: 'border-bad bg-bad-tint',
+const toneClasses: Record<TAlertTone, string> = {
+  info: 'border-border bg-chip',
+  hint: 'border-hint bg-hint-tint',
+  success: 'border-ok bg-ok-tint',
+  warning: 'border-learn bg-learn-tint',
+  error: 'border-bad bg-bad-tint',
 };
 
-const badgeClasses: Record<EAlertTone, string> = {
-  [EAlertTone.Info]: 'bg-neutral text-on-neutral',
-  [EAlertTone.Hint]: 'bg-hint text-on-hint',
-  [EAlertTone.Success]: 'bg-ok text-on-ok',
-  [EAlertTone.Warning]: 'bg-learn text-on-learn',
-  [EAlertTone.Error]: 'bg-bad text-on-bad',
+const badgeClasses: Record<TAlertTone, string> = {
+  info: 'bg-neutral text-on-neutral',
+  hint: 'bg-hint text-on-hint',
+  success: 'bg-ok text-on-ok',
+  warning: 'bg-learn text-on-learn',
+  error: 'bg-bad text-on-bad',
 };
 
-const defaultIcons: Record<EAlertTone, ComponentType<IIconProps>> = {
-  [EAlertTone.Info]: PlayIcon,
-  [EAlertTone.Hint]: LightbulbIcon,
-  [EAlertTone.Success]: CheckIcon,
-  [EAlertTone.Warning]: BookOpenIcon,
-  [EAlertTone.Error]: CloseIcon,
+const defaultIcons: Record<TAlertTone, ComponentType<IIconProps>> = {
+  info: PlayIcon,
+  hint: LightbulbIcon,
+  success: CheckIcon,
+  warning: BookOpenIcon,
+  error: CloseIcon,
 };
 
 /**
@@ -45,7 +45,7 @@ const defaultIcons: Record<EAlertTone, ComponentType<IIconProps>> = {
  * status; pass `role="alert"` for an urgent one.
  */
 export function Alert({
-  tone = EAlertTone.Info,
+  tone = 'info',
   title,
   icon: Icon = defaultIcons[tone],
   children,

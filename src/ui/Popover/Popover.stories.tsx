@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@/ui/Button/Button';
 
 import { Popover } from './Popover';
-import { EPopupAlign, EPopupSide } from './Popover.types';
+import type { TPopupAlign, TPopupSide } from './Popover';
 
 const meta = {
   title: 'UI/Popover',
@@ -23,8 +23,11 @@ const meta = {
     ),
   },
   argTypes: {
-    side: { control: 'inline-radio', options: Object.values(EPopupSide) },
-    align: { control: 'inline-radio', options: Object.values(EPopupAlign) },
+    side: {
+      control: 'inline-radio',
+      options: ['top', 'bottom', 'left', 'right'] satisfies TPopupSide[],
+    },
+    align: { control: 'inline-radio', options: ['start', 'center', 'end'] satisfies TPopupAlign[] },
     trigger: { control: false },
     children: { control: false },
   },

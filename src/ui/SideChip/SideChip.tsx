@@ -1,28 +1,29 @@
 import type { ComponentProps } from 'react';
 
-import { ESideChipSide } from './SideChip.types';
+/** A chapter's target side. The values match the side stored with each chapter. */
+export type TSideChipSide = 'white' | 'black' | 'both';
 
 export interface ISideChipProps extends Omit<ComponentProps<'span'>, 'children'> {
   /** The side to show. */
-  side: ESideChipSide;
+  side: TSideChipSide;
 }
 
-const labels: Record<ESideChipSide, string> = {
-  [ESideChipSide.White]: 'White',
-  [ESideChipSide.Black]: 'Black',
-  [ESideChipSide.Both]: 'Both',
+const labels: Record<TSideChipSide, string> = {
+  white: 'White',
+  black: 'Black',
+  both: 'Both',
 };
 
-const chipClasses: Record<ESideChipSide, string> = {
-  [ESideChipSide.White]: 'bg-piece-white text-piece-black',
-  [ESideChipSide.Black]: 'bg-piece-black text-piece-white',
-  [ESideChipSide.Both]: 'bg-chip text-text',
+const chipClasses: Record<TSideChipSide, string> = {
+  white: 'bg-piece-white text-piece-black',
+  black: 'bg-piece-black text-piece-white',
+  both: 'bg-chip text-text',
 };
 
-const dotClasses: Record<ESideChipSide, string> = {
-  [ESideChipSide.White]: `bg-piece-white border-piece-black`,
-  [ESideChipSide.Black]: `bg-piece-black border-piece-white`,
-  [ESideChipSide.Both]: `bg-[linear-gradient(90deg,var(--color-piece-white)_50%,var(--color-piece-black)_50%)] border-text`,
+const dotClasses: Record<TSideChipSide, string> = {
+  white: `bg-piece-white border-piece-black`,
+  black: `bg-piece-black border-piece-white`,
+  both: `bg-[linear-gradient(90deg,var(--color-piece-white)_50%,var(--color-piece-black)_50%)] border-text`,
 };
 
 /**

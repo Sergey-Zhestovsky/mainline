@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 
 import { Button } from '@/ui/Button/Button';
-import { EButtonTone, EButtonVariant } from '@/ui/Button/Button.types';
 import { TrashIcon, UploadIcon } from '@/ui/icons/icons';
 
 import { ConfirmDialog } from './ConfirmDialog';
@@ -13,12 +12,12 @@ const meta = {
   args: {
     title: 'Delete “Sicilian Najdorf”?',
     confirmLabel: 'Delete chapter',
-    confirmTone: EButtonTone.Danger,
+    confirmTone: 'danger',
     confirmIcon: TrashIcon,
     onConfirm: fn(),
     closeOnOutsideClick: false,
     trigger: (
-      <Button variant={EButtonVariant.Secondary} tone={EButtonTone.Danger}>
+      <Button variant="secondary" tone="danger">
         Delete chapter
       </Button>
     ),

@@ -3,7 +3,10 @@ import { useRef } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 
 import { panelClasses } from './Popover.styles';
-import { EPopupAlign, EPopupSide } from './Popover.types';
+
+export type TPopupSide = 'top' | 'bottom' | 'left' | 'right';
+
+export type TPopupAlign = 'start' | 'center' | 'end';
 
 export interface IPopoverProps {
   /** The element that opens the panel, such as a `Button`. It gets `aria-expanded`. */
@@ -18,10 +21,10 @@ export interface IPopoverProps {
   'defaultOpen'?: boolean;
   /** Called when it opens or closes. */
   'onOpenChange'?: (open: boolean) => void;
-  /** The side of the trigger it opens on. Defaults to `Bottom`. */
-  'side'?: EPopupSide;
-  /** How it lines up with the trigger. Defaults to `End`. */
-  'align'?: EPopupAlign;
+  /** The side of the trigger it opens on. Defaults to `'bottom'`. */
+  'side'?: TPopupSide;
+  /** How it lines up with the trigger. Defaults to `'end'`. */
+  'align'?: TPopupAlign;
   /** Classes for the panel. They replace the default `p-5`. */
   'className'?: string;
 }
@@ -36,8 +39,8 @@ export function Popover({
   open,
   defaultOpen,
   onOpenChange,
-  side = EPopupSide.Bottom,
-  align = EPopupAlign.End,
+  side = 'bottom',
+  align = 'end',
   className = 'p-5',
   'aria-label': ariaLabel,
 }: IPopoverProps) {

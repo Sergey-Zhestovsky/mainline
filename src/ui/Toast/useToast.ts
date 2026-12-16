@@ -2,11 +2,11 @@ import { Toast } from '@base-ui/react/toast';
 import { useMemo } from 'react';
 import type { ReactNode } from 'react';
 
-import { EToastTone } from './Toast.types';
+import type { TToastTone } from './Toast';
 
 export interface IShowToastOptions {
-  /** Sets the color and icon. Defaults to `Info`. */
-  tone?: EToastTone;
+  /** Sets the color and icon. Defaults to `'info'`. */
+  tone?: TToastTone;
   /** The bold first line. */
   title: ReactNode;
   /** Text under the title. */
@@ -24,7 +24,7 @@ export function useToast() {
   return useMemo(() => {
     return {
       /** Shows a toast and returns its id. */
-      show: ({ tone = EToastTone.Info, ...options }: IShowToastOptions) => {
+      show: ({ tone = 'info', ...options }: IShowToastOptions) => {
         return add({ type: tone, ...options });
       },
       /** Closes one toast, or all of them without an id. */

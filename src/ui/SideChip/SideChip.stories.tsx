@@ -1,27 +1,32 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { SideChip } from './SideChip';
-import { ESideChipSide } from './SideChip.types';
+import type { TSideChipSide } from './SideChip';
 
 const meta = {
   title: 'UI/SideChip',
   component: SideChip,
-  args: { side: ESideChipSide.White },
-  argTypes: { side: { control: 'inline-radio', options: Object.values(ESideChipSide) } },
+  args: { side: 'white' },
+  argTypes: {
+    side: {
+      control: 'inline-radio',
+      options: ['white', 'black', 'both'] satisfies TSideChipSide[],
+    },
+  },
 } satisfies Meta<typeof SideChip>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const White: Story = {};
-export const Black: Story = { args: { side: ESideChipSide.Black } };
-export const Both: Story = { args: { side: ESideChipSide.Both } };
+export const Black: Story = { args: { side: 'black' } };
+export const Both: Story = { args: { side: 'both' } };
 
 export const All: Story = {
   render: () => {
     return (
       <div className="flex items-center gap-3">
-        {Object.values(ESideChipSide).map((side) => (
+        {(['white', 'black', 'both'] satisfies TSideChipSide[]).map((side) => (
           <SideChip key={side} side={side} />
         ))}
       </div>

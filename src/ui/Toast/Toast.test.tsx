@@ -5,15 +5,12 @@ import { describe, expect, it } from 'vitest';
 import { Button } from '@/ui/Button/Button';
 
 import { ToastProvider } from './Toast';
-import { EToastTone } from './Toast.types';
 import { useToast } from './useToast';
 
 function Raise({ title, timeout }: { title: string; timeout?: number }) {
   const toast = useToast();
   return (
-    <Button
-      onClick={() => toast.show({ tone: EToastTone.Error, title, description: 'Body', timeout })}
-    >
+    <Button onClick={() => toast.show({ tone: 'error', title, description: 'Body', timeout })}>
       Raise {title}
     </Button>
   );

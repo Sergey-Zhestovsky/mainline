@@ -3,42 +3,44 @@ import type { ComponentProps, ComponentType } from 'react';
 
 import type { IIconProps } from '@/ui/icons/icons';
 
-import { EIconButtonSize, EIconButtonVariant } from './IconButton.types';
+export type TIconButtonVariant = 'plain' | 'outline';
+
+export type TIconButtonSize = 'regular' | 'small';
 
 export interface IIconButtonProps extends Omit<ComponentProps<typeof BaseButton>, 'children'> {
   /** The accessible name. An icon button has no visible label, so it is required. */
   'aria-label': string;
   /** The icon, such as `TrashIcon`. The button sets its size. */
   'icon': ComponentType<IIconProps>;
-  /** `Outline` adds a border. Defaults to `Plain`. */
-  'variant'?: EIconButtonVariant;
-  /** The button's size. Defaults to `Regular`. */
-  'size'?: EIconButtonSize;
+  /** `'outline'` adds a border. Defaults to `'plain'`. */
+  'variant'?: TIconButtonVariant;
+  /** The button's size. Defaults to `'regular'`. */
+  'size'?: TIconButtonSize;
   /** Classes added to the button's own. */
   'className'?: string;
 }
 
-const sizeClasses: Record<EIconButtonSize, string> = {
-  [EIconButtonSize.Regular]: 'size-11',
-  [EIconButtonSize.Small]: 'size-8',
+const sizeClasses: Record<TIconButtonSize, string> = {
+  regular: 'size-11',
+  small: 'size-8',
 };
 
-const iconSizes: Record<EIconButtonSize, number> = {
-  [EIconButtonSize.Regular]: 18,
-  [EIconButtonSize.Small]: 16,
+const iconSizes: Record<TIconButtonSize, number> = {
+  regular: 18,
+  small: 16,
 };
 
-const variantClasses: Record<EIconButtonVariant, string> = {
-  [EIconButtonVariant.Plain]: '',
-  [EIconButtonVariant.Outline]: 'border-2 border-border',
+const variantClasses: Record<TIconButtonVariant, string> = {
+  plain: '',
+  outline: 'border-2 border-border',
 };
 
 /**
  * A button that shows only an icon.
  */
 export function IconButton({
-  variant = EIconButtonVariant.Plain,
-  size = EIconButtonSize.Regular,
+  variant = 'plain',
+  size = 'regular',
   icon: Icon,
   className = '',
   ...props

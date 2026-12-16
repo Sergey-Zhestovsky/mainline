@@ -3,53 +3,57 @@ import type { ComponentProps, ComponentType } from 'react';
 
 import type { IIconProps } from '@/ui/icons/icons';
 
-import { EButtonSize, EButtonTone, EButtonVariant } from './Button.types';
+export type TButtonVariant = 'primary' | 'secondary' | 'text';
+
+export type TButtonTone = 'default' | 'danger';
+
+export type TButtonSize = 'regular' | 'small';
 
 export interface IButtonProps extends ComponentProps<typeof BaseButton> {
-  /** How much the button stands out. Defaults to `Primary`. */
-  variant?: EButtonVariant;
-  /** `Danger` for a destructive action. Defaults to `Default`. */
-  tone?: EButtonTone;
-  /** The button's size. Defaults to `Regular`. */
-  size?: EButtonSize;
+  /** How much the button stands out. Defaults to `'primary'`. */
+  variant?: TButtonVariant;
+  /** `'danger'` for a destructive action. Defaults to `'default'`. */
+  tone?: TButtonTone;
+  /** The button's size. Defaults to `'regular'`. */
+  size?: TButtonSize;
   /** An icon before the label, such as `PlayIcon`. The button sets its size. */
   icon?: ComponentType<IIconProps>;
   /** Classes added to the button's own. */
   className?: string;
 }
 
-const iconSizes: Record<EButtonSize, number> = {
-  [EButtonSize.Regular]: 18,
-  [EButtonSize.Small]: 16,
+const iconSizes: Record<TButtonSize, number> = {
+  regular: 18,
+  small: 16,
 };
 
-const variantClasses: Record<EButtonVariant, string> = {
-  [EButtonVariant.Primary]: 'font-bold',
-  [EButtonVariant.Secondary]: 'font-semibold border-2',
-  [EButtonVariant.Text]: 'font-semibold',
+const variantClasses: Record<TButtonVariant, string> = {
+  primary: 'font-bold',
+  secondary: 'font-semibold border-2',
+  text: 'font-semibold',
 };
 
-const toneClasses: Record<EButtonVariant, Record<EButtonTone, string>> = {
-  [EButtonVariant.Primary]: {
-    [EButtonTone.Default]: `bg-accent text-on-accent not-data-disabled:hover:bg-accent-hover not-data-disabled:pressed:bg-accent-pressed`,
-    [EButtonTone.Danger]: `bg-bad text-on-bad not-data-disabled:hover:bg-[color-mix(in_srgb,var(--color-bad)_90%,var(--color-text))] not-data-disabled:pressed:bg-[color-mix(in_srgb,var(--color-bad)_80%,var(--color-text))]`,
+const toneClasses: Record<TButtonVariant, Record<TButtonTone, string>> = {
+  primary: {
+    default: `bg-accent text-on-accent not-data-disabled:hover:bg-accent-hover not-data-disabled:pressed:bg-accent-pressed`,
+    danger: `bg-bad text-on-bad not-data-disabled:hover:bg-[color-mix(in_srgb,var(--color-bad)_90%,var(--color-text))] not-data-disabled:pressed:bg-[color-mix(in_srgb,var(--color-bad)_80%,var(--color-text))]`,
   },
-  [EButtonVariant.Secondary]: {
-    [EButtonTone.Default]: `border-secondary-border text-text not-data-disabled:hover:bg-wash not-data-disabled:pressed:bg-wash-pressed`,
-    [EButtonTone.Danger]: `border-bad text-bad-text not-data-disabled:hover:bg-bad/12 not-data-disabled:pressed:bg-bad/20`,
+  secondary: {
+    default: `border-secondary-border text-text not-data-disabled:hover:bg-wash not-data-disabled:pressed:bg-wash-pressed`,
+    danger: `border-bad text-bad-text not-data-disabled:hover:bg-bad/12 not-data-disabled:pressed:bg-bad/20`,
   },
-  [EButtonVariant.Text]: {
-    [EButtonTone.Default]: `text-accent not-data-disabled:hover:bg-wash not-data-disabled:pressed:bg-wash-pressed`,
-    [EButtonTone.Danger]: `text-bad-text not-data-disabled:hover:bg-bad/12 not-data-disabled:pressed:bg-bad/20`,
+  text: {
+    default: `text-accent not-data-disabled:hover:bg-wash not-data-disabled:pressed:bg-wash-pressed`,
+    danger: `text-bad-text not-data-disabled:hover:bg-bad/12 not-data-disabled:pressed:bg-bad/20`,
   },
 };
 
 // Outlined buttons lose 2px of padding on every side to their border, so every variant has the
 // same height and width.
-const paddingClasses = (variant: EButtonVariant, size: EButtonSize, hasIcon: boolean) => {
-  const isOutlined = variant === EButtonVariant.Secondary;
+const paddingClasses = (variant: TButtonVariant, size: TButtonSize, hasIcon: boolean) => {
+  const isOutlined = variant === 'secondary';
 
-  if (size === EButtonSize.Small) {
+  if (size === 'small') {
     if (isOutlined) return `gap-1.5 py-1.5 pr-3.5 ${hasIcon ? 'pl-[9px]' : 'pl-3.5'}`;
     return `gap-1.5 py-2 pr-4 ${hasIcon ? 'pl-[11px]' : 'pl-4'}`;
   }
@@ -62,9 +66,9 @@ const paddingClasses = (variant: EButtonVariant, size: EButtonSize, hasIcon: boo
  * A button for an action. It doesn't submit a form unless given `type="submit"`.
  */
 export function Button({
-  variant = EButtonVariant.Primary,
-  tone = EButtonTone.Default,
-  size = EButtonSize.Regular,
+  variant = 'primary',
+  tone = 'default',
+  size = 'regular',
   icon: Icon,
   className = '',
   children,
