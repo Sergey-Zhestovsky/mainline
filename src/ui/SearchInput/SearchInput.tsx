@@ -19,7 +19,7 @@ export interface ISearchInputProps extends Omit<
   /** Called on every change, including a clear. */
   'onValueChange'?: (value: string) => void;
   /** The clear button's accessible name. Defaults to "Clear search". */
-  'clearLabel'?: string;
+  'clearAriaLabel'?: string;
   /** Classes for the wrapper around the field. */
   'className'?: string;
 }
@@ -32,7 +32,7 @@ export function SearchInput({
   value,
   defaultValue = '',
   onValueChange,
-  clearLabel = 'Clear search',
+  clearAriaLabel = 'Clear search',
   className,
   ref,
   ...props
@@ -83,7 +83,7 @@ export function SearchInput({
         <IconButton
           icon={CloseIcon}
           size="small"
-          aria-label={clearLabel}
+          aria-label={clearAriaLabel}
           onClick={clear}
           className="absolute top-1/2 right-1.5 -translate-y-1/2"
         />

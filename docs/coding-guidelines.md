@@ -103,6 +103,7 @@ import './styles.css';
 - Interfaces start with `I`, type aliases with `T`: `IChapterRecord`, `TTargetSide`.
 - Don't use enums. Use a union of string literals instead, so callers pass a plain string without importing anything: `type TTargetSide = 'white' | 'black' | 'both'`, used as `<SideChip side="both" />`.
 - Type names are singular, not plural: `TTargetSide`, not `TTargetSides`.
+- A prop that sets text the user sees ends in `Label` (`label`, `confirmLabel`). A prop that sets only an accessible name, for a part with no visible text such as an icon button, ends in `AriaLabel` (`closeAriaLabel`, `clearAriaLabel`).
 
 ## Tests
 

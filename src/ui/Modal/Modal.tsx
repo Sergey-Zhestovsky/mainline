@@ -27,7 +27,7 @@ export interface IModalProps {
   /** Buttons for the footer. Use `ModalClose` for one that only closes the modal. */
   footer?: ReactNode;
   /** The close button's accessible name. Defaults to "Close". */
-  closeLabel?: string;
+  closeAriaLabel?: string;
   /** Classes added to the box's own, such as `max-w-200` for a wider box than the default 640px. */
   className?: string;
 }
@@ -43,7 +43,7 @@ export function Modal({
   title,
   children,
   footer,
-  closeLabel = 'Close',
+  closeAriaLabel = 'Close',
   className,
 }: IModalProps) {
   return (
@@ -60,7 +60,7 @@ export function Modal({
                 render={
                   <IconButton
                     icon={CloseIcon}
-                    aria-label={closeLabel}
+                    aria-label={closeAriaLabel}
                     className="-mr-2 text-text"
                   />
                 }
