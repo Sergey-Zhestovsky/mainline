@@ -19,8 +19,6 @@ export interface IPopoverProps {
   'children': ReactNode;
   /** Whether it is open, for a controlled popover. */
   'open'?: boolean;
-  /** Whether it starts open, for an uncontrolled popover. */
-  'defaultOpen'?: boolean;
   /** Called when it opens or closes. */
   'onOpenChange'?: (open: boolean) => void;
   /** The side of the trigger it opens on. Defaults to `'bottom'`. */
@@ -39,7 +37,6 @@ export function Popover({
   trigger,
   children,
   open,
-  defaultOpen,
   onOpenChange,
   side = 'bottom',
   align = 'end',
@@ -49,11 +46,7 @@ export function Popover({
   const anchorRef = useRef<HTMLSpanElement>(null);
 
   return (
-    <BasePopover.Root
-      open={open}
-      defaultOpen={defaultOpen}
-      onOpenChange={(next) => onOpenChange?.(next)}
-    >
+    <BasePopover.Root open={open} onOpenChange={(next) => onOpenChange?.(next)}>
       {/* The panel is placed against this wrapper, not the trigger, so it stays put when the
           trigger animates. */}
       <span ref={anchorRef} className="inline-flex">

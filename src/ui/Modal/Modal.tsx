@@ -16,8 +16,6 @@ import {
 export interface IModalProps {
   /** Whether it is open, for a controlled modal. */
   open?: boolean;
-  /** Whether it starts open, for an uncontrolled modal. */
-  defaultOpen?: boolean;
   /** Called when it opens or closes. */
   onOpenChange?: (open: boolean) => void;
   /** An element that opens the modal, such as a `Button`. Leave it out to control `open` yourself. */
@@ -40,7 +38,6 @@ export interface IModalProps {
  */
 export function Modal({
   open,
-  defaultOpen,
   onOpenChange,
   trigger,
   title,
@@ -50,11 +47,7 @@ export function Modal({
   className,
 }: IModalProps) {
   return (
-    <Dialog.Root
-      open={open}
-      defaultOpen={defaultOpen}
-      onOpenChange={(next) => onOpenChange?.(next)}
-    >
+    <Dialog.Root open={open} onOpenChange={(next) => onOpenChange?.(next)}>
       {trigger && <Dialog.Trigger render={trigger} />}
 
       <Dialog.Portal>

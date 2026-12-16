@@ -5,7 +5,7 @@ import type { ComponentProps } from 'react';
 import { cn } from '@/utils/cn';
 
 const fieldClasses = (mono: boolean) => {
-  return `box-border w-full rounded border-[1.5px] border-field-border bg-field-bg px-3.5 py-3 text-text transition-colors duration-150 placeholder:text-muted/60 enabled:not-focus:not-aria-invalid:not-data-invalid:hover:border-field-border-hover focus:border-field-border-active focus:outline-none aria-invalid:border-bad aria-invalid:focus:border-bad data-invalid:border-bad data-invalid:focus:border-bad disabled:cursor-default disabled:opacity-40 ${mono ? 'resize-y font-mono text-body/[1.5]' : 'font-sans text-body'}`;
+  return `box-border w-full rounded border-[1.5px] border-field-border bg-field-bg px-3.5 py-3 text-text transition-colors duration-150 placeholder:text-muted/60 enabled:not-focus:not-aria-invalid:not-data-invalid:hover:border-field-border-hover focus:border-field-border-active focus:outline-none aria-invalid:border-bad aria-invalid:focus:border-bad data-invalid:border-bad data-invalid:focus:border-bad disabled:cursor-default disabled:opacity-40 ${mono ? 'font-mono text-body/[1.5]' : 'font-sans text-body'}`;
 };
 
 export interface IInputProps extends Omit<ComponentProps<typeof BaseInput>, 'className'> {
@@ -41,7 +41,7 @@ export function Textarea({ rows = 3, mono = false, className, ...props }: ITexta
   return (
     <Field.Control
       render={<textarea rows={rows} />}
-      className={cn(fieldClasses(mono), className)}
+      className={cn(fieldClasses(mono), 'resize-y', className)}
       {...props}
     />
   );

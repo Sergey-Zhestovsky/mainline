@@ -44,5 +44,3 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
-/** Drawn open, for checking the look in both themes. */
-export const Open: Story = { args: { defaultOpen: true } };

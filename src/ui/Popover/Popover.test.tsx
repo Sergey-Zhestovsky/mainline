@@ -26,15 +26,11 @@ describe('Popover', () => {
 
   it('lets its className override the default padding', async () => {
     render(
-      <Popover
-        aria-label="Settings"
-        trigger={<Button>Settings</Button>}
-        defaultOpen
-        className="p-0"
-      >
+      <Popover aria-label="Settings" trigger={<Button>Settings</Button>} className="p-0">
         <p>Changes apply at once</p>
       </Popover>,
     );
+    await userEvent.click(screen.getByRole('button', { name: 'Settings' }));
     const panel = await screen.findByRole('dialog', { name: 'Settings' });
     expect(panel).toHaveClass('p-0');
     expect(panel).not.toHaveClass('p-5');

@@ -33,4 +33,4 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
-export const WithoutFooter: Story = { args: { footer: undefined, defaultOpen: true } };
+export const WithoutFooter: Story = { args: { footer: undefined } };

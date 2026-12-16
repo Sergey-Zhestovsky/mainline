@@ -17,8 +17,6 @@ import {
 export interface IConfirmDialogProps {
   /** Whether it is open, for a controlled dialog. */
   open?: boolean;
-  /** Whether it starts open, for an uncontrolled dialog. */
-  defaultOpen?: boolean;
   /** Called when it opens or closes. */
   onOpenChange?: (open: boolean) => void;
   /** An element that opens the dialog. Leave it out to control `open` yourself. */
@@ -53,7 +51,6 @@ export interface IConfirmDialogProps {
  */
 export function ConfirmDialog({
   open,
-  defaultOpen,
   onOpenChange,
   trigger,
   title,
@@ -70,7 +67,6 @@ export function ConfirmDialog({
   return (
     <Dialog.Root
       open={open}
-      defaultOpen={defaultOpen}
       onOpenChange={(next) => onOpenChange?.(next)}
       disablePointerDismissal={!closeOnOutsideClick}
     >
