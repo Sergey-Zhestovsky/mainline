@@ -1,0 +1,47 @@
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+
+import { Button } from '@/ui/Button/Button';
+
+import { Modal, ModalClose } from './Modal';
+
+const renderModal = () => {
+  return render(
+    <Modal
+      title="Modal title"
+      trigger={<Button>Open</Button>}
+      footer={
+        <ModalClose>
+          <Button>Cancel</Button>
+        </ModalClose>
+      }
+    >
+      <p>Body</p>
+    </Modal>,
+  );
+};
+
+describe('Modal', () => {
+  it('opens from its trigger as a dialog named by its title', async () => {
+    renderModal();
+    await userEvent.click(screen.getByRole('button', { name: 'Open' }));
+    expect(await screen.findByRole('dialog', { name: 'Modal title' })).toHaveTextContent('Body');
+  });
+
+  it('closes with the close button, a footer close button and Escape', async () => {
+    renderModal();
+    const open = screen.getByRole('button', { name: 'Open' });
+
+    for (const close of [
+      () => userEvent.click(screen.getByRole('button', { name: 'Close' })),
+      () => userEvent.click(screen.getByRole('button', { name: 'Cancel' })),
+      () => userEvent.keyboard('{Escape}'),
+    ]) {
+      await userEvent.click(open);
+      await screen.findByRole('dialog');
+      await close();
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    }
+  });
+});
