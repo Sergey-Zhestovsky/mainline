@@ -25,8 +25,8 @@ export interface IIconButtonProps extends Omit<
 }
 
 const sizeClasses: Record<TIconButtonSize, string> = {
-  regular: 'size-11',
-  small: 'size-8',
+  regular: `size-11`,
+  small: `size-8`,
 };
 
 const iconSizes: Record<TIconButtonSize, number> = {
@@ -35,8 +35,8 @@ const iconSizes: Record<TIconButtonSize, number> = {
 };
 
 const variantClasses: Record<TIconButtonVariant, string> = {
-  plain: '',
-  outline: 'border-2 border-border',
+  plain: ``,
+  outline: `border-2 border-border`,
 };
 
 /**
@@ -52,7 +52,7 @@ export function IconButton({
   return (
     <BaseButton
       className={cn(
-        'inline-flex flex-none cursor-pointer items-center justify-center rounded-full text-muted transition-[background-color,scale] duration-150 not-data-disabled:hover:bg-icon-wash focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link data-disabled:cursor-default data-disabled:opacity-40 not-data-disabled:pressed:scale-98 not-data-disabled:pressed:bg-icon-wash-pressed',
+        'inline-flex flex-none cursor-pointer items-center justify-center rounded-full text-muted transition-[background-color,scale] duration-150 not-data-disabled:hover:bg-icon-wash focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link data-disabled:cursor-default data-disabled:opacity-40 motion-reduce:transition-none not-data-disabled:pressed:scale-98 not-data-disabled:pressed:bg-icon-wash-pressed',
         sizeClasses[size],
         variantClasses[variant],
         className,

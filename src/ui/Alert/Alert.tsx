@@ -18,19 +18,19 @@ export interface IAlertProps extends Omit<ComponentProps<'div'>, 'title'> {
 }
 
 const toneClasses: Record<TAlertTone, string> = {
-  info: 'border-border bg-chip',
-  hint: 'border-hint bg-hint-tint',
-  success: 'border-ok bg-ok-tint',
-  warning: 'border-learn bg-learn-tint',
-  error: 'border-bad bg-bad-tint',
+  info: `border-border bg-chip`,
+  hint: `border-hint bg-hint-tint`,
+  success: `border-ok bg-ok-tint`,
+  warning: `border-learn bg-learn-tint`,
+  error: `border-bad bg-bad-tint`,
 };
 
 const badgeClasses: Record<TAlertTone, string> = {
-  info: 'bg-neutral text-on-neutral',
-  hint: 'bg-hint text-on-hint',
-  success: 'bg-ok text-on-ok',
-  warning: 'bg-learn text-on-learn',
-  error: 'bg-bad text-on-bad',
+  info: `bg-neutral text-on-neutral`,
+  hint: `bg-hint text-on-hint`,
+  success: `bg-ok text-on-ok`,
+  warning: `bg-learn text-on-learn`,
+  error: `bg-bad text-on-bad`,
 };
 
 const defaultIcons: Record<TAlertTone, ComponentType<IIconProps>> = {
@@ -72,7 +72,7 @@ export function Alert({
         <Icon size={18} strokeWidth={2.5} />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <p className="m-0 text-[18px]/[1.3] font-semibold">{title}</p>
+        <p className="m-0 text-lead/[1.3] font-semibold">{title}</p>
         {children !== undefined && <div className="m-0 text-body text-muted">{children}</div>}
       </div>
     </div>

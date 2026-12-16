@@ -9,19 +9,19 @@ import { cn } from '@/utils/cn';
 export type TToastTone = 'info' | 'hint' | 'success' | 'warning' | 'error';
 
 const toneClasses: Record<TToastTone, string> = {
-  info: 'border-border bg-surface',
-  hint: 'border-hint bg-hint-tint',
-  success: 'border-ok bg-ok-tint',
-  warning: 'border-learn bg-learn-tint',
-  error: 'border-bad bg-bad-tint',
+  info: `border-border bg-surface`,
+  hint: `border-hint bg-hint-tint`,
+  success: `border-ok bg-ok-tint`,
+  warning: `border-learn bg-learn-tint`,
+  error: `border-bad bg-bad-tint`,
 };
 
 const badgeClasses: Record<TToastTone, string> = {
-  info: 'bg-neutral text-on-neutral',
-  hint: 'bg-hint text-on-hint',
-  success: 'bg-ok text-on-ok',
-  warning: 'bg-learn text-on-learn',
-  error: 'bg-bad text-on-bad',
+  info: `bg-neutral text-on-neutral`,
+  hint: `bg-hint text-on-hint`,
+  success: `bg-ok text-on-ok`,
+  warning: `bg-learn text-on-learn`,
+  error: `bg-bad text-on-bad`,
 };
 
 const icons: Record<TToastTone, ReactNode> = {

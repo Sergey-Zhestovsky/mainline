@@ -63,6 +63,11 @@ import './styles.css';
 - `className` goes on the outermost element. Combine it with the component's own classes through `cn()` from `@/utils/cn`, never a template string, so the caller's classes win when two set the same property.
 - `ref` is an ordinary prop in React 19: pass it to the same element as the other props, with no `forwardRef`. If the component needs that element too, merge the two refs.
 
+## Styling
+
+- Use the theme's tokens from `src/styles/app.css` (`text-caption`, `rounded-lg`, `shadow-menu`) instead of arbitrary values. Use an arbitrary value (`rounded-[10px]`) only when the UI design specifies a value that has no token.
+- Animated movement (scale, translate) stops under reduced motion: add `motion-reduce:transition-none` next to the transition. Color fades can stay.
+
 ## Functions
 
 - An arrow function whose body fits on one line (after Prettier) may use an expression body. If it spans more than one line, wrap the body in brackets with an explicit `return`.

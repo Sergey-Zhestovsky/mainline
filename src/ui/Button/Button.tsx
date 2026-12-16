@@ -29,9 +29,9 @@ const iconSizes: Record<TButtonSize, number> = {
 };
 
 const variantClasses: Record<TButtonVariant, string> = {
-  primary: 'font-bold',
-  secondary: 'font-semibold border-2',
-  text: 'font-semibold',
+  primary: `font-bold`,
+  secondary: `font-semibold border-2`,
+  text: `font-semibold`,
 };
 
 const toneClasses: Record<TButtonVariant, Record<TButtonTone, string>> = {
@@ -80,7 +80,7 @@ export function Button({
   return (
     <BaseButton
       className={cn(
-        'inline-flex cursor-pointer items-center justify-center rounded-full text-body/[1.5] whitespace-nowrap no-underline transition-[background-color,scale] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link data-disabled:cursor-default data-disabled:opacity-40 not-data-disabled:pressed:scale-98',
+        'inline-flex cursor-pointer items-center justify-center rounded-full text-body/[1.5] whitespace-nowrap no-underline transition-[background-color,scale] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link data-disabled:cursor-default data-disabled:opacity-40 motion-reduce:transition-none not-data-disabled:pressed:scale-98',
         paddingClasses(variant, size, hasIcon),
         variantClasses[variant],
         toneClasses[variant][tone],
