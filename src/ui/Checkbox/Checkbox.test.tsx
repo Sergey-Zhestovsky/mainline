@@ -29,4 +29,10 @@ describe('Checkbox', () => {
     await userEvent.click(box);
     expect(box).not.toBeChecked();
   });
+
+  it('puts its className on the wrapper when it has no label', () => {
+    render(<Checkbox aria-label="Italian Game" className="ml-2" />);
+    const box = screen.getByRole('checkbox', { name: 'Italian Game' });
+    expect(box.parentElement).toHaveClass('ml-2');
+  });
 });

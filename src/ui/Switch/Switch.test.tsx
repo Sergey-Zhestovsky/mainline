@@ -29,4 +29,10 @@ describe('Switch', () => {
     await userEvent.click(control);
     expect(control).not.toBeChecked();
   });
+
+  it('puts its className on the wrapper when it has no label', () => {
+    render(<Switch aria-label="Sounds" className="ml-2" />);
+    const control = screen.getByRole('switch', { name: 'Sounds' });
+    expect(control.parentElement).toHaveClass('ml-2');
+  });
 });

@@ -25,7 +25,9 @@ export function Checkbox({ label, className = '', disabled, ...props }: ICheckbo
   );
 
   if (label === undefined) {
-    return disabled ? <span className={`inline-flex opacity-40 ${className}`}>{box}</span> : box;
+    return (
+      <span className={`inline-flex ${disabled ? 'opacity-40' : ''} ${className}`}>{box}</span>
+    );
   }
 
   return (

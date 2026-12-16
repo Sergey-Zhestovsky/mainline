@@ -24,10 +24,8 @@ export function Switch({ label, className = '', disabled, ...props }: ISwitchPro
   );
 
   if (label === undefined) {
-    return disabled ? (
-      <span className={`inline-flex opacity-40 ${className}`}>{control}</span>
-    ) : (
-      control
+    return (
+      <span className={`inline-flex ${disabled ? 'opacity-40' : ''} ${className}`}>{control}</span>
     );
   }
 

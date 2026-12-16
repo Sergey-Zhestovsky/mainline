@@ -41,7 +41,6 @@ export interface IIconProps extends Omit<LucideProps, 'ref' | 'size'> {
   size?: number;
 }
 
-// Tells the bundler a call has no side effects, so icons nothing imports are left out of the build.
 const makeIcon = (name: string, Glyph: LucideIcon) => {
   function Icon({ size = 18, ...props }: IIconProps) {
     return <Glyph size={size} aria-hidden="true" focusable="false" {...props} />;

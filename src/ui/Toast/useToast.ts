@@ -20,7 +20,7 @@ export function useToast() {
     return {
       /** Shows a toast and returns its id. */
       show: ({ tone = EToastTone.Info, ...options }: IShowToastOptions) => {
-        add({ type: tone, ...options });
+        return add({ type: tone, ...options });
       },
       /** Closes one toast, or all of them without an id. */
       close: (id?: string) => close(id),
