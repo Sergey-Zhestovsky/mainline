@@ -9,6 +9,9 @@
    from its components.css (field-bg, bad-tint, learn-tint). Token names match the design's.
    Theme switching: an inline script in index.html sets data-theme on <html> before the first paint. */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+/* Pressed: held down, or holding its menu or popover open. A menu opens on press and takes the
+   focus, so the browser drops :active before the press shows. */
+@custom-variant pressed (&:is(:active, [data-popup-open]));
 
 :root,
 [data-theme='dark'] {
@@ -66,6 +69,9 @@
   );
   --mn-icon-wash: var(--mn-wash);
   --mn-icon-wash-pressed: var(--mn-wash-pressed);
+  /* Filled accent buttons move toward the text color on hover and press. */
+  --mn-accent-hover: color-mix(in srgb, var(--mn-accent) 80%, var(--mn-text));
+  --mn-accent-pressed: color-mix(in srgb, var(--mn-accent) 70%, var(--mn-text));
   --mn-field-border-hover: color-mix(in srgb, var(--mn-field-border) 65%, var(--mn-text));
   --mn-field-border-active: color-mix(in srgb, var(--mn-field-border) 35%, var(--mn-text));
   --mn-secondary-border: color-mix(in srgb, var(--mn-accent) 55%, transparent);
@@ -119,6 +125,8 @@
     color-mix(in srgb, var(--mn-text) 25%, var(--mn-accent)) 10%,
     transparent
   );
+  --mn-accent-hover: color-mix(in srgb, var(--mn-accent) 90%, var(--mn-text));
+  --mn-accent-pressed: color-mix(in srgb, var(--mn-accent) 80%, var(--mn-text));
   --mn-icon-wash: color-mix(
     in srgb,
     color-mix(in srgb, var(--mn-text) 25%, var(--mn-accent)) 12%,
@@ -176,6 +184,8 @@
   --color-wash-pressed: var(--mn-wash-pressed);
   --color-icon-wash: var(--mn-icon-wash);
   --color-icon-wash-pressed: var(--mn-icon-wash-pressed);
+  --color-accent-hover: var(--mn-accent-hover);
+  --color-accent-pressed: var(--mn-accent-pressed);
   --color-field-border-hover: var(--mn-field-border-hover);
   --color-field-border-active: var(--mn-field-border-active);
   --color-secondary-border: var(--mn-secondary-border);

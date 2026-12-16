@@ -1,0 +1,1 @@
+export const panelClasses = `box-border rounded-[16px] border-[1.5px] border-border bg-surface text-left text-text shadow-menu outline-none origin-(--transform-origin) transition-[opacity,scale] duration-120 data-ending-style:scale-98 data-ending-style:opacity-0 data-starting-style:scale-98 data-starting-style:opacity-0 motion-reduce:transition-none`;
