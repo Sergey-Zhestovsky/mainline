@@ -86,7 +86,7 @@ export function MenuItem({
   return (
     <BaseMenu.Item
       className={cn(
-        'flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-[10px] px-3 py-2 text-body font-medium outline-none select-none data-disabled:cursor-default data-disabled:opacity-40 data-highlighted:bg-wash',
+        'flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-[10px] px-3 py-2 text-body font-medium outline-none select-none data-disabled:cursor-default data-disabled:opacity-40 not-data-disabled:data-highlighted:bg-wash',
         danger ? 'text-bad-text' : 'text-text',
         className,
       )}

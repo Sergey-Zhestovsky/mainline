@@ -19,11 +19,11 @@ export interface IAlertProps extends Omit<ComponentProps<'div'>, 'title'> {
 }
 
 const toneClasses: Record<TAlertTone, string> = {
-  info: `border-border bg-chip`,
-  hint: `border-hint bg-hint-tint`,
-  success: `border-ok bg-ok-tint`,
-  warning: `border-learn bg-learn-tint`,
-  error: `border-bad bg-bad-tint`,
+  info: `bg-chip`,
+  hint: `bg-hint-tint`,
+  success: `bg-ok-tint`,
+  warning: `bg-learn-tint`,
+  error: `bg-bad-tint`,
 };
 
 const badgeClasses: Record<TAlertTone, string> = {
@@ -57,11 +57,7 @@ export function Alert({
   return (
     <div
       role="status"
-      className={cn(
-        'flex items-start gap-3.5 rounded border-[1.5px] p-4 text-text',
-        toneClasses[tone],
-        className,
-      )}
+      className={cn('flex items-start gap-3.5 rounded p-4 text-text', toneClasses[tone], className)}
       {...props}
     >
       <span

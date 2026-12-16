@@ -30,7 +30,7 @@ const iconSizes: Record<TButtonSize, number> = {
 
 const variantClasses: Record<TButtonVariant, string> = {
   primary: `font-bold`,
-  secondary: `font-semibold border-2`,
+  secondary: `font-semibold border-[1.5px]`,
   text: `font-semibold`,
 };
 
@@ -49,17 +49,20 @@ const toneClasses: Record<TButtonVariant, Record<TButtonTone, string>> = {
   },
 };
 
-// Outlined buttons lose 2px of padding on every side to their border, so every variant has the
+// Outlined buttons lose 1.5px of padding on every side to their border, so every variant has the
 // same height and width.
 const paddingClasses = (variant: TButtonVariant, size: TButtonSize, hasIcon: boolean) => {
   const isOutlined = variant === 'secondary';
 
   if (size === 'small') {
-    if (isOutlined) return `gap-1.5 py-1.5 pr-3.5 ${hasIcon ? 'pl-[9px]' : 'pl-3.5'}`;
+    if (isOutlined) {
+      return `gap-1.5 py-[6.5px] pr-[14.5px] ${hasIcon ? 'pl-[9.5px]' : 'pl-[14.5px]'}`;
+    }
+
     return `gap-1.5 py-2 pr-4 ${hasIcon ? 'pl-[11px]' : 'pl-4'}`;
   }
 
-  if (isOutlined) return `gap-2 py-2.5 pr-6 ${hasIcon ? 'pl-4' : 'pl-6'}`;
+  if (isOutlined) return `gap-2 py-[10.5px] pr-[24.5px] ${hasIcon ? 'pl-[16.5px]' : 'pl-[24.5px]'}`;
   return `gap-2 py-3 pr-6.5 ${hasIcon ? 'pl-4.5' : 'pl-6.5'}`;
 };
 

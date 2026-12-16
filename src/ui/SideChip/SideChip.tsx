@@ -17,9 +17,9 @@ const labels: Record<TSideChipSide, string> = {
 };
 
 const chipClasses: Record<TSideChipSide, string> = {
-  white: `bg-piece-white text-piece-black`,
-  black: `bg-piece-black text-piece-white`,
-  both: `bg-chip text-text`,
+  white: `border-border bg-piece-white text-piece-black dark:border-piece-white`,
+  black: `border-piece-black bg-piece-black text-piece-white dark:border-border`,
+  both: `border-transparent bg-chip text-text`,
 };
 
 const dotClasses: Record<TSideChipSide, string> = {
@@ -35,7 +35,7 @@ export function SideChip({ side, className, ...props }: ISideChipProps) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-caption whitespace-nowrap',
+        'inline-flex items-center gap-1.5 rounded-full border px-2.75 py-1.25 text-caption whitespace-nowrap',
         chipClasses[side],
         className,
       )}

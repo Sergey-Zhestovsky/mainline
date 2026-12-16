@@ -9,11 +9,11 @@ import { cn } from '@/utils/cn';
 export type TToastTone = 'info' | 'hint' | 'success' | 'warning' | 'error';
 
 const toneClasses: Record<TToastTone, string> = {
-  info: `border-border bg-surface`,
-  hint: `border-hint bg-hint-tint`,
-  success: `border-ok bg-ok-tint`,
-  warning: `border-learn bg-learn-tint`,
-  error: `border-bad bg-bad-tint`,
+  info: `bg-toast-bg`,
+  hint: `bg-hint-tint`,
+  success: `bg-ok-tint`,
+  warning: `bg-learn-tint`,
+  error: `bg-bad-tint`,
 };
 
 const badgeClasses: Record<TToastTone, string> = {
@@ -47,7 +47,7 @@ function ToastList() {
         key={toast.id}
         toast={toast}
         className={cn(
-          'absolute right-0 bottom-0 box-border flex w-full -translate-y-[(var(--toast-offset-y)+var(--toast-index)*8px)] items-center gap-3 rounded border-[1.5px] py-3 pr-2 pl-3.5 text-text shadow-toast transition-[opacity,translate] duration-250 data-ending-style:opacity-0 data-limited:opacity-0 data-starting-style:translate-y-2 data-starting-style:opacity-0 motion-reduce:transition-none',
+          'absolute right-0 bottom-0 box-border flex w-full -translate-y-[(var(--toast-offset-y)+var(--toast-index)*8px)] items-center gap-3 rounded py-3 pr-2 pl-3.5 text-text shadow-toast transition-[opacity,translate] duration-250 data-ending-style:opacity-0 data-limited:opacity-0 data-starting-style:translate-y-2 data-starting-style:opacity-0 motion-reduce:transition-none',
           toneClasses[tone],
         )}
       >

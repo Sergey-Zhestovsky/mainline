@@ -36,7 +36,7 @@ const iconSizes: Record<TIconButtonSize, number> = {
 
 const variantClasses: Record<TIconButtonVariant, string> = {
   plain: ``,
-  outline: `border-2 border-border`,
+  outline: `border-[1.5px] border-border`,
 };
 
 /**

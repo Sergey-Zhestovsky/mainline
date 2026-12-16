@@ -36,13 +36,14 @@
   --mn-field-border: #3e3630;
   --mn-track: rgb(225 220 201 / 0.28);
   --mn-seg-bg: rgb(12 11 9 / 0.6);
+  --mn-toast-bg: #35312c;
   --mn-board-frame: transparent;
   /* Feedback: correct (ok), wrong (bad), hint, learn, neutral */
   --mn-ok: #00cdbe;
   --mn-on-ok: #171c22;
   --mn-ok-tint: #153d53;
   --mn-ok-text: #00cdbe;
-  --mn-bad: #e5484d;
+  --mn-bad: #b42d31;
   --mn-on-bad: #ffffff;
   --mn-bad-tint: #442a2a;
   --mn-bad-text: #ff9b9e;
@@ -74,8 +75,8 @@
   --mn-accent-hover: color-mix(in srgb, var(--mn-accent) 80%, var(--mn-text));
   --mn-accent-pressed: color-mix(in srgb, var(--mn-accent) 70%, var(--mn-text));
   /* Filled danger buttons too, by the same amount in both themes. */
-  --mn-bad-hover: color-mix(in srgb, var(--mn-bad) 90%, var(--mn-text));
-  --mn-bad-pressed: color-mix(in srgb, var(--mn-bad) 80%, var(--mn-text));
+  --mn-bad-hover: color-mix(in srgb, var(--mn-bad) 90%, var(--mn-bad-text));
+  --mn-bad-pressed: color-mix(in srgb, var(--mn-bad) 80%, var(--mn-bad-text));
   --mn-field-border-hover: color-mix(in srgb, var(--mn-field-border) 65%, var(--mn-text));
   --mn-field-border-active: color-mix(in srgb, var(--mn-field-border) 35%, var(--mn-text));
   --mn-secondary-border: color-mix(in srgb, var(--mn-accent) 55%, transparent);
@@ -101,6 +102,7 @@
   --mn-field-border: #e1d1c0;
   --mn-track: rgb(23 28 34 / 0.18);
   --mn-seg-bg: rgb(23 28 34 / 0.07);
+  --mn-toast-bg: #fffdfa;
   --mn-board-frame: rgb(23 28 34 / 0.2);
   --mn-ok: #016861;
   --mn-on-ok: #ffffff;
@@ -168,6 +170,7 @@
   --color-field-border: var(--mn-field-border);
   --color-track: var(--mn-track);
   --color-seg-bg: var(--mn-seg-bg);
+  --color-toast-bg: var(--mn-toast-bg);
   --color-board-frame: var(--mn-board-frame);
   --color-ok: var(--mn-ok);
   --color-on-ok: var(--mn-on-ok);
