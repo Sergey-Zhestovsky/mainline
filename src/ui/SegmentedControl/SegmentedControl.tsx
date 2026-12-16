@@ -4,24 +4,34 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 
 export interface ISegmentedOption<TValue extends string> {
+  /** The value reported when it is selected. */
   value: TValue;
+  /** The text on the option. */
   label: ReactNode;
 }
 
 export interface ISegmentedControlProps<TValue extends string> {
+  /** The choices, in display order. */
   'options': readonly ISegmentedOption<TValue>[];
-  /** The selected value. Leave it out, with `defaultValue`, for an uncontrolled control. */
+  /** The selected value, for a controlled control. */
   'value'?: TValue;
+  /** The value selected at first, for an uncontrolled control. Defaults to the first option. */
   'defaultValue'?: TValue;
+  /** Called when another option is selected. */
   'onValueChange'?: (value: TValue) => void;
+  /** Turns off every option. */
   'disabled'?: boolean;
+  /** The group's accessible name, when no visible label names it. */
   'aria-label'?: string;
+  /** The id of a visible label that names the group. */
   'aria-labelledby'?: string;
+  /** Classes added to the control's own. */
   'className'?: string;
 }
 
-// A row of pill buttons in a sunken track; exactly one is selected and takes the accent color.
-// Arrow keys move between options.
+/**
+ * A row of options of which exactly one is selected. Arrow keys move between them.
+ */
 export function SegmentedControl<TValue extends string>({
   options,
   value,

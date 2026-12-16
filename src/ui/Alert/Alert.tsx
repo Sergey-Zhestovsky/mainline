@@ -6,9 +6,11 @@ import type { IIconProps } from '@/ui/icons/icons';
 import { EAlertTone } from './Alert.types';
 
 export interface IAlertProps extends Omit<ComponentProps<'div'>, 'title'> {
+  /** Sets the color and the default icon. Defaults to `Info`. */
   tone?: EAlertTone;
+  /** The bold first line. */
   title: ReactNode;
-  /** The icon in the round badge, such as `WarningIcon`. Each tone has a default; the alert sets its size. */
+  /** Replaces the tone's icon, such as with `WarningIcon`. The alert sets its size. */
   icon?: ComponentType<IIconProps>;
   /** The body text, under the title. */
   children?: ReactNode;
@@ -38,7 +40,10 @@ const defaultIcons: Record<EAlertTone, ComponentType<IIconProps>> = {
   [EAlertTone.Error]: CloseIcon,
 };
 
-/** A message inside the page: a coloured box with an icon badge, a title and optional body text. */
+/**
+ * A message inside the page, with a title and optional body text. Screen readers announce it as a
+ * status; pass `role="alert"` for an urgent one.
+ */
 export function Alert({
   tone = EAlertTone.Info,
   title,

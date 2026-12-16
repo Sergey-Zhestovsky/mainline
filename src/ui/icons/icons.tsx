@@ -38,6 +38,7 @@ import {
 import type { LucideIcon, LucideProps } from 'lucide-react';
 
 export interface IIconProps extends Omit<LucideProps, 'ref' | 'size'> {
+  /** Width and height in pixels. Defaults to 18. */
   size?: number;
 }
 

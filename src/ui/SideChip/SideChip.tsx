@@ -3,6 +3,7 @@ import type { ComponentProps } from 'react';
 import { ESideChipSide } from './SideChip.types';
 
 export interface ISideChipProps extends Omit<ComponentProps<'span'>, 'children'> {
+  /** The side to show. */
   side: ESideChipSide;
 }
 
@@ -24,6 +25,9 @@ const dotClasses: Record<ESideChipSide, string> = {
   [ESideChipSide.Both]: `bg-[linear-gradient(90deg,var(--color-piece-white)_50%,var(--color-piece-black)_50%)] border-text`,
 };
 
+/**
+ * A chip naming a chapter's target side.
+ */
 export function SideChip({ side, className = '', ...props }: ISideChipProps) {
   return (
     <span

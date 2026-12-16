@@ -17,13 +17,17 @@ export interface ISliderProps
     Pick<AriaAttributes, 'aria-label' | 'aria-labelledby'> {
   /** Formats the value shown beside the track, and the value read out by screen readers. */
   formatValue?: (value: number) => string;
-  /** Show the formatted value beside the track. */
+  /** Show the formatted value beside the track. Defaults to true. */
   showValue?: boolean;
+  /** Classes added to the slider's own. */
   className?: string;
 }
 
 const formatDefault = (value: number) => String(value);
 
+/**
+ * A slider that picks one number.
+ */
 export function Slider({
   formatValue = formatDefault,
   showValue = true,

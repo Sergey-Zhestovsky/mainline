@@ -7,9 +7,13 @@ export interface ISwitchProps extends Omit<
 > {
   /** Text beside the switch. Without it, give the switch an `aria-label` or `aria-labelledby`. */
   label?: ReactNode;
+  /** Classes for the outer element: the `<label>`, or a `<span>` when there is no label. */
   className?: string;
 }
 
+/**
+ * An on/off switch with an optional label.
+ */
 export function Switch({ label, className = '', disabled, ...props }: ISwitchProps) {
   const control = (
     <BaseSwitch.Root

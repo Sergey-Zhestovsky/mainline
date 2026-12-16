@@ -14,14 +14,19 @@ import {
 } from './Modal.styles';
 
 export interface IConfirmDialogProps {
+  /** Whether it is open, for a controlled dialog. */
   open?: boolean;
+  /** Whether it starts open, for an uncontrolled dialog. */
   defaultOpen?: boolean;
+  /** Called when it opens or closes. */
   onOpenChange?: (open: boolean) => void;
   /** An element that opens the dialog. Leave it out to control `open` yourself. */
   trigger?: ReactElement;
+  /** The question, which also names the dialog. */
   title: ReactNode;
   /** What will happen. Can include an `Alert` for "this can't be undone". */
   children?: ReactNode;
+  /** The confirm button's label, such as "Delete". */
   confirmLabel: ReactNode;
   /** The cancel button's label. Defaults to "Cancel". */
   cancelLabel?: ReactNode;
@@ -40,10 +45,10 @@ export interface IConfirmDialogProps {
 }
 
 /**
- * Asks the user to confirm an action before it happens, e.g. a delete or a restore. Unlike `Modal`
- * it has no close button, and by default a click outside does not close it: the user picks Cancel or
- * confirms. Escape cancels. It is built on `Dialog`, not Base UI's `AlertDialog`, because only
- * `Dialog` can allow `closeOnOutsideClick`; the box keeps the `alertdialog` role.
+ * Asks the user to confirm an action, such as a delete. Unlike `Modal` it has no close button and
+ * by default ignores a click outside, so the user has to choose; Escape cancels. It is built on
+ * `Dialog`, not `AlertDialog`, because only `Dialog` supports `closeOnOutsideClick`; the popup
+ * keeps the `alertdialog` role.
  */
 export function ConfirmDialog({
   open,

@@ -10,8 +10,11 @@ export interface IIconButtonProps extends Omit<ComponentProps<typeof BaseButton>
   'aria-label': string;
   /** The icon, such as `TrashIcon`. The button sets its size. */
   'icon': ComponentType<IIconProps>;
+  /** `Outline` adds a border. Defaults to `Plain`. */
   'variant'?: EIconButtonVariant;
+  /** The button's size. Defaults to `Regular`. */
   'size'?: EIconButtonSize;
+  /** Classes added to the button's own. */
   'className'?: string;
 }
 
@@ -30,6 +33,9 @@ const variantClasses: Record<EIconButtonVariant, string> = {
   [EIconButtonVariant.Outline]: 'border-2 border-border',
 };
 
+/**
+ * A button that shows only an icon.
+ */
 export function IconButton({
   variant = EIconButtonVariant.Plain,
   size = EIconButtonSize.Regular,

@@ -6,11 +6,15 @@ import type { IIconProps } from '@/ui/icons/icons';
 import { EButtonSize, EButtonTone, EButtonVariant } from './Button.types';
 
 export interface IButtonProps extends ComponentProps<typeof BaseButton> {
+  /** How much the button stands out. Defaults to `Primary`. */
   variant?: EButtonVariant;
+  /** `Danger` for a destructive action. Defaults to `Default`. */
   tone?: EButtonTone;
+  /** The button's size. Defaults to `Regular`. */
   size?: EButtonSize;
-  /** An icon shown before the label, such as `PlayIcon`. The button sets its size. */
+  /** An icon before the label, such as `PlayIcon`. The button sets its size. */
   icon?: ComponentType<IIconProps>;
+  /** Classes added to the button's own. */
   className?: string;
 }
 
@@ -54,6 +58,9 @@ const paddingClasses = (variant: EButtonVariant, size: EButtonSize, hasIcon: boo
   return `gap-2 py-3 pr-6.5 ${hasIcon ? 'pl-4.5' : 'pl-6.5'}`;
 };
 
+/**
+ * A button for an action. It doesn't submit a form unless given `type="submit"`.
+ */
 export function Button({
   variant = EButtonVariant.Primary,
   tone = EButtonTone.Default,

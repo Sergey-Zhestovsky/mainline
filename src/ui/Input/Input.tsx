@@ -9,22 +9,29 @@ const fieldClasses = (mono: boolean) => {
 export interface IInputProps extends ComponentProps<typeof BaseInput> {
   /** Monospaced text. */
   mono?: boolean;
+  /** Classes added to the field's own. */
   className?: string;
 }
 
-/** A single-line text field. Inside a Base UI `Field` it is that field's control. */
+/**
+ * A single-line text field. Inside a Base UI `Field` it is that field's control.
+ */
 export function Input({ mono = false, className = '', ...props }: IInputProps) {
   return <BaseInput className={`${fieldClasses(mono)} ${className}`} {...props} />;
 }
 
 export interface ITextareaProps extends Omit<ComponentProps<typeof Field.Control>, 'render'> {
+  /** Visible lines of text. Defaults to 3. */
   rows?: number;
   /** Monospaced text. */
   mono?: boolean;
+  /** Classes added to the field's own. */
   className?: string;
 }
 
-/** A multi-line text field. Inside a Base UI `Field` it is that field's control. */
+/**
+ * A multi-line text field. Inside a Base UI `Field` it is that field's control.
+ */
 export function Textarea({ rows = 3, mono = false, className = '', ...props }: ITextareaProps) {
   return (
     <Field.Control

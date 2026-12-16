@@ -8,18 +8,25 @@ import { panelClasses } from './Popover.styles';
 import { EPopupAlign, EPopupSide } from './Popover.types';
 
 export interface IMenuProps {
-  /** The element that opens the menu, such as an `IconButton` labelled "More actions". */
+  /** The element that opens the menu, such as an `IconButton` labeled "More actions". */
   trigger: ReactElement;
-  /** `MenuItem`s. */
+  /** The `MenuItem`s. */
   children: ReactNode;
+  /** Whether it is open, for a controlled menu. */
   open?: boolean;
+  /** Called when it opens or closes. */
   onOpenChange?: (open: boolean) => void;
+  /** The side of the trigger it opens on. Defaults to `Bottom`. */
   side?: EPopupSide;
+  /** How it lines up with the trigger. Defaults to `End`. */
   align?: EPopupAlign;
+  /** Classes for the panel. They replace the default `min-w-48`. */
   className?: string;
 }
 
-/** A list of actions that drops from a button, such as a row's ⋯ menu or Sort. Arrow keys move through it. */
+/**
+ * A list of actions opened from a trigger, such as a row's ⋯ menu. Arrow keys move through it.
+ */
 export function Menu({
   trigger,
   children,
@@ -33,8 +40,8 @@ export function Menu({
 
   return (
     <BaseMenu.Root open={open} onOpenChange={(next) => onOpenChange?.(next)}>
-      {/* The panel is placed against this wrapper because if the Trigger element is animated, the
-          panel would follow them. */}
+      {/* The panel is placed against this wrapper, not the trigger, so it stays put when the
+          trigger animates. */}
       <span ref={anchorRef} className="inline-flex">
         <BaseMenu.Trigger render={trigger} />
       </span>
@@ -60,11 +67,15 @@ export function Menu({
 export interface IMenuItemProps extends Omit<ComponentProps<typeof BaseMenu.Item>, 'className'> {
   /** An icon before the label, such as `PlayIcon`. The item sets its size. */
   icon?: ComponentType<IIconProps>;
-  /** A destructive action, shown in the "bad" color. */
+  /** Marks a destructive action, such as Delete. */
   danger?: boolean;
+  /** Classes added to the item's own. */
   className?: string;
 }
 
+/**
+ * One action in a `Menu`.
+ */
 export function MenuItem({
   icon: Icon,
   danger = false,

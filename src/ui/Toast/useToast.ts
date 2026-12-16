@@ -5,14 +5,19 @@ import type { ReactNode } from 'react';
 import { EToastTone } from './Toast.types';
 
 export interface IShowToastOptions {
+  /** Sets the color and icon. Defaults to `Info`. */
   tone?: EToastTone;
+  /** The bold first line. */
   title: ReactNode;
+  /** Text under the title. */
   description?: ReactNode;
-  /** Milliseconds before it closes by itself. Defaults to the provider's 6 s; 0 keeps it open. */
+  /** Milliseconds before it closes by itself. Defaults to the provider's `timeout`; 0 keeps it open. */
   timeout?: number;
 }
 
-/** Shows toasts. Needs a `ToastProvider` higher up. */
+/**
+ * Shows and closes toasts. Needs a `ToastProvider` higher up.
+ */
 export function useToast() {
   const { add, close } = Toast.useToastManager();
 

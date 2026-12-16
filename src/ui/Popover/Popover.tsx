@@ -10,18 +10,25 @@ export interface IPopoverProps {
   'trigger': ReactElement;
   /** The panel's accessible name, e.g. "Settings". */
   'aria-label': string;
+  /** The panel's content. */
   'children': ReactNode;
+  /** Whether it is open, for a controlled popover. */
   'open'?: boolean;
+  /** Whether it starts open, for an uncontrolled popover. */
   'defaultOpen'?: boolean;
+  /** Called when it opens or closes. */
   'onOpenChange'?: (open: boolean) => void;
+  /** The side of the trigger it opens on. Defaults to `Bottom`. */
   'side'?: EPopupSide;
+  /** How it lines up with the trigger. Defaults to `End`. */
   'align'?: EPopupAlign;
+  /** Classes for the panel. They replace the default `p-5`. */
   'className'?: string;
 }
 
 /**
- * A panel that drops from a button and holds controls, such as the Settings panel or the choices
- * before a training session. Escape and a click outside close it, and focus returns to the trigger.
+ * A panel of controls opened from a trigger, such as Settings. Escape and a click outside close
+ * it, and focus returns to the trigger.
  */
 export function Popover({
   trigger,
@@ -42,8 +49,8 @@ export function Popover({
       defaultOpen={defaultOpen}
       onOpenChange={(next) => onOpenChange?.(next)}
     >
-      {/* The panel is placed against this wrapper because if the Trigger element is animated, the
-          panel would follow them. */}
+      {/* The panel is placed against this wrapper, not the trigger, so it stays put when the
+          trigger animates. */}
       <span ref={anchorRef} className="inline-flex">
         <BasePopover.Trigger render={trigger} />
       </span>

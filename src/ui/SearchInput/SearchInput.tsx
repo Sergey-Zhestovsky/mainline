@@ -8,17 +8,25 @@ import { Input } from '@/ui/Input/Input';
 export interface ISearchInputProps {
   /** The accessible name; a search field has no visible label. */
   'aria-label': string;
+  /** The text, for a controlled field. */
   'value'?: string;
+  /** The starting text, for an uncontrolled field. */
   'defaultValue'?: string;
+  /** Called on every change, including a clear. */
   'onValueChange'?: (value: string) => void;
+  /** Text shown while the field is empty. */
   'placeholder'?: string;
-  /** The clear button's accessible name. */
+  /** The clear button's accessible name. Defaults to "Clear search". */
   'clearLabel'?: string;
+  /** Turns the field off and hides the clear button. */
   'disabled'?: boolean;
+  /** Classes for the wrapper around the field. */
   'className'?: string;
 }
 
-/** A search field with a leading icon and a clear button that shows while it has a value. */
+/**
+ * A search field with a button that clears it, shown while it has text.
+ */
 export function SearchInput({
   value,
   defaultValue = '',

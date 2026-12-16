@@ -13,25 +13,29 @@ import {
 } from './Modal.styles';
 
 export interface IModalProps {
+  /** Whether it is open, for a controlled modal. */
   open?: boolean;
+  /** Whether it starts open, for an uncontrolled modal. */
   defaultOpen?: boolean;
+  /** Called when it opens or closes. */
   onOpenChange?: (open: boolean) => void;
   /** An element that opens the modal, such as a `Button`. Leave it out to control `open` yourself. */
   trigger?: ReactElement;
+  /** The heading, which also names the dialog. */
   title: ReactNode;
   /** The body, between the header and the footer. */
   children?: ReactNode;
   /** Buttons for the footer. Use `ModalClose` for one that only closes the modal. */
   footer?: ReactNode;
-  /** The close button's accessible name. */
+  /** The close button's accessible name. Defaults to "Close". */
   closeLabel?: string;
   /** Tailwind max-width class for the box. Defaults to 640px. */
   widthClassName?: string;
 }
 
 /**
- * A modal dialog: a box over a dimmed page with a serif title, a close button, the body and an
- * optional footer. Escape, the close button and a click outside close it; focus is trapped inside.
+ * A modal dialog with a title, a close button, a body and an optional footer. Escape, the close
+ * button and a click outside close it; focus stays inside while it is open.
  */
 export function Modal({
   open,
@@ -82,7 +86,9 @@ export interface IModalCloseProps {
   children: ReactElement;
 }
 
-/** Makes its child button close the modal it is in, e.g. Cancel. */
+/**
+ * Makes its child button close the modal it is in, such as Cancel.
+ */
 export function ModalClose({ children }: IModalCloseProps) {
   return <Dialog.Close render={children} />;
 }

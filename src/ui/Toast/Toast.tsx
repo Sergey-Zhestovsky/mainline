@@ -74,10 +74,11 @@ function ToastList() {
 }
 
 export interface IToastProviderProps {
+  /** The app, or the part of it that raises toasts. */
   children: ReactNode;
-  /** Milliseconds before a toast closes by itself. */
+  /** Milliseconds before a toast closes by itself. Defaults to 6000. */
   timeout?: number;
-  /** How many toasts show at once; older ones wait. */
+  /** How many toasts show at once; older ones wait. Defaults to 3. */
   limit?: number;
 }
 
