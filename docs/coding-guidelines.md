@@ -1,6 +1,6 @@
 # Coding guidelines
 
-Rules for everyone who writes code in this repository. Lint and Prettier enforce what they can (`pnpm lint`, `pnpm format`); this file covers the rest. When a rule here and a tool disagree, fix one of them.
+Rules for everyone who writes code in this repository. Lint and Prettier enforce what they can (`pnpm lint`, `pnpm format`); this file covers the rest.
 
 ## Import order
 
@@ -38,13 +38,49 @@ import './styles.css';
 
 - No barrel files. Don't add an `index.ts` (or any module) whose job is to re-export other modules. Import each name from the module that defines it: `@/layer-a/module-a`, not `@/layer-a`.
 
+## Layers
+
+`src/` has five layers. A module may import only from its own layer and the layers listed for it. Lint doesn't check this, so keep to it when you write an import and look for it in review.
+
+| Layer                              | May import                                                                      |
+| ---------------------------------- | ------------------------------------------------------------------------------- |
+| `routes/`, `components/`, `hooks/` | `ui/`, `data/`, `core/`, `utils/`                                               |
+| `ui/`                              | `utils/`                                                                        |
+| `data/`                            | `core/`, `utils/`                                                               |
+| `core/`                            | Nothing else in `src/`; of packages, only `chessops` and `@mliebelt/pgn-parser` |
+| `utils/`                           | Nothing else in `src/`                                                          |
+
+- `core/` is pure TypeScript: no React, no storage, no DOM. It runs in a web worker and in unit tests without a browser.
+- `ui/` knows nothing about the app: no data, no routes, no chess rules. A component takes what it shows through props.
+- `utils/` holds small helpers that any layer except `core/` can use, such as `cn()`. Code that belongs to one layer goes in that layer.
+
+## Component folders in `src/ui/`
+
+- Every top-level component in `src/ui/` has its own folder, named after the component. The folder holds the component and everything that belongs only to it:
+
+  ```
+  src/ui/
+    Button/
+      Button.tsx
+      Button.stories.tsx
+      Button.test.tsx
+  ```
+
+- A component's types and props interfaces live in its own file. Other runtime exports, such as class strings shared by two components, go in a sibling `<Name>.styles.ts`, because Fast Refresh needs a component file to export only components. Type exports don't count: they disappear at build time.
+- A component that wraps one element extends that element's props: `interface IButtonProps extends Omit<ComponentProps<typeof BaseButton>, 'className'> { ... }`; a component built from several parts lists its own props: `interface IModalProps { ... }`.
+
+## Styling
+
+- Use the theme's tokens from `src/styles/app.css` (`text-caption`, `rounded-lg`, `shadow-menu`) instead of arbitrary values. Use an arbitrary value (`rounded-[10px]`) only when the UI design specifies a value that has no token.
+- Animated movement (scale, translate) stops under reduced motion: add `motion-reduce:transition-none` next to the transition. Color fades can stay.
+
 ## Functions
 
 - An arrow function whose body fits on one line (after Prettier) may use an expression body. If it spans more than one line, wrap the body in brackets with an explicit `return`.
 
   ```ts
   // One line: expression body is fine.
-  const isBoth = (side: ETargetSide) => side === ETargetSide.Both;
+  const isBoth = (side: TTargetSide) => side === 'both';
 
   // More than one line: use braces.
   const toChapter = (record: IChapterRecord) => {
@@ -67,7 +103,7 @@ import './styles.css';
     return defaultTheme;
   }
 
-  if (prefs.theme === ETheme.Auto) return systemTheme();
+  if (prefs.theme === 'auto') return systemTheme();
   return prefs.theme;
   ```
 
@@ -77,9 +113,9 @@ import './styles.css';
 
 ## Naming
 
-- Interfaces start with `I`, enums with `E`: `IChapterRecord`, `ETargetSide`.
-- Enum names are singular, not plural: `ETargetSide`, not `ETargetSides`.
-- Enum members are PascalCase with string values: `ETargetSide.Both = 'both'`.
+- Interfaces start with `I`, type aliases with `T`, enums with `E`: `IChapterRecord`, `TSideChipSide`, `ETargetSide`.
+- Type and enum names are singular, not plural: `ETargetSide`, not `ETargetSides`.
+- A prop that sets aria- attributes ends in `AriaLabel` (`closeAriaLabel`, `clearAriaLabel`).
 
 ## Tests
 

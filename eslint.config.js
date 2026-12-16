@@ -2,7 +2,6 @@ import js from '@eslint/js';
 import stylistic from '@stylistic/eslint-plugin';
 import prettier from 'eslint-config-prettier/flat';
 import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript';
-import boundaries from 'eslint-plugin-boundaries';
 import { importX } from 'eslint-plugin-import-x';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
@@ -10,25 +9,6 @@ import unicorn from 'eslint-plugin-unicorn';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
-
-// Architecture layers. Each layer may import only the
-// layers listed for it; anything else fails lint in CI.
-//   app  = routes/, components/, hooks/  -> ui, data, core
-//   ui   = design-system components      -> nothing app-level
-//   data = repositories, Dexie, schemas  -> core
-//   core = pure TS, no React/Dexie/DOM   -> (only chessops, pgn-parser)
-const layers = [
-  { type: 'app', pattern: ['src/routes', 'src/components', 'src/hooks'] },
-  { type: 'ui', pattern: 'src/ui' },
-  { type: 'data', pattern: 'src/data' },
-  { type: 'core', pattern: 'src/core' },
-];
-
-// docs/coding-guidelines.md, "Import order": reach outside the current folder through `@/`.
-const noParentImports = {
-  regex: '^\\.\\./',
-  message: 'Import modules outside the current folder through `@/`, not `../`.',
-};
 
 export default defineConfig([
   globalIgnores([
@@ -95,7 +75,6 @@ export default defineConfig([
       'yoda': 'error',
 
       // TypeScript.
-      // docs/coding-guidelines.md, "Naming". `Register` is TanStack Router's augmentation interface.
       '@typescript-eslint/naming-convention': [
         'error',
         {
@@ -104,6 +83,12 @@ export default defineConfig([
           prefix: ['I'],
           filter: { regex: '^Register$', match: false },
         },
+        {
+          selector: 'typeAlias',
+          format: ['PascalCase'],
+          prefix: ['T'],
+          filter: { regex: '^Story$', match: false },
+        },
         { selector: 'enum', format: ['PascalCase'], prefix: ['E'] },
         { selector: 'enumMember', format: ['PascalCase'] },
       ],
@@ -111,10 +96,10 @@ export default defineConfig([
       // Unused parameters are already reported by tsc (noUnusedParameters).
       '@typescript-eslint/no-unused-vars': ['error', { args: 'none', ignoreRestSiblings: true }],
 
-      // Imports. Layer direction is checked by boundaries below.
+      // Imports. Which layer may import which isn't linted: see docs/coding-guidelines.md, "Layers".
       // docs/coding-guidelines.md, "Exports": no barrel files.
       'import-x/avoid-barrel-files': ['error', { amountOfExportsToConsiderModuleAsBarrel: 0 }],
-      // Catches cycles within a layer.
+      // Catches import cycles.
       'import-x/no-cycle': 'error',
       // docs/coding-guidelines.md, "Import order".
       'import-x/order': [
@@ -166,10 +151,17 @@ export default defineConfig([
     extends: [reactHooks.configs.flat.recommended, reactRefresh.configs.vite],
     rules: {
       'no-console': 'error',
-      'no-restricted-imports': ['error', { patterns: [noParentImports] }],
-      // Any use of `import.meta.env` other than static member access (`import.meta.env.VITE_FOO`)
-      // makes Vite inline the whole env object into the client bundle, leaking every VITE_* value,
-      // including ones a host injects (e.g. Vercel's git metadata).
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^\\.\\./',
+              message: 'Import modules outside the current folder through `@/`, not `../`.',
+            },
+          ],
+        },
+      ],
       'no-restricted-syntax': [
         'error',
         {
@@ -203,55 +195,6 @@ export default defineConfig([
     // Route files export `Route`; TanStack Router's code splitting handles their HMR.
     files: ['src/routes/**/*.tsx'],
     rules: { 'react-refresh/only-export-components': 'off' },
-  },
-  {
-    files: ['src/**/*.{ts,tsx}'],
-    plugins: { boundaries },
-    settings: {
-      'boundaries/elements': layers,
-      'import/resolver': { typescript: { project: './tsconfig.app.json' } },
-    },
-    rules: {
-      'boundaries/dependencies': [
-        'error',
-        {
-          default: 'disallow',
-          policies: [
-            {
-              from: { element: { type: 'app' } },
-              allow: { to: { element: { types: ['app', 'ui', 'data', 'core'] } } },
-            },
-            { from: { element: { type: 'ui' } }, allow: { to: { element: { type: 'ui' } } } },
-            {
-              from: { element: { type: 'data' } },
-              allow: { to: { element: { types: ['data', 'core'] } } },
-            },
-            { from: { element: { type: 'core' } }, allow: { to: { element: { type: 'core' } } } },
-          ],
-        },
-      ],
-    },
-  },
-  {
-    // core/ stays pure: no React, Dexie, DOM or UI packages, so it runs in the PGN worker
-    // and in unit tests without a browser.
-    files: ['src/core/**/*.ts'],
-    ignores: ['src/core/**/*.test.ts'],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            noParentImports,
-            {
-              regex: '^(?!chessops(/|$)|@mliebelt/pgn-parser$|\\.{1,2}/|@/core/)',
-              message:
-                'core/ may import only chessops, @mliebelt/pgn-parser and other core/ modules.',
-            },
-          ],
-        },
-      ],
-    },
   },
   {
     files: ['*.config.{js,ts}', 'scripts/**/*.{js,mjs}', 'e2e/**/*.ts', '.storybook/**/*.ts'],

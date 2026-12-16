@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/inter';
 @import '@fontsource-variable/lora';
+@import '@fontsource-variable/source-code-pro';
 @import '@lichess-org/chessground/assets/chessground.base.css';
 @import '@lichess-org/chessground/assets/chessground.brown.css';
 @import '@lichess-org/chessground/assets/chessground.cburnett.css';
@@ -9,6 +10,9 @@
    from its components.css (field-bg, bad-tint, learn-tint). Token names match the design's.
    Theme switching: an inline script in index.html sets data-theme on <html> before the first paint. */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+/* Pressed: held down, or holding its menu or popover open. A menu opens on press and takes the
+   focus, so the browser drops :active before the press shows. */
+@custom-variant pressed (&:is(:active, [data-popup-open]));
 
 :root,
 [data-theme='dark'] {
@@ -32,13 +36,14 @@
   --mn-field-border: #3e3630;
   --mn-track: rgb(225 220 201 / 0.28);
   --mn-seg-bg: rgb(12 11 9 / 0.6);
+  --mn-toast-bg: #35312c;
   --mn-board-frame: transparent;
   /* Feedback: correct (ok), wrong (bad), hint, learn, neutral */
   --mn-ok: #00cdbe;
   --mn-on-ok: #171c22;
   --mn-ok-tint: #153d53;
   --mn-ok-text: #00cdbe;
-  --mn-bad: #e5484d;
+  --mn-bad: #b42d31;
   --mn-on-bad: #ffffff;
   --mn-bad-tint: #442a2a;
   --mn-bad-text: #ff9b9e;
@@ -51,6 +56,32 @@
   --mn-learn-text: #fcb22b;
   --mn-neutral: #e1dcc9;
   --mn-on-neutral: #13110f;
+  /* Interaction states (design components.css). Washes tint outlined, text and icon buttons and
+     menu items: the text color with 40% accent mixed in. Icon buttons have no outline, so in
+     light their wash is stronger. Field borders move toward the text color on hover and focus. */
+  --mn-wash: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--mn-text) 60%, var(--mn-accent)) 10%,
+    transparent
+  );
+  --mn-wash-pressed: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--mn-text) 60%, var(--mn-accent)) 18%,
+    transparent
+  );
+  --mn-icon-wash: var(--mn-wash);
+  --mn-icon-wash-pressed: var(--mn-wash-pressed);
+  /* Filled accent buttons move toward the text color on hover and press. */
+  --mn-accent-hover: color-mix(in srgb, var(--mn-accent) 80%, var(--mn-text));
+  --mn-accent-pressed: color-mix(in srgb, var(--mn-accent) 70%, var(--mn-text));
+  /* Filled danger buttons too, by the same amount in both themes. */
+  --mn-bad-hover: color-mix(in srgb, var(--mn-bad) 90%, var(--mn-bad-text));
+  --mn-bad-pressed: color-mix(in srgb, var(--mn-bad) 80%, var(--mn-bad-text));
+  --mn-field-border-hover: color-mix(in srgb, var(--mn-field-border) 65%, var(--mn-text));
+  --mn-field-border-active: color-mix(in srgb, var(--mn-field-border) 35%, var(--mn-text));
+  --mn-secondary-border: color-mix(in srgb, var(--mn-accent) 55%, transparent);
+  --mn-shadow-menu: 0 16px 40px rgb(0 0 0 / 0.45);
+  --mn-shadow-toast: 0 12px 32px rgb(0 0 0 / 0.45);
   color-scheme: dark;
 }
 
@@ -71,6 +102,7 @@
   --mn-field-border: #e1d1c0;
   --mn-track: rgb(23 28 34 / 0.18);
   --mn-seg-bg: rgb(23 28 34 / 0.07);
+  --mn-toast-bg: #fffdfa;
   --mn-board-frame: rgb(23 28 34 / 0.2);
   --mn-ok: #016861;
   --mn-on-ok: #ffffff;
@@ -89,6 +121,35 @@
   --mn-learn-text: #78500a;
   --mn-neutral: #3f5a70;
   --mn-on-neutral: #ffffff;
+  --mn-wash: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--mn-text) 25%, var(--mn-accent)) 6%,
+    transparent
+  );
+  --mn-wash-pressed: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--mn-text) 25%, var(--mn-accent)) 10%,
+    transparent
+  );
+  --mn-accent-hover: color-mix(in srgb, var(--mn-accent) 90%, var(--mn-text));
+  --mn-accent-pressed: color-mix(in srgb, var(--mn-accent) 80%, var(--mn-text));
+  --mn-bad-hover: color-mix(in srgb, var(--mn-bad) 90%, var(--mn-text));
+  --mn-bad-pressed: color-mix(in srgb, var(--mn-bad) 80%, var(--mn-text));
+  --mn-icon-wash: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--mn-text) 25%, var(--mn-accent)) 12%,
+    transparent
+  );
+  --mn-icon-wash-pressed: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--mn-text) 25%, var(--mn-accent)) 18%,
+    transparent
+  );
+  --mn-field-border-hover: color-mix(in srgb, var(--mn-field-border) 60%, var(--mn-accent));
+  --mn-field-border-active: color-mix(in srgb, var(--mn-field-border) 25%, var(--mn-accent));
+  --mn-secondary-border: var(--mn-accent);
+  --mn-shadow-menu: 0 16px 40px rgb(23 28 34 / 0.14);
+  --mn-shadow-toast: 0 12px 32px rgb(23 28 34 / 0.16);
   color-scheme: light;
 }
 
@@ -109,6 +170,7 @@
   --color-field-border: var(--mn-field-border);
   --color-track: var(--mn-track);
   --color-seg-bg: var(--mn-seg-bg);
+  --color-toast-bg: var(--mn-toast-bg);
   --color-board-frame: var(--mn-board-frame);
   --color-ok: var(--mn-ok);
   --color-on-ok: var(--mn-on-ok);
@@ -127,9 +189,22 @@
   --color-learn-text: var(--mn-learn-text);
   --color-neutral: var(--mn-neutral);
   --color-on-neutral: var(--mn-on-neutral);
+  --color-wash: var(--mn-wash);
+  --color-wash-pressed: var(--mn-wash-pressed);
+  --color-icon-wash: var(--mn-icon-wash);
+  --color-icon-wash-pressed: var(--mn-icon-wash-pressed);
+  --color-accent-hover: var(--mn-accent-hover);
+  --color-accent-pressed: var(--mn-accent-pressed);
+  --color-bad-hover: var(--mn-bad-hover);
+  --color-bad-pressed: var(--mn-bad-pressed);
+  --color-field-border-hover: var(--mn-field-border-hover);
+  --color-field-border-active: var(--mn-field-border-active);
+  --color-secondary-border: var(--mn-secondary-border);
+  --shadow-menu: var(--mn-shadow-menu);
+  --shadow-toast: var(--mn-shadow-toast);
 }
 
-/* Board and side colours: the same in both themes (design components.css). */
+/* Board and side colors: the same in both themes (design components.css). */
 @theme {
   --color-square-light: #f0dab7;
   --color-square-dark: #b68863;
@@ -159,36 +234,56 @@
   --font-sans:
     'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
   --font-serif: 'Lora Variable', serif;
-  --font-mono: 'Consolas', ui-monospace, Menlo, monospace;
+  --font-mono: 'Source Code Pro Variable', ui-monospace, Menlo, Consolas, monospace;
 
   --radius-sm: 6px;
   --radius: 12px;
   --radius-lg: 20px;
   --radius-xl: 28px;
 
-  --text-display: 64px;
-  --text-display--line-height: 1.08;
   --text-h1: 48px;
-  --text-h1--line-height: 1.08;
+  --text-h1--line-height: 1.2;
+  --text-h1--font-weight: 500;
   --text-h2: 34px;
   --text-h2--line-height: 1.2;
   --text-h3: 24px;
   --text-h3--line-height: 1.2;
-  --text-h4: 20px;
   --text-lead: 18px;
   --text-lead--line-height: 1.45;
   --text-body-lg: 16px;
   --text-body-lg--line-height: 1.45;
   --text-body: 14px;
   --text-body--line-height: 1.45;
+  --text-title: 18px;
+  --text-title--line-height: 1.3;
+  --text-title--font-weight: 600;
+  --text-title-sm: 14px;
+  --text-title-sm--line-height: 1.3;
+  --text-title-sm--font-weight: 600;
   --text-caption: 12px;
   --text-caption--line-height: 1.2;
+  --text-caption--font-weight: 600;
+  --text-label: 12px;
+  --text-label--line-height: 1.2;
+  --text-label--font-weight: 600;
+  --text-help: 12px;
+  --text-help--line-height: 1.2;
+  --text-pgn: 14px;
+  --text-pgn--line-height: 1.45;
+  --text-pgn-sm: 12px;
+  --text-pgn-sm--line-height: 1.45;
 
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 @layer base {
+  /* The body text size goes on body, not html: Tailwind's spacing scale is in rem, so a 14px root
+     would shrink every padding, gap and size to 87.5%. */
   html {
-    @apply bg-bg font-sans text-body text-text antialiased;
+    @apply bg-bg font-sans text-text antialiased;
+  }
+
+  body {
+    @apply text-body;
   }
 }
