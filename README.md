@@ -39,7 +39,7 @@ See [docs/coding-guidelines.md](docs/coding-guidelines.md). AI agents load it th
 
 ## Contributing
 
-Work is trunk-based: short-lived branches off `main`, one small PR each, squash-merged. Branch names, commit style and the release flow are in [docs/git-workflow.md](docs/git-workflow.md).
+Small changes go to `main` through a squash-merged PR. Larger features gather their parts on a host branch, which reaches `main` through one PR. Branch names, commit style and the release flow are in [docs/git-workflow.md](docs/git-workflow.md).
 
 ## Architecture
 
