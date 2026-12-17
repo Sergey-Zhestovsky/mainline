@@ -3,8 +3,6 @@
 @import '@fontsource-variable/lora';
 @import '@fontsource-variable/source-code-pro';
 @import '@lichess-org/chessground/assets/chessground.base.css';
-@import '@lichess-org/chessground/assets/chessground.brown.css';
-@import '@lichess-org/chessground/assets/chessground.cburnett.css';
 
 /* Colors from the UI design's "Color palette, dark and light" sheet, with the dark overrides
    from its components.css (field-bg, bad-tint, learn-tint). Token names match the design's.
@@ -208,12 +206,12 @@
 @theme {
   --color-square-light: #f0dab7;
   --color-square-dark: #b68863;
-  --color-square-last-move: rgb(252 178 43 / 0.35);
-  --color-square-selected: rgb(252 178 43 / 0.35);
+  --color-square-last-move: rgb(255 200 100 / 60%);
+  --color-square-selected: rgb(255 200 100 / 60%);
   --color-square-ok: rgb(172 206 89 / 0.6);
   --color-square-bad: rgb(255 119 105 / 0.6);
   --color-square-hint: rgb(27 172 166 / 0.6);
-  --color-move-dot: rgb(23 28 34 / 0.32);
+  --color-move-dot: rgb(23 28 34 / 20%);
   --color-badge-ok: #acce59;
   --color-badge-bad: #ff7769;
   --color-badge-ink: #171c22;

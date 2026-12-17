@@ -1,0 +1,242 @@
+.mn-board {
+  container-type: inline-size;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 4%;
+  background: var(--color-square-light);
+}
+
+.mn-board-area {
+  position: relative;
+}
+
+.mn-board .cg-wrap {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+}
+
+/* chessground rounds the container down to whole device pixels per square, so the line goes on
+   the container to hug the squares exactly. */
+.mn-board cg-container {
+  box-shadow: 0 0 0 1px var(--color-square-dark);
+}
+
+.mn-board cg-board {
+  background-color: var(--color-square-light);
+  background-image: conic-gradient(
+    var(--color-square-dark) 0 25%,
+    var(--color-square-light) 0 50%,
+    var(--color-square-dark) 0 75%,
+    var(--color-square-light) 0
+  );
+  background-size: 25% 25%;
+}
+
+/* ---------- Square overlays ---------- */
+
+.mn-board cg-board square.last-move {
+  background-color: var(--color-square-last-move);
+}
+
+.mn-board cg-board square.selected {
+  background-color: var(--color-square-selected);
+}
+
+.mn-board cg-board square.move-dest {
+  background: radial-gradient(circle, var(--color-move-dot) 15%, transparent calc(15% + 1px));
+}
+
+.mn-board cg-board square.oc.move-dest {
+  background: radial-gradient(
+    circle closest-side,
+    transparent calc(100% - 12px),
+    var(--color-move-dot) calc(100% - 11px),
+    var(--color-move-dot) calc(100% - 1px),
+    transparent 100%
+  );
+}
+
+.mn-board cg-board square.move-dest:hover,
+.mn-board cg-board square.move-dest.hover,
+.mn-board cg-board square.drop {
+  box-shadow: inset 0 0 0 6px rgb(255 255 255 / 60%);
+}
+
+.mn-board cg-board square.ok {
+  background-color: var(--color-square-ok);
+}
+
+.mn-board cg-board square.check,
+.mn-board cg-board square.bad {
+  background-color: var(--color-square-bad);
+}
+
+.mn-board cg-board square.hint {
+  background-color: var(--color-square-hint);
+}
+
+/* ---------- Arrows ---------- */
+
+.mn-board .cg-wrap .cg-shapes {
+  opacity: 0.75;
+}
+
+/* ---------- Badges ---------- */
+
+.mn-board-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 9;
+  width: var(---cg-width, 100%);
+  height: var(---cg-height, 100%);
+  pointer-events: none;
+}
+
+.mn-board-badge-square {
+  position: absolute;
+  width: 12.5%;
+  height: 12.5%;
+}
+
+.mn-board-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30%;
+  height: 30%;
+  border-radius: 50%;
+  box-shadow: -1px 1px 2px 0px rgb(0 0 0 / 25%);
+  font-family: var(--font-sans);
+  font-size: 1.9cqw;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--color-badge-ink);
+}
+
+.mn-board-badge-icon {
+  width: 56%;
+  height: 56%;
+}
+
+.mn-board-badge-ok {
+  background: var(--color-badge-ok);
+}
+
+.mn-board-badge-bad {
+  background: var(--color-badge-bad);
+}
+
+.mn-board-badge-brilliant {
+  background: var(--color-nag-brilliant);
+}
+
+.mn-board-badge-good {
+  background: var(--color-nag-good);
+}
+
+.mn-board-badge-interesting {
+  background: var(--color-nag-interesting);
+}
+
+.mn-board-badge-dubious {
+  background: var(--color-nag-dubious);
+}
+
+.mn-board-badge-mistake {
+  background: var(--color-nag-mistake);
+}
+
+.mn-board-badge-blunder {
+  background: var(--color-nag-blunder);
+}
+
+/* ---------- Pieces ---------- */
+
+.mn-board .cg-wrap piece.king.white {
+  background-image: url('./pieces/wK.svg');
+}
+
+.mn-board .cg-wrap piece.queen.white {
+  background-image: url('./pieces/wQ.svg');
+}
+
+.mn-board .cg-wrap piece.rook.white {
+  background-image: url('./pieces/wR.svg');
+}
+
+.mn-board .cg-wrap piece.bishop.white {
+  background-image: url('./pieces/wB.svg');
+}
+
+.mn-board .cg-wrap piece.knight.white {
+  background-image: url('./pieces/wN.svg');
+}
+
+.mn-board .cg-wrap piece.pawn.white {
+  background-image: url('./pieces/wP.svg');
+}
+
+.mn-board .cg-wrap piece.king.black {
+  background-image: url('./pieces/bK.svg');
+}
+
+.mn-board .cg-wrap piece.queen.black {
+  background-image: url('./pieces/bQ.svg');
+}
+
+.mn-board .cg-wrap piece.rook.black {
+  background-image: url('./pieces/bR.svg');
+}
+
+.mn-board .cg-wrap piece.bishop.black {
+  background-image: url('./pieces/bB.svg');
+}
+
+.mn-board .cg-wrap piece.knight.black {
+  background-image: url('./pieces/bN.svg');
+}
+
+.mn-board .cg-wrap piece.pawn.black {
+  background-image: url('./pieces/bP.svg');
+}
+
+/* ---------- Coordinates, centred in the frame ---------- */
+
+.mn-board .cg-wrap coords {
+  opacity: 1;
+  font-family: var(--font-sans);
+  font-size: 2.2cqw;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--color-square-dark);
+  text-transform: none;
+}
+
+.mn-board .cg-wrap coords coord {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  transform: none;
+}
+
+.mn-board .cg-wrap coords.ranks {
+  top: 0;
+  right: 100%;
+  left: auto;
+  /* The frame is 4 parts of the outer width and the squares 92, so it is 4/92 of the board. */
+  width: calc(100% * 4 / 92);
+  height: 100%;
+}
+
+.mn-board .cg-wrap coords.files {
+  top: 100%;
+  bottom: auto;
+  left: 0;
+  width: 100%;
+  height: calc(100% * 4 / 92);
+}
