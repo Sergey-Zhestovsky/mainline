@@ -1,0 +1,74 @@
+{
+  "lines": [
+    {
+      "san": "d4 d5 c4 e5 dxe5 d4 Nf3 Nc6 a3 f6 exf6 Nxf6 b4 Bg4 Bb2 Qe7 Nxd4 O-O-O",
+      "uci": "d2d4 d7d5 c2c4 e7e5 d4e5 d5d4 g1f3 b8c6 a2a3 f7f6 e5f6 g8f6 b2b4 c8g4 c1b2 d8e7 f3d4 e8c8",
+      "key": "9ea9ce736900efad"
+    },
+    {
+      "san": "d4 d5 c4 e5 dxe5 d4 Nf3 Nc6 a3 Bg4",
+      "uci": "d2d4 d7d5 c2c4 e7e5 d4e5 d5d4 g1f3 b8c6 a2a3 c8g4",
+      "key": "4112a47aac802c72"
+    },
+    {
+      "san": "d4 d5 c4 e5 dxe5 d4 Nf3 Nc6 a3 Nge7",
+      "uci": "d2d4 d7d5 c2c4 e7e5 d4e5 d5d4 g1f3 b8c6 a2a3 g8e7",
+      "key": "371d6b9bb7739085"
+    },
+    {
+      "san": "d4 d5 c4 e5 dxe5 d4 Nf3 Nc6 a3 a5",
+      "uci": "d2d4 d7d5 c2c4 e7e5 d4e5 d5d4 g1f3 b8c6 a2a3 a7a5",
+      "key": "9236928c84e1335c"
+    },
+    {
+      "san": "d4 d5 c4 e5 dxe5 d4 Nf3 Nc6 a3 g6",
+      "uci": "d2d4 d7d5 c2c4 e7e5 d4e5 d5d4 g1f3 b8c6 a2a3 g7g6",
+      "key": "3e3ca59bbb0c9151"
+    },
+    {
+      "san": "d4 d5 c4 e5 dxe5 d4 Nf3 Nc6 g3 Nge7 Bg2 Ng6",
+      "uci": "d2d4 d7d5 c2c4 e7e5 d4e5 d5d4 g1f3 b8c6 g2g3 g8e7 f1g2 e7g6",
+      "key": "f5efb73ecd6ed69c"
+    },
+    {
+      "san": "d4 d5 c4 e5 dxe5 d4 Nf3 Nc6 g3 Be6 Bg2 Qd7 O-O O-O-O",
+      "uci": "d2d4 d7d5 c2c4 e7e5 d4e5 d5d4 g1f3 b8c6 g2g3 c8e6 f1g2 d8d7 e1g1 e8c8",
+      "key": "312b5b8a8bd52e6f"
+    },
+    {
+      "san": "d4 d5 c4 e5 dxe5 d4 e3 Bb4+ Bd2 dxe3 Bxb4 exf2+",
+      "uci": "d2d4 d7d5 c2c4 e7e5 d4e5 d5d4 e2e3 f8b4 c1d2 d4e3 d2b4 e3f2",
+      "key": "f4b335aec39f3e7e"
+    },
+    {
+      "san": "d4 d5 c4 e5 cxd5 Qxd5 dxe5 Qxd1+",
+      "uci": "d2d4 d7d5 c2c4 e7e5 c4d5 d8d5 d4e5 d5d1",
+      "key": "a7f169fa5528af11"
+    },
+    {
+      "san": "d4 d5 c4 e5 Nc3 dxc4",
+      "uci": "d2d4 d7d5 c2c4 e7e5 b1c3 d5c4",
+      "key": "f788e9813dc17835"
+    },
+    {
+      "san": "d4 d5 c4 e5 Nc3 exd4 Qxd4 Nc6 Qxd5 Be6 Qxd8+ Rxd8",
+      "uci": "d2d4 d7d5 c2c4 e7e5 b1c3 e5d4 d1d4 b8c6 d4d5 c8e6 d5d8 a8d8",
+      "key": "b979ddc19a7f8f40"
+    },
+    {
+      "san": "d4 d5 Nf3 Nc6 c4 e5 dxe5 d4",
+      "uci": "d2d4 d7d5 g1f3 b8c6 c2c4 e7e5 d4e5 d5d4",
+      "key": "bfaeafe99e6fe29f"
+    },
+    {
+      "san": "d4 d5 Nf3 Nc6 c4 e5 Nxe5 Nxe5 dxe5 d4 g3 Ne7 Bg2 Nc6 O-O Be6 f4 Qd7 Nd2 h5",
+      "uci": "d2d4 d7d5 g1f3 b8c6 c2c4 e7e5 f3e5 c6e5 d4e5 d5d4 g2g3 g8e7 f1g2 e7c6 e1g1 c8e6 f2f4 d8d7 b1d2 h7h5",
+      "key": "5e1a53666ed0dc3e"
+    },
+    {
+      "san": "d4 d5 Nf3 Nc6 c4 e5 cxd5 Qxd5 Nc3 Bb4 Bd2 Bxc3 Bxc3 e4 Nd2 Nf6 e3 O-O",
+      "uci": "d2d4 d7d5 g1f3 b8c6 c2c4 e7e5 c4d5 d8d5 b1c3 f8b4 c1d2 b4c3 d2c3 e5e4 f3d2 g8f6 e2e3 e8g8",
+      "key": "391e4ec7f7d283e6"
+    }
+  ]
+}

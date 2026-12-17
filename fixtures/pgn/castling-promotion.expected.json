@@ -1,0 +1,14 @@
+{
+  "lines": [
+    {
+      "san": "O-O Ke7 b8=Q",
+      "uci": "e1g1 e8e7 b7b8q",
+      "key": "ce0db1e1b2329ad2"
+    },
+    {
+      "san": "O-O-O Kf7 b8=N",
+      "uci": "e1c1 e8f7 b7b8n",
+      "key": "d3a15ec3d3e00a0c"
+    }
+  ]
+}
