@@ -24,6 +24,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
+      - run: pnpm bench
       - run: pnpm build
       - run: pnpm script:check-bundle-size
       - run: pnpm exec playwright install --with-deps

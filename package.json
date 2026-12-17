@@ -18,13 +18,14 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
+    "bench": "vitest bench --run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "script:check-bundle-size": "node scripts/check-bundle-size.mjs",
     "analyze": "vite-bundle-visualizer",
-    "ci": "pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm script:check-bundle-size && pnpm test:e2e"
+    "ci": "pnpm typecheck && pnpm lint && pnpm test && pnpm bench && pnpm build && pnpm script:check-bundle-size && pnpm test:e2e"
   },
   "dependencies": {
     "@base-ui/react": "~1.9.0",

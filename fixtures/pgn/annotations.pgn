@@ -1,0 +1,4 @@
+[Event "Annotations"]
+
+{An intro comment is not shown} 1. e4! $1 {Best by test} {[%cal Ge2e4,Rd2d4] [%csl Ye4]} 1... e5 $2 $1 $14 $16 $32
+{[%clk 0:05:00] [%eval 0.3] Solid   [%foo bar]} 2. Nf3!? (2. f4?! {The King's Gambit}) *

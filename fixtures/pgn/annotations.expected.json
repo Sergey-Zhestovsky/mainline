@@ -1,0 +1,14 @@
+{
+  "lines": [
+    {
+      "san": "e4 e5 Nf3",
+      "uci": "e2e4 e7e5 g1f3",
+      "key": "f7ebc993001a9113"
+    },
+    {
+      "san": "e4 e5 f4",
+      "uci": "e2e4 e7e5 f2f4",
+      "key": "4e52cf8aa42cb6d6"
+    }
+  ]
+}

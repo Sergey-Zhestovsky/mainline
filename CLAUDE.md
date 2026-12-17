@@ -9,7 +9,8 @@ Chess opening drills from the user's own PGN repertoire. MVP 1 is a static, loca
 
 ## Commands
 
-- `pnpm dev`, `pnpm build`, `pnpm test`, `pnpm test:e2e`, `pnpm lint`, `pnpm typecheck`, `pnpm format`
+- `pnpm dev`, `pnpm build`, `pnpm test`, `pnpm bench`, `pnpm test:e2e`, `pnpm lint`, `pnpm typecheck`, `pnpm format`
+- `pnpm bench` runs the performance budgets (`*.bench.ts`); a budget that is missed fails it, and CI runs it.
 - `pnpm ci` runs the whole CI gate locally. Run at least `pnpm typecheck && pnpm lint && pnpm test` before calling work done.
 - pnpm 12 is pinned for this project; packages published less than 24 hours ago are refused by design.
 
