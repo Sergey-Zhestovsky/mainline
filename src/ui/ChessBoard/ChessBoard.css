@@ -32,6 +32,12 @@
   background-size: 25% 25%;
 }
 
+/* Chessground marks the board manipulable once, at start, and shows a pointer over it from then
+   on. While no piece may move, the board takes the frame's cursor instead. */
+.mn-board.mn-board-locked .cg-wrap cg-board {
+  cursor: inherit;
+}
+
 /* ---------- Square overlays ---------- */
 
 .mn-board cg-board square.last-move {

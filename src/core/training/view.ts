@@ -1,28 +1,53 @@
-import { normalizeMove, type Position } from 'chessops/chess';
+import { normalizeMove } from 'chessops/chess';
 import { chessgroundDests } from 'chessops/compat';
 import { makeFen } from 'chessops/fen';
 import type { SquareName } from 'chessops/types';
 import { parseUci, squareRank } from 'chessops/util';
 
-import { formatUci, playUcis, createPosition } from '@/core/chess/chess';
+import { createPosition, formatUci, playUcis } from '@/core/chess/chess';
 import { ESide } from '@/core/pgn/types';
 
-import { EAttemptPhase, type IAttempt } from './types';
+import { EAttemptPhase, type IAttempt, type ISession } from './types';
 
 export enum EMoveResult {
   Correct = 'correct',
   Wrong = 'wrong',
 }
 
-// What the board shows for an attempt.
+/** What the board shows for an attempt. */
 export interface IBoardView {
   fen: string;
-  orientation: ESide; // the user's side is at the bottom
-  movable: ESide | null; // the side whose pieces may move; null locks the board
-  destinations: Map<SquareName, SquareName[]>; // where each piece may go; empty when locked
+  /** The user's side is at the bottom. */
+  orientation: ESide;
+  /** The side whose pieces may move; null locks the board. */
+  movable: ESide | null;
+  /** Where each piece may go; empty when locked. */
+  destinations: Map<SquareName, SquareName[]>;
   lastMove: [SquareName, SquareName] | null;
-  result: EMoveResult | null; // how the last move went, when the user played it
-  check: ESide | null; // the side in check
+  /** How the last move went, when the user played it. */
+  result: EMoveResult | null;
+  /** The side in check. */
+  check: ESide | null;
+}
+
+/** Where the session stands, for a line such as "Drill 3 of 12". */
+export interface ISessionProgress {
+  /** The task being played, counted from 1. */
+  drillNumber: number;
+  /** The number of tasks in the session. */
+  drillCount: number;
+  /** The candidate tasks still matching the moves played. */
+  lineCount: number;
+  /** The chapter, when every candidate comes from the same one. */
+  chapterName: string | null;
+  /** The side the user plays. */
+  side: ESide;
+  /** The number of the move being played, as in the move list; the last one once complete. */
+  moveNumber: number;
+  /** The number of the last move of the shortest candidate line. */
+  minMoveCount: number;
+  /** The number of the last move of the longest candidate line. Equals the minimum for one line. */
+  maxMoveCount: number;
 }
 
 const convertColorToSide = (color: 'white' | 'black') => {
@@ -34,9 +59,14 @@ const splitUci = (uci: string): [SquareName, SquareName] => {
   return [uci.slice(0, 2) as SquareName, uci.slice(2, 4) as SquareName];
 };
 
-/** Sets up the position after the moves played so far. */
-const buildCurrentPosition = (attempt: IAttempt): Position => {
-  return playUcis(createPosition(attempt.drill.startFen), attempt.played);
+/**
+ * Numbers a ply as the move list does, counting on from the start position's move number. A
+ * line that starts with Black's move counts as if White's move came before it.
+ */
+const getMoveNumber = (startFen: string, plyIndex: number) => {
+  const { turn, fullmoves } = createPosition(startFen);
+  const offset = turn === 'black' ? 1 : 0;
+  return fullmoves + Math.floor((plyIndex + offset) / 2);
 };
 
 /**
@@ -45,17 +75,17 @@ const buildCurrentPosition = (attempt: IAttempt): Position => {
  */
 export const buildBoardView = (attempt: IAttempt): IBoardView => {
   const wrongMove = attempt.phase === EAttemptPhase.Wrong && attempt.wrongMove;
-  const position = playUcis(
-    createPosition(attempt.drill.startFen),
-    wrongMove ? [...attempt.played, wrongMove] : attempt.played,
-  );
+  const start = createPosition(attempt.startFen);
+  const position = playUcis(start, wrongMove ? [...attempt.played, wrongMove] : attempt.played);
   const lastUci = wrongMove || attempt.played.at(-1);
-  const lastPly = attempt.drill.plies[attempt.played.length - 1];
   const isUserToMove = attempt.phase === EAttemptPhase.UserToMove;
+
+  // The side that played the last move is the one not to move after it.
+  const hasUserMovedLast = Boolean(lastUci) && convertColorToSide(position.turn) !== attempt.side;
 
   let result: EMoveResult | null = null;
   if (wrongMove) result = EMoveResult.Wrong;
-  else if (lastPly?.color === attempt.side) result = EMoveResult.Correct;
+  else if (hasUserMovedLast) result = EMoveResult.Correct;
 
   return {
     fen: makeFen(position.toSetup()),
@@ -76,7 +106,7 @@ export const parseBoardMove = (attempt: IAttempt, from: string, to: string): str
   const move = parseUci(from + to);
   if (!move || !('from' in move)) return null;
 
-  const position = buildCurrentPosition(attempt);
+  const position = playUcis(createPosition(attempt.startFen), attempt.played);
 
   if (position.board.get(move.from)?.role === 'pawn') {
     const lastRank = squareRank(move.to) === 0 || squareRank(move.to) === 7;
@@ -85,4 +115,32 @@ export const parseBoardMove = (attempt: IAttempt, from: string, to: string): str
 
   const normalized = normalizeMove(position, move);
   return position.isLegal(normalized) ? formatUci(position, normalized) : null;
+};
+
+/**
+ * Works out where the session stands, or null once it is over. A completed task already counts as
+ * done, so it isn't counted twice.
+ */
+export const buildSessionProgress = (session: ISession): ISessionProgress | null => {
+  const attempt = session.currentAttempt;
+  if (!attempt) return null;
+
+  const doneCount = session.tasks.filter((task) => task.done).length;
+  const drills = attempt.candidateTasks.map((id) => session.tasks[id]!.drill);
+  const chapterIds = new Set(drills.map((drill) => drill.chapterId));
+  const startFen = attempt.startFen;
+  const plyIndex =
+    attempt.phase === EAttemptPhase.Complete ? attempt.played.length - 1 : attempt.played.length;
+  const moveCounts = drills.map((drill) => getMoveNumber(startFen, drill.plies.length - 1));
+
+  return {
+    drillNumber: attempt.phase === EAttemptPhase.Complete ? doneCount : doneCount + 1,
+    drillCount: session.tasks.length,
+    lineCount: attempt.candidateTasks.length,
+    chapterName: chapterIds.size === 1 ? drills[0]!.chapterName : null,
+    side: attempt.side,
+    moveNumber: getMoveNumber(startFen, plyIndex),
+    minMoveCount: Math.min(...moveCounts),
+    maxMoveCount: Math.max(...moveCounts),
+  };
 };

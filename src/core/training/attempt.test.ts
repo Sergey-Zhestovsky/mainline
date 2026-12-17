@@ -1,151 +1,170 @@
 import { describe, expect, it } from 'vitest';
 
 import { parsePgn } from '@/core/pgn/pgn';
-import { ESide, type IDrill } from '@/core/pgn/types';
+import { ESide, type IPly } from '@/core/pgn/types';
 
 import { reduceAttempt, startAttempt } from './attempt';
-import { EAttemptPhase, type IAttempt, type TAttemptEvent } from './types';
+import { EAttemptPhase, type IAttempt, type TAttemptEvent, type TCandidateLines } from './types';
 
-const getDrill = (pgn: string): IDrill => {
+/** Parses a PGN and gives each of its lines to a task, numbered from 0. */
+const buildLines = (pgn: string): TCandidateLines => {
   const result = parsePgn(pgn);
   if (!result.ok) throw new Error(result.error.message);
-  return result.drills[0]!;
+  return new Map(result.drills.map((drill, id): [number, readonly IPly[]] => [id, drill.plies]));
 };
 
-// Ends on Black's move, and White castles on move 4.
-const ITALIAN = getDrill('1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. O-O Nf6 5. d3 d6 *');
-// Ends on White's move.
-const SHORT = getDrill('1. e4 e5 2. Nf3 *');
+// Task 0: 1.e4 e5 2.Nf3 Nc6 ends on Black's move. Task 1: 1.e4 c5 2.Nf3 ends on White's.
+const TREE = buildLines('1. e4 e5 (1... c5 2. Nf3) 2. Nf3 Nc6 *');
+// Task 0 is the start of task 1, as when two chapters share a line.
+const PREFIX: TCandidateLines = new Map([
+  [0, buildLines('1. e4 e5 *').get(0)!],
+  [1, buildLines('1. e4 e5 2. Nf3 *').get(0)!],
+]);
 
-const play = (attempt: IAttempt, ...events: TAttemptEvent[]) => {
-  return events.reduce(reduceAttempt, attempt);
+const play = (attempt: IAttempt, lines: TCandidateLines, ...events: TAttemptEvent[]) => {
+  return events.reduce((current, event) => reduceAttempt(current, event, lines), attempt);
 };
 
 const move = (uci: string): TAttemptEvent => ({ type: 'userMove', uci });
-const reply = (): TAttemptEvent => ({ type: 'reply' });
+const reply = (random = 0): TAttemptEvent => ({ type: 'reply', random });
+const retry = (): TAttemptEvent => ({ type: 'retry' });
+
+const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
 describe('attempt', () => {
-  describe('start', () => {
-    it('waits for the user when the drill starts with their side', () => {
-      const attempt = startAttempt(ITALIAN, ESide.White);
-
-      expect(attempt).toEqual({
-        drill: ITALIAN,
+  describe('startAttempt', () => {
+    it('waits for the user when the line starts with their side', () => {
+      expect(startAttempt([0, 1], ESide.White, START_FEN, TREE)).toEqual({
         side: ESide.White,
+        startFen: START_FEN,
+        candidateTasks: [0, 1],
+        completedTask: null,
         played: [],
         phase: EAttemptPhase.UserToMove,
         wrongMove: null,
       });
     });
 
-    it('lets the app move first when the drill starts with its side', () => {
-      expect(startAttempt(ITALIAN, ESide.Black).phase).toBe(EAttemptPhase.AppToMove);
-    });
-
-    it('starts from a FEN where Black moves first', () => {
-      const drill = getDrill('[FEN "4k3/8/8/8/8/8/8/4K3 b - - 0 1"]\n\n1... Kd7 2. Kd2 *');
-
-      expect(startAttempt(drill, ESide.Black).phase).toBe(EAttemptPhase.UserToMove);
-      expect(startAttempt(drill, ESide.White).phase).toBe(EAttemptPhase.AppToMove);
+    it('lets the app move first when the line starts with its side', () => {
+      expect(startAttempt([0], ESide.Black, START_FEN, TREE).phase).toBe(EAttemptPhase.AppToMove);
     });
   });
 
-  describe('moves', () => {
-    it('takes a correct user move and hands the turn to the app', () => {
-      const attempt = play(startAttempt(ITALIAN, ESide.White), move('e2e4'));
+  describe('reduceAttempt', () => {
+    it('takes a move every candidate plays and hands the turn to the app', () => {
+      const attempt = play(startAttempt([0, 1], ESide.White, START_FEN, TREE), TREE, move('e2e4'));
 
-      expect(attempt.played).toEqual(['e2e4']);
-      expect(attempt.phase).toBe(EAttemptPhase.AppToMove);
+      expect(attempt).toMatchObject({
+        candidateTasks: [0, 1],
+        played: ['e2e4'],
+        phase: EAttemptPhase.AppToMove,
+      });
     });
 
-    it('plays the app reply and hands the turn back', () => {
-      const attempt = play(startAttempt(ITALIAN, ESide.White), move('e2e4'), reply());
+    it('plays the reply of the candidate the number picks, dropping those that disagree', () => {
+      const afterE4 = play(startAttempt([0, 1], ESide.White, START_FEN, TREE), TREE, move('e2e4'));
 
-      expect(attempt.played).toEqual(['e2e4', 'e7e5']);
-      expect(attempt.phase).toBe(EAttemptPhase.UserToMove);
+      expect(play(afterE4, TREE, reply(0))).toMatchObject({
+        candidateTasks: [0],
+        played: ['e2e4', 'e7e5'],
+        phase: EAttemptPhase.UserToMove,
+      });
+      expect(play(afterE4, TREE, reply(0.999))).toMatchObject({
+        candidateTasks: [1],
+        played: ['e2e4', 'c7c5'],
+      });
     });
 
-    it('marks a move that is not in the drill as wrong, without playing it', () => {
-      const attempt = play(startAttempt(ITALIAN, ESide.White), move('d2d4'));
+    it('drops the candidates that disagree with a user move', () => {
+      const black = startAttempt([0, 1], ESide.Black, START_FEN, TREE);
 
-      expect(attempt.phase).toBe(EAttemptPhase.Wrong);
-      expect(attempt.wrongMove).toBe('d2d4');
-      expect(attempt.played).toEqual([]);
+      expect(play(black, TREE, reply(), move('c7c5')).candidateTasks).toEqual([1]);
     });
 
-    it('undoes a wrong move on retry, and the right move is taken after', () => {
-      const retried = play(startAttempt(ITALIAN, ESide.White), move('d2d4'), { type: 'retry' });
+    it('marks a move no candidate plays as wrong, and undoes it on retry', () => {
+      const wrong = play(startAttempt([0, 1], ESide.White, START_FEN, TREE), TREE, move('d2d4'));
 
-      expect(retried.phase).toBe(EAttemptPhase.UserToMove);
-      expect(retried.wrongMove).toBeNull();
-      expect(play(retried, move('e2e4')).played).toEqual(['e2e4']);
+      expect(wrong).toMatchObject({
+        phase: EAttemptPhase.Wrong,
+        wrongMove: 'd2d4',
+        played: [],
+        candidateTasks: [0, 1],
+      });
+      expect(play(wrong, TREE, retry())).toMatchObject({
+        phase: EAttemptPhase.UserToMove,
+        wrongMove: null,
+      });
+    });
+
+    it('completes on the app move when a line ends with it', () => {
+      const attempt = play(
+        startAttempt([0], ESide.White, START_FEN, TREE),
+        TREE,
+        move('e2e4'),
+        reply(),
+        move('g1f3'),
+        reply(),
+      );
+
+      expect(attempt).toMatchObject({ phase: EAttemptPhase.Complete, completedTask: 0 });
+    });
+
+    it('completes on the user move when a line ends with it', () => {
+      const attempt = play(
+        startAttempt([1], ESide.White, START_FEN, TREE),
+        TREE,
+        move('e2e4'),
+        reply(),
+        move('g1f3'),
+      );
+
+      expect(attempt).toMatchObject({ phase: EAttemptPhase.Complete, completedTask: 1 });
+    });
+
+    it('completes a line that is the start of a longer one', () => {
+      const attempt = play(
+        startAttempt([0, 1], ESide.White, START_FEN, PREFIX),
+        PREFIX,
+        move('e2e4'),
+        reply(),
+      );
+
+      expect(attempt).toMatchObject({
+        phase: EAttemptPhase.Complete,
+        completedTask: 0,
+        candidateTasks: [0, 1],
+      });
     });
 
     it('takes castling in the two-square form', () => {
-      const before = play(
-        startAttempt(ITALIAN, ESide.White),
+      const lines = buildLines('1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. O-O *');
+      const attempt = play(
+        startAttempt([0], ESide.White, START_FEN, lines),
+        lines,
         ...['e2e4', 'g1f3', 'f1c4'].flatMap((uci) => [move(uci), reply()]),
-      );
-
-      expect(play(before, move('e1g1')).played.at(-1)).toBe('e1g1');
-    });
-  });
-
-  describe('end of the drill', () => {
-    it('completes on the app reply when the drill ends with the app move', () => {
-      const white = ['e2e4', 'g1f3', 'f1c4', 'e1g1', 'd2d3'];
-      const attempt = play(
-        startAttempt(ITALIAN, ESide.White),
-        ...white.flatMap((uci) => [move(uci), reply()]),
+        move('e1g1'),
       );
 
       expect(attempt.phase).toBe(EAttemptPhase.Complete);
-      expect(attempt.played).toHaveLength(10);
     });
 
-    it('completes on the user move when the drill ends with it', () => {
-      const attempt = play(startAttempt(SHORT, ESide.White), move('e2e4'), reply(), move('g1f3'));
+    describe('events out of phase', () => {
+      const userToMove = startAttempt([0], ESide.White, START_FEN, TREE);
+      const appToMove = play(userToMove, TREE, move('e2e4'));
+      const wrong = play(userToMove, TREE, move('d2d4'));
+      const complete = play(appToMove, TREE, reply(), move('g1f3'), reply());
 
-      expect(attempt.phase).toBe(EAttemptPhase.Complete);
-    });
+      const cases: [string, IAttempt, TAttemptEvent][] = [
+        ['a user move while the app moves', appToMove, move('e7e5')],
+        ['a reply while the user moves', userToMove, reply()],
+        ['a retry with no wrong move', userToMove, retry()],
+        ['a user move after a wrong one', wrong, move('e2e4')],
+        ['a user move after the end', complete, move('a2a3')],
+      ];
 
-    it('plays the whole drill as Black', () => {
-      const black = ['e7e5', 'b8c6', 'f8c5', 'g8f6', 'd7d6'];
-      const attempt = play(
-        startAttempt(ITALIAN, ESide.Black),
-        ...black.flatMap((uci) => [reply(), move(uci)]),
-      );
-
-      expect(attempt.phase).toBe(EAttemptPhase.Complete);
-      expect(attempt.played).toEqual(ITALIAN.plies.map((ply) => ply.uci));
-    });
-
-    it('starts again from the beginning on restart', () => {
-      const done = play(startAttempt(SHORT, ESide.White), move('e2e4'), reply(), move('g1f3'));
-
-      expect(play(done, { type: 'restart' })).toEqual(startAttempt(SHORT, ESide.White));
-    });
-  });
-
-  describe('events out of phase', () => {
-    const cases: [string, IAttempt, TAttemptEvent][] = [
-      ['a user move while the app moves', startAttempt(ITALIAN, ESide.Black), move('e2e4')],
-      ['a reply while the user moves', startAttempt(ITALIAN, ESide.White), reply()],
-      ['a retry with no wrong move', startAttempt(ITALIAN, ESide.White), { type: 'retry' }],
-      [
-        'a user move after a wrong one',
-        play(startAttempt(ITALIAN, ESide.White), move('d2d4')),
-        move('e2e4'),
-      ],
-      [
-        'a user move after the end',
-        play(startAttempt(SHORT, ESide.White), move('e2e4'), reply(), move('g1f3')),
-        move('a2a3'),
-      ],
-    ];
-
-    it.each(cases)('ignores %s', (_, attempt, event) => {
-      expect(reduceAttempt(attempt, event)).toBe(attempt);
+      it.each(cases)('ignores %s', (_, attempt, event) => {
+        expect(reduceAttempt(attempt, event, TREE)).toBe(attempt);
+      });
     });
   });
 });

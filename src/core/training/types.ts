@@ -1,23 +1,126 @@
-import type { ESide, IDrill } from '@/core/pgn/types';
+import type { ESide, IDrill, IPly } from '@/core/pgn/types';
+
+/** The side a chapter is trained from. A Both chapter can be trained from either side. */
+export enum ETargetSide {
+  White = 'white',
+  Black = 'black',
+  Both = 'both',
+}
+
+export enum ESessionOrder {
+  /** Tasks are played in list order. */
+  Sequence = 'sequence',
+  /** Tasks are shuffled once at start; the moves played may match any undone task. */
+  Shuffle = 'shuffle',
+}
+
+/** A chapter, with its drills already parsed from its PGN, as a session starts from it. */
+export interface ISessionChapter {
+  id: string;
+  name: string;
+  side: ETargetSide;
+  drills: IDrill[];
+}
+
+export interface ISessionStartInput {
+  chapters: ISessionChapter[];
+  /** The side a Both chapter is trained from. Both gives two tasks per drill. */
+  sidePick: ETargetSide;
+  order: ESessionOrder;
+}
+
+/** A drill as the session saw it at start, so later edits to the chapter don't change it. */
+export interface ISessionDrill extends IDrill {
+  /** Index in `ISession.drills`. The same line can be in two chapters, so `key` can't be it. */
+  readonly id: number;
+  readonly chapterId: string;
+  readonly chapterName: string;
+}
+
+/** One drill to play from one side. The session ends when every task is done. */
+export interface ITask {
+  /** Index in `ISession.tasks`. */
+  id: number;
+  /**
+   * Shared, not copied: both tasks of a drill trained as Both hold the same one. Storage keeps
+   * its id instead.
+   */
+  drill: ISessionDrill;
+  side: ESide;
+  done: boolean;
+}
 
 export enum EAttemptPhase {
-  UserToMove = 'userToMove', // the board waits for the user's move
-  AppToMove = 'appToMove', // the app plays its reply after the reply delay
-  Wrong = 'wrong', // the user's move was not in the drill; Retry or a board click undoes it
-  Complete = 'complete', // the drill was played to its end
+  /** The board waits for the user's move. */
+  UserToMove = 'userToMove',
+  /**
+   * The app plays its reply after the reply delay. Also the first phase when the app's side
+   * moves first.
+   */
+  AppToMove = 'appToMove',
+  /** The user's move matched no candidate. Retry or a board click undoes it. */
+  Wrong = 'wrong',
+  /** A candidate's line was played to its end. */
+  Complete = 'complete',
 }
 
-// One run through one drill, from its start position to its last move.
+/** One run through a drill, from its start position to its last move. */
 export interface IAttempt {
-  drill: IDrill;
-  side: ESide; // the side the user plays
-  played: string[]; // UCI moves played so far from the start position
+  /** The side the user plays. */
+  side: ESide;
+  /** The position every candidate starts from. Shuffle only groups tasks that share it. */
+  startFen: string;
+  /** Ids of the tasks still matching the moves played, sorted by id. */
+  candidateTasks: number[];
+  /** In the Complete phase, the task whose line ended; otherwise null. */
+  completedTask: number | null;
+  /** UCI moves played so far from the start position, both sides. */
+  played: string[];
+  /** What the board shows for the attempt. */
   phase: EAttemptPhase;
-  wrongMove: string | null; // UCI of the wrong move, set in the Wrong phase
+  /** UCI of the wrong move in the Wrong phase; otherwise null. */
+  wrongMove: string | null;
 }
 
+export interface ISession {
+  order: ESessionOrder;
+  drills: ISessionDrill[];
+  /** The play order in sequence mode. */
+  tasks: ITask[];
+  /** Null once every task is done. */
+  currentAttempt: IAttempt | null;
+}
+
+/** What the user or the reply timer asks of the current attempt. */
+export type TAttemptAction =
+  /** The user played a move on the board. */
+  | { type: 'userMove'; uci: string }
+  /** The reply delay ran out. */
+  | { type: 'reply' }
+  /** Undo a wrong move. */
+  | { type: 'retry' };
+
+/** What the user asks of the session: the attempt's actions, plus what to play after it. */
+export type TSessionAction =
+  | TAttemptAction
+  /** Play the completed task again. */
+  | { type: 'retryDrill' }
+  /** Go on to the next undone task. */
+  | { type: 'nextDrill' };
+
+/**
+ * An attempt action as the engine applies it. A reply carries a number from [0, 1) that picks
+ * the candidate whose move the app plays, so the engine itself stays deterministic.
+ */
 export type TAttemptEvent =
-  | { type: 'userMove'; uci: string } // the user played a move on the board
-  | { type: 'reply' } // the reply delay ran out
-  | { type: 'retry' } // undo a wrong move
-  | { type: 'restart' }; // play the drill again from its start
+  Exclude<TAttemptAction, { type: 'reply' }> | { type: 'reply'; random: number };
+
+/**
+ * A session action as the engine applies it. Next drill carries a number from [0, 1) that picks
+ * the next task in shuffle mode.
+ */
+export type TSessionEvent =
+  TAttemptEvent | { type: 'retryDrill' } | { type: 'nextDrill'; random: number };
+
+/** The plies of each candidate task's drill, by task id: what an attempt checks moves against. */
+export type TCandidateLines = ReadonlyMap<number, readonly IPly[]>;

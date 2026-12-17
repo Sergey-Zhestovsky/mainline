@@ -214,7 +214,7 @@ export function ChessBoard({
   }, [fen, lastMove, selected, destinations, check, marks, arrows, movableColor]);
 
   return (
-    <div className={cn('mn-board', className)}>
+    <div className={cn('mn-board', movableColor === 'none' && 'mn-board-locked', className)}>
       <div ref={areaRef} className="mn-board-area">
         <div ref={elementRef} className="cg-wrap" />
 

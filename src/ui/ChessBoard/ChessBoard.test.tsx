@@ -108,6 +108,14 @@ describe('ChessBoard', () => {
     expect(badgeSquare()).toHaveStyle({ left: '87.5%', top: '0%' });
   });
 
+  it('drops the pointer cursor only while no piece may move', () => {
+    const { container, rerender } = render(<ChessBoard movableColor="white" />);
+    expect(container.querySelector('.mn-board')).not.toHaveClass('mn-board-locked');
+
+    rerender(<ChessBoard movableColor="none" />);
+    expect(container.querySelector('.mn-board')).toHaveClass('mn-board-locked');
+  });
+
   it('shows rank and file coordinates', () => {
     const { container } = render(<ChessBoard />);
 

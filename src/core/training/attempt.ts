@@ -1,52 +1,114 @@
-import type { ESide, IDrill } from '@/core/pgn/types';
+import type { ESide } from '@/core/pgn/types';
 
-import { EAttemptPhase, type IAttempt, type TAttemptEvent } from './types';
+import { EAttemptPhase, type IAttempt, type TAttemptEvent, type TCandidateLines } from './types';
+import { pickItem } from './utils';
 
-/** Works out whose turn it is after the given moves, or that the drill is over. */
-const findNextPhase = (drill: IDrill, side: ESide, played: readonly string[]) => {
-  const next = drill.plies[played.length];
-  if (!next) return EAttemptPhase.Complete;
-  return next.color === side ? EAttemptPhase.UserToMove : EAttemptPhase.AppToMove;
+/** Reads a candidate's move after the given number of plies, or undefined after its last move. */
+const getNextUci = (lines: TCandidateLines, taskId: number, plyCount: number) => {
+  return lines.get(taskId)?.[plyCount]?.uci;
 };
 
-/** Plays the drill's next move. */
-const advance = (attempt: IAttempt): IAttempt => {
-  const ply = attempt.drill.plies[attempt.played.length];
-  if (!ply) return attempt;
-
-  const played = [...attempt.played, ply.uci];
-  return { ...attempt, played, phase: findNextPhase(attempt.drill, attempt.side, played) };
+/** Works out whose turn it is after the moves played. The candidates share them, so one will do. */
+const findNextPhase = (lines: TCandidateLines, taskId: number, side: ESide, plyCount: number) => {
+  const ply = lines.get(taskId)?.[plyCount];
+  if (!ply) return EAttemptPhase.Complete;
+  return ply.color === side ? EAttemptPhase.UserToMove : EAttemptPhase.AppToMove;
 };
 
-/** Starts an attempt at a drill. The app moves first when the drill starts with its side. */
-export const startAttempt = (drill: IDrill, side: ESide): IAttempt => {
-  return { drill, side, played: [], phase: findNextPhase(drill, side, []), wrongMove: null };
+/**
+ * Plays a move that the given candidates share. When a candidate's line ends with it, the
+ * attempt is complete with the first such candidate; the longer lines drop out.
+ */
+const playMove = (
+  attempt: IAttempt,
+  lines: TCandidateLines,
+  uci: string,
+  candidateTasks: number[],
+): IAttempt => {
+  const played = [...attempt.played, uci];
+  // A candidate with no move after this one ands the attempt.
+  const ended = candidateTasks.find((id) => getNextUci(lines, id, played.length) === undefined);
+
+  if (ended !== undefined) {
+    return {
+      ...attempt,
+      candidateTasks: candidateTasks,
+      completedTask: ended,
+      played: played,
+      phase: EAttemptPhase.Complete,
+    };
+  }
+
+  const phase = findNextPhase(lines, candidateTasks[0]!, attempt.side, played.length);
+  return { ...attempt, candidateTasks, played, phase };
 };
 
-/** Applies an event to an attempt. An event that doesn't fit the phase leaves it unchanged. */
-export const reduceAttempt = (attempt: IAttempt, event: TAttemptEvent): IAttempt => {
+/** Tells the events an attempt handles from those of the session. */
+export const isAttemptEvent = (event: { type: string }): event is TAttemptEvent => {
+  return event.type === 'userMove' || event.type === 'reply' || event.type === 'retry';
+};
+
+/**
+ * Starts an attempt that may complete any of the candidate tasks. They are all played from one
+ * side and start from one position.
+ */
+export const startAttempt = (
+  candidateTasks: number[],
+  side: ESide,
+  startFen: string,
+  lines: TCandidateLines,
+): IAttempt => {
+  return {
+    side,
+    startFen,
+    candidateTasks,
+    completedTask: null,
+    played: [],
+    phase: findNextPhase(lines, candidateTasks[0]!, side, 0),
+    wrongMove: null,
+  };
+};
+
+/**
+ * Applies an event to an attempt. A move is correct when it is the next move of any candidate;
+ * the candidates that disagree drop out. An event that doesn't fit the phase leaves it unchanged.
+ */
+export const reduceAttempt = (
+  attempt: IAttempt,
+  event: TAttemptEvent,
+  lines: TCandidateLines,
+): IAttempt => {
+  const plyCount = attempt.played.length;
+
   switch (event.type) {
     case 'userMove': {
       if (attempt.phase !== EAttemptPhase.UserToMove) return attempt;
 
-      if (event.uci !== attempt.drill.plies[attempt.played.length]?.uci) {
+      const matchingTasks = attempt.candidateTasks.filter((id) => {
+        return getNextUci(lines, id, plyCount) === event.uci;
+      });
+
+      if (matchingTasks.length === 0) {
         return { ...attempt, phase: EAttemptPhase.Wrong, wrongMove: event.uci };
       }
 
-      return advance(attempt);
+      return playMove(attempt, lines, event.uci, matchingTasks);
     }
 
     case 'reply': {
-      return attempt.phase === EAttemptPhase.AppToMove ? advance(attempt) : attempt;
+      if (attempt.phase !== EAttemptPhase.AppToMove) return attempt;
+
+      const uci = getNextUci(lines, pickItem(attempt.candidateTasks, event.random), plyCount)!;
+      const matchingTasks = attempt.candidateTasks.filter((id) => {
+        return getNextUci(lines, id, plyCount) === uci;
+      });
+
+      return playMove(attempt, lines, uci, matchingTasks);
     }
 
     case 'retry': {
       if (attempt.phase !== EAttemptPhase.Wrong) return attempt;
       return { ...attempt, phase: EAttemptPhase.UserToMove, wrongMove: null };
-    }
-
-    case 'restart': {
-      return startAttempt(attempt.drill, attempt.side);
     }
   }
 };

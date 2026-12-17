@@ -17,19 +17,27 @@ import {
 import { cleanNags, readComment } from './annotations';
 import { extendLineKey, finishLineKey, startLineKey, type TLineKeyState } from './line-key';
 
-// The moves played so far, by UCI. A move written twice from one position ("1.e4 (1.e4) e5")
-// reaches the same trie node, which is how repeated lines are found.
+/**
+ * The moves played so far, by UCI. A move written twice from one position ("1.e4 (1.e4) e5")
+ * reaches the same trie node, which is how repeated lines are found.
+ */
 interface ITrieNode {
   next: Map<string, ITrieNode>;
-  ended: boolean; // a drill already ends here
+  /** A drill already ends here. */
+  ended: boolean;
 }
 
+/** A move still to walk, with the state reached before it. */
 interface IFrame {
   node: ChildNode<PgnNodeData>;
-  position: Position; // before node's move
-  depth: number; // number of plies before node's move
-  key: TLineKeyState; // line key of the plies before node's move
-  trie: ITrieNode; // trie node of the plies before node's move
+  /** The position before the node's move. */
+  position: Position;
+  /** The number of plies before the node's move. */
+  depth: number;
+  /** The line key of the plies before the node's move. */
+  key: TLineKeyState;
+  /** The trie node of the plies before the node's move. */
+  trie: ITrieNode;
 }
 
 const INVALID_FEN: IPgnError = {
@@ -63,7 +71,7 @@ const createTrieNode = (): ITrieNode => ({ next: new Map(), ended: false });
  * Turns the move tree into one drill per leaf, replaying every move to check it is legal. The walk
  * is depth-first, main continuation before the variations in the order written.
  */
-export function extractDrills(game: Game<PgnNodeData>): TPgnResult {
+export const extractDrills = (game: Game<PgnNodeData>): TPgnResult => {
   const start = createStartPosition(game.headers);
   if (!start) return { ok: false, error: INVALID_FEN };
 
@@ -145,4 +153,4 @@ export function extractDrills(game: Game<PgnNodeData>): TPgnResult {
 
   // A line that is only the start of another line came from a move repeated as its own variation.
   return { ok: true, drills: drills.filter((_, index) => drillEnds[index]!.next.size === 0) };
-}
+};

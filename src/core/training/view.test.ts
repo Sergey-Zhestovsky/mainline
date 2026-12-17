@@ -3,40 +3,54 @@ import { describe, expect, it } from 'vitest';
 import { parsePgn } from '@/core/pgn/pgn';
 import { ESide, type IDrill } from '@/core/pgn/types';
 
-import { reduceAttempt, startAttempt } from './attempt';
-import type { IAttempt, TAttemptEvent } from './types';
-import { buildBoardView, EMoveResult, parseBoardMove } from './view';
+import { reduceSession, startSession } from './session';
+import { ESessionOrder, ETargetSide, type ISession, type TSessionEvent } from './types';
+import { buildBoardView, buildSessionProgress, EMoveResult, parseBoardMove } from './view';
 
-const drillOf = (pgn: string): IDrill => {
+const parseDrills = (pgn: string): IDrill[] => {
   const result = parsePgn(pgn);
   if (!result.ok) throw new Error(result.error.message);
-  return result.drills[0]!;
+  return result.drills;
 };
 
-const ITALIAN = drillOf('1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. O-O Nf6 5. d3 d6 *');
+/** Starts a sequence session on the drills of one PGN, from one side. */
+const startDrills = (pgn: string, side: ETargetSide, order = ESessionOrder.Sequence) => {
+  const chapter = { id: 'chapter', name: 'Italian', side, drills: parseDrills(pgn) };
+  return startSession({ chapters: [chapter], sidePick: side, order }, () => 0.999);
+};
+
+const ITALIAN = '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. O-O Nf6 5. d3 d6 *';
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const AFTER_E4 = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
 const AFTER_D4 = 'rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1';
 
-const play = (attempt: IAttempt, ...events: TAttemptEvent[]) => {
-  return events.reduce(reduceAttempt, attempt);
+const play = (session: ISession, ...events: TSessionEvent[]) => {
+  return events.reduce(reduceSession, session);
 };
 
-const move = (uci: string): TAttemptEvent => ({ type: 'userMove', uci });
-const reply = (): TAttemptEvent => ({ type: 'reply' });
+const move = (uci: string): TSessionEvent => ({ type: 'userMove', uci });
+const reply = (random = 0): TSessionEvent => ({ type: 'reply', random });
 
 /** The Italian as White, up to White's 4th move. */
 const beforeCastling = () => {
   return play(
-    startAttempt(ITALIAN, ESide.White),
+    startDrills(ITALIAN, ETargetSide.White),
     ...['e2e4', 'g1f3', 'f1c4'].flatMap((uci) => [move(uci), reply()]),
   );
+};
+
+/** Builds the board view of a session's current attempt. */
+const viewOf = (session: ISession) => buildBoardView(session.currentAttempt!);
+
+/** Parses a board move against a session's current attempt. */
+const parseMove = (session: ISession, from: string, to: string) => {
+  return parseBoardMove(session.currentAttempt!, from, to);
 };
 
 describe('board view', () => {
   describe('buildBoardView', () => {
     it('shows the start, with the user side movable and its legal moves', () => {
-      const view = buildBoardView(startAttempt(ITALIAN, ESide.White));
+      const view = viewOf(startDrills(ITALIAN, ETargetSide.White));
 
       expect(view.fen).toBe(START);
       expect(view.orientation).toBe(ESide.White);
@@ -48,7 +62,7 @@ describe('board view', () => {
     });
 
     it('turns the board for Black and locks it while the app moves', () => {
-      const view = buildBoardView(startAttempt(ITALIAN, ESide.Black));
+      const view = viewOf(startDrills(ITALIAN, ETargetSide.Black));
 
       expect(view.orientation).toBe(ESide.Black);
       expect(view.movable).toBeNull();
@@ -56,7 +70,7 @@ describe('board view', () => {
     });
 
     it('marks a correct user move and locks the board until the reply', () => {
-      const view = buildBoardView(play(startAttempt(ITALIAN, ESide.White), move('e2e4')));
+      const view = viewOf(play(startDrills(ITALIAN, ETargetSide.White), move('e2e4')));
 
       expect(view.fen).toBe(AFTER_E4);
       expect(view.lastMove).toEqual(['e2', 'e4']);
@@ -65,7 +79,7 @@ describe('board view', () => {
     });
 
     it('shows the app reply without a result', () => {
-      const view = buildBoardView(play(startAttempt(ITALIAN, ESide.White), move('e2e4'), reply()));
+      const view = viewOf(play(startDrills(ITALIAN, ETargetSide.White), move('e2e4'), reply()));
 
       expect(view.lastMove).toEqual(['e7', 'e5']);
       expect(view.result).toBeNull();
@@ -73,38 +87,36 @@ describe('board view', () => {
     });
 
     it('keeps a wrong move on the board, marked, until it is undone', () => {
-      const wrong = play(startAttempt(ITALIAN, ESide.White), move('d2d4'));
-      const view = buildBoardView(wrong);
+      const wrong = play(startDrills(ITALIAN, ETargetSide.White), move('d2d4'));
+      const view = viewOf(wrong);
 
       expect(view.fen).toBe(AFTER_D4);
       expect(view.lastMove).toEqual(['d2', 'd4']);
       expect(view.result).toBe(EMoveResult.Wrong);
       expect(view.movable).toBeNull();
 
-      const retried = buildBoardView(reduceAttempt(wrong, { type: 'retry' }));
+      const retried = viewOf(reduceSession(wrong, { type: 'retry' }));
       expect(retried.fen).toBe(START);
       expect(retried.result).toBeNull();
     });
 
     it('locks the board at the end, marking the last move only when the user played it', () => {
       const done = play(
-        startAttempt(ITALIAN, ESide.Black),
+        startDrills(ITALIAN, ETargetSide.Black),
         ...['e7e5', 'b8c6', 'f8c5', 'g8f6', 'd7d6'].flatMap((uci) => [reply(), move(uci)]),
       );
-      const view = buildBoardView(done);
+      const view = viewOf(done);
 
       expect(view.movable).toBeNull();
       expect(view.result).toBe(EMoveResult.Correct);
       expect(
-        buildBoardView(play(beforeCastling(), move('e1g1'), reply(), move('d2d3'), reply())).result,
+        viewOf(play(beforeCastling(), move('e1g1'), reply(), move('d2d3'), reply())).result,
       ).toBeNull();
     });
 
     it('names the side in check', () => {
-      const drill = drillOf('1. e4 f5 2. Qh5+ *');
-      const view = buildBoardView(
-        play(startAttempt(drill, ESide.White), move('e2e4'), reply(), move('d1h5')),
-      );
+      const session = startDrills('1. e4 f5 2. Qh5+ *', ETargetSide.White);
+      const view = viewOf(play(session, move('e2e4'), reply(), move('d1h5')));
 
       expect(view.check).toBe(ESide.Black);
     });
@@ -112,22 +124,104 @@ describe('board view', () => {
 
   describe('parseBoardMove', () => {
     it('writes a legal board move as UCI', () => {
-      expect(parseBoardMove(startAttempt(ITALIAN, ESide.White), 'e2', 'e4')).toBe('e2e4');
+      expect(parseMove(startDrills(ITALIAN, ETargetSide.White), 'e2', 'e4')).toBe('e2e4');
     });
 
     it('writes castling as the two-square king move, from either drop square', () => {
-      expect(parseBoardMove(beforeCastling(), 'e1', 'g1')).toBe('e1g1');
-      expect(parseBoardMove(beforeCastling(), 'e1', 'h1')).toBe('e1g1');
+      expect(parseMove(beforeCastling(), 'e1', 'g1')).toBe('e1g1');
+      expect(parseMove(beforeCastling(), 'e1', 'h1')).toBe('e1g1');
     });
 
     it('promotes a pawn reaching the last rank to a queen', () => {
-      const drill = drillOf('[FEN "4k3/P7/8/8/8/8/8/4K3 w - - 0 1"]\n\n1. a8=Q+ *');
+      const session = startDrills(
+        '[FEN "4k3/P7/8/8/8/8/8/4K3 w - - 0 1"]\n\n1. a8=Q+ *',
+        ETargetSide.White,
+      );
 
-      expect(parseBoardMove(startAttempt(drill, ESide.White), 'a7', 'a8')).toBe('a7a8q');
+      expect(parseMove(session, 'a7', 'a8')).toBe('a7a8q');
     });
 
     it('gives null for an illegal move', () => {
-      expect(parseBoardMove(startAttempt(ITALIAN, ESide.White), 'e2', 'e5')).toBeNull();
+      expect(parseMove(startDrills(ITALIAN, ETargetSide.White), 'e2', 'e5')).toBeNull();
+    });
+  });
+
+  describe('buildSessionProgress', () => {
+    const TREE = '1. e4 e5 (1... c5) *';
+
+    it('counts the task being played and the candidates, with their chapter', () => {
+      const session = startDrills(TREE, ETargetSide.White, ESessionOrder.Shuffle);
+
+      expect(buildSessionProgress(session)).toEqual({
+        drillNumber: 1,
+        drillCount: 2,
+        lineCount: 2,
+        chapterName: 'Italian',
+        side: ESide.White,
+        moveNumber: 1,
+        minMoveCount: 1,
+        maxMoveCount: 1,
+      });
+    });
+
+    it('gives the move being played and the range of the candidates’ lengths', () => {
+      const pgn = '1. e4 e5 2. Nf3 (2. Bc4 Nf6 3. d3) *';
+      const session = startDrills(pgn, ETargetSide.White, ESessionOrder.Shuffle);
+      expect(buildSessionProgress(session)).toMatchObject({
+        moveNumber: 1,
+        minMoveCount: 2,
+        maxMoveCount: 3,
+      });
+
+      const afterE5 = play(session, move('e2e4'), reply());
+      expect(buildSessionProgress(afterE5)?.moveNumber).toBe(2);
+
+      const complete = play(afterE5, move('g1f3'));
+      expect(buildSessionProgress(complete)).toMatchObject({
+        moveNumber: 2,
+        minMoveCount: 2,
+        maxMoveCount: 2,
+      });
+    });
+
+    it('numbers moves from the start position, also when Black moves first', () => {
+      const pgn = `[FEN "${AFTER_E4.replace(/ 1$/, ' 7')}"]\n\n7... e5 8. Nf3 *`;
+      const session = startDrills(pgn, ETargetSide.Black);
+
+      expect(buildSessionProgress(session)).toMatchObject({
+        side: ESide.Black,
+        moveNumber: 7,
+        minMoveCount: 8,
+        maxMoveCount: 8,
+      });
+    });
+
+    it('keeps the number of a completed task until the next one starts', () => {
+      const complete = play(startDrills(TREE, ETargetSide.White), move('e2e4'), reply());
+      expect(buildSessionProgress(complete)?.drillNumber).toBe(1);
+
+      const next = reduceSession(complete, { type: 'nextDrill', random: 0 });
+      expect(buildSessionProgress(next)?.drillNumber).toBe(2);
+    });
+
+    it('leaves out the chapter when the candidates come from different ones', () => {
+      const chapters = ['a', 'b'].map((id) => {
+        return { id, name: id, side: ETargetSide.White, drills: parseDrills('1. e4 e5 *') };
+      });
+      const session = startSession(
+        { chapters, sidePick: ETargetSide.White, order: ESessionOrder.Shuffle },
+        () => 0.999,
+      );
+
+      expect(buildSessionProgress(session)).toMatchObject({ chapterName: null });
+    });
+
+    it('gives null once the session is over', () => {
+      const complete = play(startDrills('1. e4 *', ETargetSide.White), move('e2e4'));
+      const over = reduceSession(complete, { type: 'nextDrill', random: 0 });
+
+      expect(over.currentAttempt).toBeNull();
+      expect(buildSessionProgress(over)).toBeNull();
     });
   });
 });

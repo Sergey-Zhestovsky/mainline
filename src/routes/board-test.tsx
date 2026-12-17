@@ -1,29 +1,62 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { Board } from '@/components/Board/Board';
 import { parsePgn } from '@/core/pgn/pgn';
 import { ESide, type IDrill } from '@/core/pgn/types';
-import { EAttemptPhase } from '@/core/training/types';
-import { useDrillAttempt } from '@/hooks/useDrillAttempt';
+import {
+  EAttemptPhase,
+  ESessionOrder,
+  ETargetSide,
+  type ISession,
+  type ISessionChapter,
+  type ISessionStartInput,
+  type TSessionAction,
+} from '@/core/training/types';
+import { buildSessionProgress } from '@/core/training/view';
+import { useTrainingSession } from '@/hooks/useTrainingSession';
 import { Button } from '@/ui/Button/Button';
 import { SegmentedControl } from '@/ui/SegmentedControl/SegmentedControl';
+import { SideChip } from '@/ui/SideChip/SideChip';
 import { cn } from '@/utils/cn';
 
 export const Route = createFileRoute('/board-test')({
   component: BoardTestPage,
 });
 
-// A hardcoded drill until drills come from the user's chapters. It castles, to check that a king
-// dropped on its rook's square counts as castling.
-const DRILL_PGN = '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. O-O Nf6 5. d3 d6 *';
-const parsed = parsePgn(DRILL_PGN);
-if (!parsed.ok || !parsed.drills[0]) throw new Error('The test drill does not parse.');
-const DRILL = parsed.drills[0];
+// A hardcoded chapter until chapters come from storage: the Italian with the Evans Gambit.
+const CHAPTER_PGN = `[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 (3... Bc5 4. b4 Bxb4 (4... Bb6 5. a4 a6 6. a5 Ba7
+7. c3 Nf6) (4... Nxb4 $6 5. c3 Nc6 $1 6. d4 exd4 7. cxd4 Bb6) (4... Be7 5. a3 Nf6
+6. d3 d6) (4... d5 $6 5. exd5 Nxb4 6. O-O) 5. c3 Ba5 6. d4 d6 7. Qb3 Qe7) 4. d3
+Bc5 (4... Bc5 5. O-O d6) *`;
+
+const parsed = parsePgn(CHAPTER_PGN);
+if (!parsed.ok) throw new Error(`The test chapter does not parse: ${parsed.error.message}`);
+
+const CHAPTER: ISessionChapter = {
+  id: 'italian',
+  name: 'Italian Game',
+  side: ETargetSide.Both,
+  drills: parsed.drills,
+};
 
 const SIDE_OPTIONS = [
-  { value: ESide.White, label: 'White' },
-  { value: ESide.Black, label: 'Black' },
+  { value: ETargetSide.White, label: 'White' },
+  { value: ETargetSide.Black, label: 'Black' },
+  { value: ETargetSide.Both, label: 'Both' },
+] as const;
+
+const ORDER_OPTIONS = [
+  { value: ESessionOrder.Sequence, label: 'In order' },
+  { value: ESessionOrder.Shuffle, label: 'Shuffle' },
 ] as const;
 
 const STATUS: Record<EAttemptPhase, string> = {
@@ -31,6 +64,11 @@ const STATUS: Record<EAttemptPhase, string> = {
   [EAttemptPhase.AppToMove]: 'Opponent is moving…',
   [EAttemptPhase.Wrong]: 'Wrong move. Click the board or Retry.',
   [EAttemptPhase.Complete]: 'Drill complete.',
+};
+
+/** Finds the drill of the first candidate task. The candidates share every move played so far. */
+const getCurrentDrill = (session: ISession): IDrill => {
+  return session.tasks[session.currentAttempt!.candidateTasks[0]!]!.drill;
 };
 
 /** Lists the drill's moves with their numbers: played ones in green, the next one highlighted. */
@@ -67,39 +105,123 @@ function DrillMoves({ drill, played }: { drill: IDrill; played: number }) {
   );
 }
 
-function BoardTestPage() {
-  const [side, setSide] = useState(ESide.White);
-  const { attempt, dispatch } = useDrillAttempt(DRILL, side);
+interface IAttemptPanelProps {
+  session: ISession;
+  dispatch: (action: TSessionAction) => void;
+}
+
+/** Shows where the session stands, the end-of-drill buttons and the line to play. */
+function AttemptPanel({ session, dispatch }: IAttemptPanelProps) {
+  const attempt = session.currentAttempt;
+  const progress = buildSessionProgress(session);
+  if (!attempt || !progress) return null;
+
+  const isLastTask = session.tasks.every((task) => task.done);
+  const lines = progress.lineCount > 1 ? ` · ${progress.lineCount} lines possible` : '';
+  const { minMoveCount, maxMoveCount } = progress;
+  const moveCount =
+    minMoveCount === maxMoveCount ? `${maxMoveCount}` : `${minMoveCount}–${maxMoveCount}`;
 
   return (
-    <div className="mx-auto flex max-w-300 flex-col gap-4 p-4">
-      <div className="flex flex-wrap items-center gap-4">
-        <SegmentedControl
-          options={SIDE_OPTIONS}
-          value={side}
-          onValueChange={setSide}
-          aria-label="Side to play"
-        />
-        <p role="status" className="text-body">
-          {STATUS[attempt.phase]}
-        </p>
+    <div className="flex flex-col gap-3">
+      <p className="text-title-sm">
+        Drill {progress.drillNumber} of {progress.drillCount}
+        {progress.chapterName && ` · ${progress.chapterName}`}
+        {lines}
+      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-caption">You play</span>
+        <SideChip side={progress.side} />
+        <span className="rounded-full bg-chip px-2.5 py-1.25 text-caption">
+          Move {progress.moveNumber} of {moveCount}
+        </span>
+      </div>
+      <p role="status" className="text-body">
+        {STATUS[attempt.phase]}
+      </p>
+      <div className="flex flex-wrap gap-2">
         {attempt.phase === EAttemptPhase.Wrong && (
           <Button variant="secondary" onClick={() => dispatch({ type: 'retry' })}>
             Retry
           </Button>
         )}
         {attempt.phase === EAttemptPhase.Complete && (
-          <Button onClick={() => dispatch({ type: 'restart' })}>Retry drill</Button>
+          <>
+            <Button variant="secondary" onClick={() => dispatch({ type: 'retryDrill' })}>
+              Retry drill
+            </Button>
+            <Button onClick={() => dispatch({ type: 'nextDrill' })}>
+              {isLastTask ? 'Finish' : 'Next drill'}
+            </Button>
+          </>
         )}
       </div>
-      <div className="flex flex-col gap-4 md:flex-row">
-        <div className="w-full max-w-240">
-          <Board attempt={attempt} onEvent={dispatch} />
-        </div>
-        <div className="md:w-56">
-          <DrillMoves drill={DRILL} played={attempt.played.length} />
-        </div>
+      <DrillMoves drill={getCurrentDrill(session)} played={attempt.played.length} />
+    </div>
+  );
+}
+
+/** Runs one session. A new input starts a new one. */
+function TrainingSession({
+  input,
+  onRestart,
+}: {
+  input: ISessionStartInput;
+  onRestart: () => void;
+}) {
+  const { session, dispatch } = useTrainingSession(input);
+
+  if (!session.currentAttempt) {
+    return (
+      <div className="flex flex-col items-start gap-3">
+        <p role="status" className="text-body">
+          Session complete: {session.tasks.length} drills played.
+        </p>
+        <Button onClick={onRestart}>Start again</Button>
       </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-4 md:flex-row">
+      <div className="w-full max-w-240">
+        <Board attempt={session.currentAttempt} onAction={dispatch} />
+      </div>
+      <div className="md:w-64">
+        <AttemptPanel session={session} dispatch={dispatch} />
+      </div>
+    </div>
+  );
+}
+
+function BoardTestPage() {
+  const [sidePick, setSidePick] = useState(ETargetSide.White);
+  const [order, setOrder] = useState(ESessionOrder.Sequence);
+  // Start again mounts a fresh session through the key.
+  const [run, setRun] = useState(0);
+
+  // A side or order change starts a new session.
+  const input = useMemo((): ISessionStartInput => {
+    return { chapters: [CHAPTER], sidePick, order };
+  }, [sidePick, order]);
+
+  return (
+    <div className="mx-auto flex max-w-300 flex-col gap-4 p-4">
+      <div className="flex flex-wrap items-center gap-4">
+        <SegmentedControl
+          options={SIDE_OPTIONS}
+          value={sidePick}
+          onValueChange={setSidePick}
+          aria-label="Side to play"
+        />
+        <SegmentedControl
+          options={ORDER_OPTIONS}
+          value={order}
+          onValueChange={setOrder}
+          aria-label="Order"
+        />
+      </div>
+      <TrainingSession key={run} input={input} onRestart={() => setRun((count) => count + 1)} />
     </div>
   );
 }

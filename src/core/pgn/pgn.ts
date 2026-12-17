@@ -28,7 +28,7 @@ const normalizePgn = (text: string) => {
 /**
  * Parses PGN text into a list of drills. The first error found stops it.
  */
-export function parsePgn(text: string): TPgnResult {
+export const parsePgn = (text: string): TPgnResult => {
   const pgn = normalizePgn(text);
   if (!pgn) return buildNoMovesResponse();
 
@@ -44,4 +44,4 @@ export function parsePgn(text: string): TPgnResult {
   if (!game?.moves.children.length) return buildNoMovesResponse();
 
   return extractDrills(game);
-}
+};
