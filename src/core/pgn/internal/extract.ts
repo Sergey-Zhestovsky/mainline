@@ -1,9 +1,10 @@
-import { castlingSide, Chess, type Position } from 'chessops/chess';
+import { Chess, type Position } from 'chessops/chess';
 import { makeFen, parseFen } from 'chessops/fen';
 import type { ChildNode, Game, PgnNodeData } from 'chessops/pgn';
 import { makeSanAndPlay, parseSan } from 'chessops/san';
 import { isNormal } from 'chessops/types';
-import { kingCastlesTo, makeSquare, makeUci } from 'chessops/util';
+
+import { formatUci } from '@/core/chess/chess';
 
 import {
   EPgnErrorCode,
@@ -114,10 +115,7 @@ export function extractDrills(game: Game<PgnNodeData>): TPgnResult {
       };
     }
 
-    const castling = castlingSide(frame.position, move);
-    const uci = castling
-      ? makeSquare(move.from) + makeSquare(kingCastlesTo(frame.position.turn, castling))
-      : makeUci(move);
+    const uci = formatUci(frame.position, move);
     const color = frame.position.turn === 'white' ? ESide.White : ESide.Black;
     const san = makeSanAndPlay(frame.position, move);
     const { comment, shapes } = readComment(frame.node.data.comments);
