@@ -1,15 +1,17 @@
 import type { Key } from '@lichess-org/chessground/types';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { fn } from 'storybook/test';
 
 import { ChessBoard } from './ChessBoard';
 
 const meta = {
   title: 'UI/ChessBoard',
   component: ChessBoard,
-  args: { orientation: 'white' },
+  args: { orientation: 'white', onMove: fn() },
   argTypes: {
     orientation: { control: 'inline-radio', options: ['white', 'black'] },
     fen: { control: 'text' },
+    movableColor: { control: 'inline-radio', options: ['both', 'white', 'black', 'none'] },
   },
   decorators: [
     (Story) => (
@@ -55,6 +57,23 @@ export const Everything: Story = {
       { square: 'a6', kind: 'bad' },
     ],
   },
+};
+
+export const BlackToMove: Story = {
+  name: 'One side movable',
+  args: {
+    fen: AFTER_NF3,
+    lastMove: ['g1', 'f3'],
+    movableColor: 'black',
+    destinations: new Map<Key, Key[]>([
+      ['g8', ['f6', 'h6']],
+      ['e7', ['e6', 'e5']],
+    ]),
+  },
+};
+
+export const Locked: Story = {
+  args: { fen: AFTER_NF3, lastMove: ['g1', 'f3'], movableColor: 'none' },
 };
 
 export const LastMove: Story = {

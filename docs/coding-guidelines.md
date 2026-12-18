@@ -26,10 +26,9 @@ import './styles.css';
   1. Node built-ins, always with the `node:` prefix (`node:fs`, not `fs`).
   2. External packages from `node_modules`, scoped (`@scope/name`) or not.
   3. Internal modules through the `@/` alias, which points to `src/` (`paths` in `tsconfig.app.json`).
-  4. Relative modules in the same folder (`./`).
+  4. Relative modules inside the same module (`./`, `../`).
 - Put one blank line between groups and none inside a group. Leave out a group that has no imports.
 - Inside a group, sort imports alphabetically by module path, ignoring case.
-- Reach a module outside the current folder through `@/`, not `../`.
 - An `import type` goes in the group its path belongs to, not in a group of its own.
 - Side-effect imports (`import './styles.css'`) come last in their group.
 - Triple-slash directives (`/// <reference types="vitest/config" />`) and any comments above imports should be separated by one blank line.
@@ -76,6 +75,7 @@ import './styles.css';
 
 ## Functions
 
+- React components and hooks are `function` declarations: `export function Button() { ... }`, `export function useToast() { ... }`. Every other function, exported or not, is a `const` arrow function: `export const parsePgn = (text: string) => { ... };`.
 - An arrow function whose body fits on one line (after Prettier) may use an expression body. If it spans more than one line, wrap the body in brackets with an explicit `return`.
 
   ```ts

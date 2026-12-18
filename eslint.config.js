@@ -151,17 +151,6 @@ export default defineConfig([
     extends: [reactHooks.configs.flat.recommended, reactRefresh.configs.vite],
     rules: {
       'no-console': 'error',
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            {
-              regex: '^\\.\\./',
-              message: 'Import modules outside the current folder through `@/`, not `../`.',
-            },
-          ],
-        },
-      ],
       'no-restricted-syntax': [
         'error',
         {

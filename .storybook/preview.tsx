@@ -5,7 +5,7 @@ import '../src/styles/app.css';
 const preview: Preview = {
   globalTypes: {
     theme: {
-      description: 'Colour theme',
+      description: 'Color theme',
       toolbar: { title: 'Theme', items: ['dark', 'light'], dynamicTitle: true },
     },
   },

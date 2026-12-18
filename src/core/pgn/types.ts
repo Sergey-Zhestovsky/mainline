@@ -1,0 +1,86 @@
+export enum ESide {
+  White = 'white',
+  Black = 'black',
+}
+
+/** The colors of [%cal] and [%csl] shapes, written there as G, R, Y and B. */
+export enum EShapeColor {
+  Green = 'green',
+  Red = 'red',
+  Yellow = 'yellow',
+  Blue = 'blue',
+}
+
+/** An arrow or a square highlight from a move's comment. */
+export interface IShape {
+  /** The square it starts on, such as "e2". */
+  readonly from: string;
+  /** The square an arrow points to; null for a square highlight. */
+  readonly to: string | null;
+  readonly color: EShapeColor;
+}
+
+/** One move of a drill, with its annotations. */
+export interface IPly {
+  /** The move as written in the move list, such as "Nf3". */
+  readonly san: string;
+  /** The move a board move is compared with, such as "g1f3". */
+  readonly uci: string;
+  /** The side that plays this move. */
+  readonly color: ESide;
+  /** Its annotations (!, ?, !?, ?!, $n), all stored as NAG numbers. */
+  readonly nags: readonly number[];
+  /** The comment after the move, with its [%...] commands removed; null if there is none. */
+  readonly comment: string | null;
+  /** The arrows and square highlights from its comment. */
+  readonly shapes: readonly IShape[];
+}
+
+/**
+ * One root-to-leaf path through a chapter's move tree. Immutable: a training session shares one
+ * drill between its tasks.
+ */
+export interface IDrill {
+  /** The line key; see internal/line-key.ts. */
+  readonly key: string;
+  /** The standard start position, or the [FEN] header. */
+  readonly startFen: string;
+  readonly plies: readonly IPly[];
+}
+
+export enum EPgnErrorCode {
+  Syntax = 'syntax',
+  MultipleGames = 'multipleGames',
+  NoMoves = 'noMoves',
+  InvalidFen = 'invalidFen',
+  IllegalMove = 'illegalMove',
+}
+
+/** The first error found in a PGN. */
+export interface IPgnError {
+  code: EPgnErrorCode;
+  /** Ready to show to the user. */
+  message: string;
+  /** Syntax errors: the text line, from 1. */
+  line?: number;
+  /** Syntax errors: the column, from 1. */
+  column?: number;
+  /** Multiple games: how many there are. */
+  gameCount?: number;
+  /** Illegal moves: which drill line, from 1, in walk order. */
+  lineNumber?: number;
+  /** Illegal moves: the move as written, with its move number, such as "14...Nf6". */
+  move?: string;
+}
+
+export type TPgnResult = { ok: true; drills: IDrill[] } | { ok: false; error: IPgnError };
+
+export interface IPgnWorkerRequest {
+  id: number;
+  pgn: string;
+}
+
+export interface IPgnWorkerResponse {
+  id: number;
+  result: TPgnResult;
+}

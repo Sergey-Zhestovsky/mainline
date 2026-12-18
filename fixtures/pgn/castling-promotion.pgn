@@ -1,0 +1,5 @@
+[Event "Castling and promotion"]
+[SetUp "1"]
+[FEN "4k3/1P6/8/8/8/8/8/R3K2R w KQ - 0 1"]
+
+1. O-O (1. O-O-O Kf7 2. b8=N) 1... Ke7 2. b8=Q *

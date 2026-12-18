@@ -1,0 +1,5 @@
+[Event "Invalid FEN"]
+[SetUp "1"]
+[FEN "rnbqkbnr/pppppppp/8/8 w KQkq - 0 1"]
+
+1. e4 *
