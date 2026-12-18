@@ -6,6 +6,7 @@ import {
   EAttemptPhase,
   EHintLevel,
   ESessionOrder,
+  ESessionType,
   ETargetSide,
   type ISessionStartInput,
 } from '@/core/training/types';
@@ -17,6 +18,7 @@ if (!parsed.ok) throw new Error(parsed.error.message);
 
 const createInput = (side: ETargetSide): ISessionStartInput => {
   return {
+    type: ESessionType.Train,
     chapters: [{ id: 'chapter', name: 'Chapter', side: ETargetSide.Both, drills: parsed.drills }],
     sidePick: side,
     order: ESessionOrder.Sequence,

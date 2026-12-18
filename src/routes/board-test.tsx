@@ -4,11 +4,17 @@ import { useMemo, useState } from 'react';
 import { Board } from '@/components/Board/Board';
 import { parsePgn } from '@/core/pgn/pgn';
 import { ESide, type IDrill } from '@/core/pgn/types';
+import { isLearnDone } from '@/core/training/attempt';
+import { LEARN_PRACTICE_RUNS } from '@/core/training/constants';
+import { canStartLearning } from '@/core/training/session';
 import {
   EAttemptPhase,
   EHintLevel,
+  ELearnStep,
   ESessionOrder,
+  ESessionType,
   ETargetSide,
+  type IAttempt,
   type ISession,
   type ISessionChapter,
   type ISessionStartInput,
@@ -17,7 +23,7 @@ import {
 import {
   buildHintView,
   buildSessionProgress,
-  findMoveComment,
+  findMoveComments,
   type IHintView,
   type IMoveComment,
 } from '@/core/training/view';
@@ -77,6 +83,11 @@ const SIDE_OPTIONS = [
 const ORDER_OPTIONS = [
   { value: ESessionOrder.Sequence, label: 'In order' },
   { value: ESessionOrder.Shuffle, label: 'Shuffle' },
+] as const;
+
+const TYPE_OPTIONS = [
+  { value: ESessionType.Train, label: 'Train' },
+  { value: ESessionType.Learn, label: 'Learn' },
 ] as const;
 
 const STATUS: Record<EAttemptPhase, string> = {
@@ -156,14 +167,45 @@ const describeHint = (hint: IHintView) => {
   return `Play ${hint.san}.`;
 };
 
+/** Names the next run of a drill being learned, for the button that starts it. */
+const nameNextRun = ({ learn }: IAttempt) => {
+  if (learn?.step !== ELearnStep.Practice) return 'Start practice';
+  return learn.completedRuns === LEARN_PRACTICE_RUNS - 1 ? 'Final practice' : 'Practice again';
+};
+
+/** Words what the user is to do now, for the status line. */
+const describeStatus = (attempt: IAttempt, hint: IHintView | null) => {
+  const { learn, phase } = attempt;
+  const runs = LEARN_PRACTICE_RUNS;
+
+  if (phase === EAttemptPhase.Wrong) return STATUS[phase];
+
+  if (learn?.step === ELearnStep.Learning) {
+    if (phase === EAttemptPhase.Complete) return 'Learning step done. Now practice the line.';
+    return `Learning step. Play the arrow move. Every move of yours is shown; then you practice the line ${runs} times.`;
+  }
+
+  if (learn && !isLearnDone(attempt)) {
+    if (phase === EAttemptPhase.Complete) return `Practice ${learn.completedRuns} of ${runs} done.`;
+    if (hint) return describeHint(hint);
+    return `Practice ${learn.completedRuns + 1} of ${runs}. Play the line from memory. Wrong moves and hints don't reset the count.`;
+  }
+
+  return hint ? describeHint(hint) : STATUS[phase];
+};
+
 /** Shows where the session stands, the end-of-drill buttons and the line to play. */
 function AttemptPanel({ session, dispatch }: IAttemptPanelProps) {
   const attempt = session.currentAttempt;
   const progress = buildSessionProgress(session);
   if (!attempt || !progress) return null;
 
-  const comment = findMoveComment(session);
+  const comments = findMoveComments(session);
   const hint = buildHintView(attempt);
+  const { learn, phase } = attempt;
+  const isLearning = learn?.step === ELearnStep.Learning;
+  const isPracticing = learn?.step === ELearnStep.Practice && !isLearnDone(attempt);
+  const isDrillDone = phase === EAttemptPhase.Complete && isLearnDone(attempt);
   const isLastTask = session.tasks.every((task) => task.done);
   const lines = progress.lineCount > 1 ? ` · ${progress.lineCount} lines possible` : '';
   const { minMoveCount, maxMoveCount } = progress;
@@ -185,11 +227,13 @@ function AttemptPanel({ session, dispatch }: IAttemptPanelProps) {
         </span>
       </div>
       <p role="status" className="text-body">
-        {hint ? describeHint(hint) : STATUS[attempt.phase]}
+        {describeStatus(attempt, hint)}
       </p>
-      {comment && <MoveCommentNote comment={comment} />}
+      {comments.map((comment) => (
+        <MoveCommentNote key={`${comment.moveNumber}${comment.side}`} comment={comment} />
+      ))}
       <div className="flex flex-wrap gap-2">
-        {attempt.phase === EAttemptPhase.UserToMove && (
+        {phase === EAttemptPhase.UserToMove && !isLearning && (
           <Button
             variant="secondary"
             disabled={hint?.level === EHintLevel.Arrow}
@@ -198,12 +242,32 @@ function AttemptPanel({ session, dispatch }: IAttemptPanelProps) {
             Hint
           </Button>
         )}
-        {attempt.phase === EAttemptPhase.Wrong && (
+        {canStartLearning(session) && (
+          <Button variant="secondary" onClick={() => dispatch({ type: 'learn' })}>
+            Learn
+          </Button>
+        )}
+        {phase === EAttemptPhase.Wrong && (
           <Button variant="secondary" onClick={() => dispatch({ type: 'retry' })}>
             Retry
           </Button>
         )}
-        {attempt.phase === EAttemptPhase.Complete && (
+        {isPracticing && (
+          <>
+            <Button variant="secondary" onClick={() => dispatch({ type: 'showAgain' })}>
+              Show again
+            </Button>
+            <Button variant="secondary" onClick={() => dispatch({ type: 'skip' })}>
+              Skip
+            </Button>
+          </>
+        )}
+        {phase === EAttemptPhase.Complete && !isLearnDone(attempt) && (
+          <Button onClick={() => dispatch({ type: 'continueLearning' })}>
+            {nameNextRun(attempt)}
+          </Button>
+        )}
+        {isDrillDone && (
           <>
             <Button variant="secondary" onClick={() => dispatch({ type: 'retryDrill' })}>
               Retry drill
@@ -255,17 +319,24 @@ function TrainingSession({
 function BoardTestPage() {
   const [sidePick, setSidePick] = useState(ETargetSide.White);
   const [order, setOrder] = useState(ESessionOrder.Sequence);
+  const [type, setType] = useState(ESessionType.Train);
   // Start again mounts a fresh session through the key.
   const [run, setRun] = useState(0);
 
-  // A side or order change starts a new session.
+  // A type, side or order change starts a new session.
   const input = useMemo((): ISessionStartInput => {
-    return { chapters: [CHAPTER], sidePick, order };
-  }, [sidePick, order]);
+    return { type: type, chapters: [CHAPTER], sidePick: sidePick, order: order };
+  }, [type, sidePick, order]);
 
   return (
     <div className="mx-auto flex max-w-300 flex-col gap-4 p-4">
       <div className="flex flex-wrap items-center gap-4">
+        <SegmentedControl
+          options={TYPE_OPTIONS}
+          value={type}
+          onValueChange={setType}
+          aria-label="Session type"
+        />
         <SegmentedControl
           options={SIDE_OPTIONS}
           value={sidePick}

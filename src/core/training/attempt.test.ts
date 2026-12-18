@@ -50,6 +50,7 @@ describe('attempt', () => {
         phase: EAttemptPhase.UserToMove,
         wrongMove: null,
         hint: null,
+        learn: null,
       });
     });
 

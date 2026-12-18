@@ -1,9 +1,13 @@
 import type { ESide } from '@/core/pgn/types';
 
+import { LEARN_PRACTICE_RUNS } from './constants';
 import {
   EAttemptPhase,
   EHintLevel,
+  ELearnStep,
   type IAttempt,
+  type IHint,
+  type ILearnProgress,
   type TAttemptEvent,
   type TCandidateLines,
 } from './types';
@@ -22,6 +26,33 @@ const findNextPhase = (lines: TCandidateLines, taskId: number, side: ESide, plyC
 };
 
 /**
+ * Gives the arrow on the user's next move in the learning step, where every move of theirs is
+ * shown in advance. Null otherwise: outside the learning step a hint waits for a click.
+ */
+const showLearningArrow = (
+  lines: TCandidateLines,
+  candidateTasks: number[],
+  phase: EAttemptPhase,
+  played: readonly string[],
+  learn: ILearnProgress | null,
+): IHint | null => {
+  if (learn?.step !== ELearnStep.Learning || phase !== EAttemptPhase.UserToMove) return null;
+
+  const uci = getNextUci(lines, candidateTasks[0]!, played.length);
+  return uci ? { level: EHintLevel.Arrow, uci: uci } : null;
+};
+
+/**
+ * Tells whether the attempt is done with learning: its drill was practiced often enough, or it
+ * isn't being learned at all.
+ */
+export const isLearnDone = ({ learn }: IAttempt) => {
+  return (
+    !learn || (learn.step === ELearnStep.Practice && learn.completedRuns >= LEARN_PRACTICE_RUNS)
+  );
+};
+
+/**
  * Plays a move that the given candidates share. When a candidate's line ends with it, the
  * attempt is complete with the first such candidate; the longer lines drop out.
  */
@@ -36,6 +67,9 @@ const playMove = (
   const ended = candidateTasks.find((id) => getNextUci(lines, id, played.length) === undefined);
 
   if (ended !== undefined) {
+    const { learn } = attempt;
+    const isPractice = learn?.step === ELearnStep.Practice;
+
     return {
       ...attempt,
       candidateTasks: candidateTasks,
@@ -43,6 +77,7 @@ const playMove = (
       played: played,
       phase: EAttemptPhase.Complete,
       hint: null,
+      learn: isPractice ? { ...learn, completedRuns: learn.completedRuns + 1 } : learn,
     };
   }
 
@@ -52,7 +87,7 @@ const playMove = (
     candidateTasks: candidateTasks,
     played: played,
     phase: phase,
-    hint: null,
+    hint: showLearningArrow(lines, candidateTasks, phase, played, attempt.learn),
   };
 };
 
@@ -68,23 +103,27 @@ export const isAttemptEvent = (event: { type: string }): event is TAttemptEvent 
 
 /**
  * Starts an attempt that may complete any of the candidate tasks. They are all played from one
- * side and start from one position.
+ * side and start from one position. A drill being learned has one candidate and its progress.
  */
 export const startAttempt = (
   candidateTasks: number[],
   side: ESide,
   startFen: string,
   lines: TCandidateLines,
+  learn: ILearnProgress | null = null,
 ): IAttempt => {
+  const phase = findNextPhase(lines, candidateTasks[0]!, side, 0);
+
   return {
-    side,
-    startFen,
-    candidateTasks,
+    side: side,
+    startFen: startFen,
+    candidateTasks: candidateTasks,
     completedTask: null,
     played: [],
-    phase: findNextPhase(lines, candidateTasks[0]!, side, 0),
+    phase: phase,
     wrongMove: null,
-    hint: null,
+    hint: showLearningArrow(lines, candidateTasks, phase, [], learn),
+    learn: learn,
   };
 };
 

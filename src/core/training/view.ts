@@ -8,7 +8,7 @@ import { parseUci, squareRank } from 'chessops/util';
 import { createPosition, formatUci, playUcis } from '@/core/chess/chess';
 import { ESide } from '@/core/pgn/types';
 
-import { EAttemptPhase, type EHintLevel, type IAttempt, type ISession } from './types';
+import { EAttemptPhase, type EHintLevel, ELearnStep, type IAttempt, type ISession } from './types';
 
 export enum EMoveResult {
   Correct = 'correct',
@@ -195,19 +195,18 @@ export const buildSessionProgress = (session: ISession): ISessionProgress | null
 };
 
 /**
- * Finds the author's comment on the app's move just played. A comment on the user's own move is
- * left out, because the app's reply replaces it at once. Candidates from different chapters may
- * comment on the same move differently; then it isn't known which one applies, and none shows.
+ * Reads the author's comment on one move played. Candidates from different chapters may comment
+ * on the same move differently; then it isn't known which one applies, and none shows.
  */
-export const findMoveComment = (session: ISession): IMoveComment | null => {
-  const attempt = session.currentAttempt;
-  if (!attempt || attempt.played.length === 0) return null;
-
-  const plyIndex = attempt.played.length - 1;
+const readMoveComment = (
+  session: ISession,
+  attempt: IAttempt,
+  plyIndex: number,
+): IMoveComment | null => {
   const plies = attempt.candidateTasks.map((id) => session.tasks[id]!.drill.plies[plyIndex]!);
   const ply = plies[0]!;
 
-  if (ply.color === attempt.side || ply.comment === null) return null;
+  if (ply.comment === null) return null;
   if (plies.some((other) => other.comment !== ply.comment)) return null;
 
   return {
@@ -216,4 +215,24 @@ export const findMoveComment = (session: ISession): IMoveComment | null => {
     san: ply.san,
     text: ply.comment,
   };
+};
+
+/**
+ * Finds the author's comments to show, oldest first. In a drill, the comment on the app's move
+ * just played: one on the user's own move is left out, because the app's reply replaces it at
+ * once. In the learning step, the comments on the last two moves, from both sides.
+ */
+export const findMoveComments = (session: ISession): IMoveComment[] => {
+  const attempt = session.currentAttempt;
+  if (!attempt) return [];
+
+  const lastIndex = attempt.played.length - 1;
+  const isLearning = attempt.learn?.step === ELearnStep.Learning;
+  const plyIndexes = isLearning ? [lastIndex - 1, lastIndex] : [lastIndex];
+
+  return plyIndexes
+    .filter((plyIndex) => plyIndex >= 0)
+    .map((plyIndex) => readMoveComment(session, attempt, plyIndex))
+    .filter((comment) => comment !== null)
+    .filter((comment) => isLearning || comment.side !== attempt.side);
 };

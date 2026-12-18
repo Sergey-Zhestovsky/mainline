@@ -4,6 +4,7 @@ import { useCallback, useMemo } from 'react';
 import {
   EAttemptPhase,
   EHintLevel,
+  ELearnStep,
   type IAttempt,
   type TAttemptAction,
 } from '@/core/training/types';
@@ -36,6 +37,8 @@ const RESULT_KINDS = {
  */
 export function Board({ attempt, onAction, className }: IBoardProps) {
   const view = useMemo(() => buildBoardView(attempt), [attempt]);
+  // The learning step shows every move as an arrow in the learn color, without the hint's mark.
+  const isLearning = attempt.learn?.step === ELearnStep.Learning;
 
   const marks = useMemo(() => {
     const squares = new Map<Key, TSquareMark>();
@@ -45,14 +48,14 @@ export function Board({ attempt, onAction, className }: IBoardProps) {
       for (const square of view.lastMove) squares.set(square, mark);
     }
 
-    if (view.hint) squares.set(view.hint.from, 'hint');
+    if (view.hint && !isLearning) squares.set(view.hint.from, 'hint');
     return squares.size > 0 ? squares : undefined;
-  }, [view]);
+  }, [view, isLearning]);
 
   const arrows = useMemo((): IChessBoardArrow[] | undefined => {
     if (view.hint?.level !== EHintLevel.Arrow) return undefined;
-    return [{ from: view.hint.from, to: view.hint.to, brush: 'hint' }];
-  }, [view]);
+    return [{ from: view.hint.from, to: view.hint.to, brush: isLearning ? 'learn' : 'hint' }];
+  }, [view, isLearning]);
 
   const badges = useMemo((): IChessBoardBadge[] | undefined => {
     if (!view.result || !view.lastMove) return undefined;

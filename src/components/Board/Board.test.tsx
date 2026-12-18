@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { parsePgn } from '@/core/pgn/pgn';
 import { reduceSession, startSession } from '@/core/training/session';
-import { ESessionOrder, ETargetSide } from '@/core/training/types';
+import { ESessionOrder, ESessionType, ETargetSide } from '@/core/training/types';
 
 import { Board } from './Board';
 
@@ -14,7 +14,12 @@ if (!parsed.ok) throw new Error(parsed.error.message);
 const startDrill = (side: ETargetSide) => {
   const chapter = { id: 'chapter', name: 'Chapter', side, drills: parsed.drills };
   return startSession(
-    { chapters: [chapter], sidePick: side, order: ESessionOrder.Sequence },
+    {
+      type: ESessionType.Train,
+      chapters: [chapter],
+      sidePick: side,
+      order: ESessionOrder.Sequence,
+    },
     () => 0,
   );
 };
@@ -75,6 +80,30 @@ describe('Board', () => {
     await waitFor(() => {
       expect(container.querySelector('.cg-shapes line')).toBeInTheDocument();
     });
+  });
+
+  it('draws the move to learn as an arrow in the learn color, without the hint mark', async () => {
+    const chapter = {
+      id: 'chapter',
+      name: 'Chapter',
+      side: ETargetSide.White,
+      drills: parsed.drills,
+    };
+    const learning = startSession(
+      {
+        type: ESessionType.Learn,
+        chapters: [chapter],
+        sidePick: ETargetSide.White,
+        order: ESessionOrder.Sequence,
+      },
+      () => 0,
+    );
+    const { container } = render(<Board attempt={learning.currentAttempt!} onAction={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(container.querySelector('.cg-shapes line')).toHaveAttribute('stroke', '#fcb22b');
+    });
+    expect(container.querySelector('square.hint')).not.toBeInTheDocument();
   });
 
   it('sends nothing on a board click when no move is wrong', () => {

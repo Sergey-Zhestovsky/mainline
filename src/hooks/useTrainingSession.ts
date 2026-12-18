@@ -19,7 +19,7 @@ interface ISessionHolder {
 
 /** Turns an action into an engine event, adding the random number the engine may need. */
 const createEvent = (action: TSessionAction): TSessionEvent => {
-  if (action.type === 'reply' || action.type === 'nextDrill') {
+  if (action.type === 'reply' || action.type === 'nextDrill' || action.type === 'skip') {
     return { ...action, random: Math.random() };
   }
 

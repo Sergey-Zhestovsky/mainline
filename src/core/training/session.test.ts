@@ -3,10 +3,14 @@ import { describe, expect, it } from 'vitest';
 import { parsePgn } from '@/core/pgn/pgn';
 import { ESide, type IDrill } from '@/core/pgn/types';
 
-import { reduceSession, startSession } from './session';
+import { LEARN_PRACTICE_RUNS } from './constants';
+import { canStartLearning, reduceSession, startSession } from './session';
 import {
   EAttemptPhase,
+  EHintLevel,
+  ELearnStep,
   ESessionOrder,
+  ESessionType,
   ETargetSide,
   type ISession,
   type ISessionChapter,
@@ -35,8 +39,9 @@ const start = (
   sidePick = ETargetSide.White,
   order = ESessionOrder.Sequence,
   random = fixedRandom(0.999),
+  type = ESessionType.Train,
 ) => {
-  return startSession({ chapters, sidePick, order }, random);
+  return startSession({ type, chapters, sidePick, order }, random);
 };
 
 const play = (session: ISession, ...events: TSessionEvent[]) => {
@@ -48,6 +53,26 @@ const reply = (random = 0): TSessionEvent => ({ type: 'reply', random });
 const nextDrill = (random = 0): TSessionEvent => ({ type: 'nextDrill', random });
 const retry = (): TSessionEvent => ({ type: 'retry' });
 const retryDrill = (): TSessionEvent => ({ type: 'retryDrill' });
+const learn = (): TSessionEvent => ({ type: 'learn' });
+const continueLearning = (): TSessionEvent => ({ type: 'continueLearning' });
+const showAgain = (): TSessionEvent => ({ type: 'showAgain' });
+const skip = (random = 0): TSessionEvent => ({ type: 'skip', random });
+
+/** Starts a learn session as White. */
+const startLearning = (chapters: ISessionChapter[], order = ESessionOrder.Sequence) => {
+  return start(chapters, ETargetSide.White, order, fixedRandom(0.999), ESessionType.Learn);
+};
+
+/** Plays the first TREE drill through its learning step and every practice run. */
+const learnOpenGame = (session: ISession) => {
+  let learned = playOpenGame(session);
+
+  for (let run = 0; run < LEARN_PRACTICE_RUNS; run += 1) {
+    learned = playOpenGame(play(learned, continueLearning()));
+  }
+
+  return learned;
+};
 
 /** Plays the first TREE drill (1.e4 e5 2.Nf3 Nc6) as White to its end. */
 const playOpenGame = (session: ISession) => {
@@ -116,6 +141,7 @@ describe('session', () => {
         phase: EAttemptPhase.UserToMove,
         wrongMove: null,
         hint: null,
+        learn: null,
       });
     });
 
@@ -253,6 +279,121 @@ describe('session', () => {
     });
   });
 
+  describe('learn session', () => {
+    it('starts each drill in the learning step, with the user’s move shown as an arrow', () => {
+      const session = startLearning([TREE]);
+
+      expect(session.currentAttempt).toMatchObject({
+        candidateTasks: [0],
+        learn: { step: ELearnStep.Learning, completedRuns: 0 },
+        hint: { level: EHintLevel.Arrow, uci: 'e2e4' },
+      });
+      expect(play(session, move('e2e4'), reply()).currentAttempt?.hint).toEqual({
+        level: EHintLevel.Arrow,
+        uci: 'g1f3',
+      });
+    });
+
+    it('goes on to practice after the learning step, without finishing the task', () => {
+      const learned = playOpenGame(startLearning([TREE]));
+      expect(learned.currentAttempt?.phase).toBe(EAttemptPhase.Complete);
+      expect(learned.tasks[0]?.done).toBe(false);
+
+      const practice = play(learned, continueLearning());
+      expect(practice.currentAttempt).toMatchObject({
+        played: [],
+        hint: null,
+        learn: { step: ELearnStep.Practice, completedRuns: 0 },
+      });
+    });
+
+    it('counts practice runs, mistakes included, and finishes the task after the last', () => {
+      const learned = playOpenGame(startLearning([TREE]));
+      const firstRun = play(learned, continueLearning(), move('d2d4'), retry());
+      expect(playOpenGame(firstRun).currentAttempt?.learn?.completedRuns).toBe(1);
+
+      const done = learnOpenGame(startLearning([TREE]));
+      expect(done.currentAttempt?.learn?.completedRuns).toBe(LEARN_PRACTICE_RUNS);
+      expect(done.tasks[0]?.done).toBe(true);
+      expect(play(done, nextDrill()).currentAttempt).toMatchObject({
+        candidateTasks: [1],
+        learn: { step: ELearnStep.Learning, completedRuns: 0 },
+      });
+    });
+
+    it('learns the drill again on Retry drill', () => {
+      const done = learnOpenGame(startLearning([TREE]));
+      expect(play(done, retryDrill()).currentAttempt).toMatchObject({
+        candidateTasks: [0],
+        learn: { step: ELearnStep.Learning, completedRuns: 0 },
+      });
+    });
+
+    it('goes back to the learning step on Show again, with the count at zero', () => {
+      const practice = play(playOpenGame(startLearning([TREE])), continueLearning());
+      const secondRun = play(playOpenGame(practice), continueLearning(), move('e2e4'));
+
+      expect(play(secondRun, showAgain()).currentAttempt).toMatchObject({
+        played: [],
+        learn: { step: ELearnStep.Learning, completedRuns: 0 },
+      });
+    });
+
+    it('marks a skipped task done and goes on to the next one', () => {
+      const practice = play(playOpenGame(startLearning([TREE])), continueLearning());
+      const skipped = play(practice, skip());
+
+      expect(skipped.tasks.map((task) => task.done)).toEqual([true, false]);
+      expect(skipped.currentAttempt?.candidateTasks).toEqual([1]);
+    });
+
+    it('plays each drill on its own in shuffle mode', () => {
+      expect(startLearning([TREE], ESessionOrder.Shuffle).currentAttempt?.candidateTasks).toEqual([
+        0,
+      ]);
+    });
+  });
+
+  describe('canStartLearning', () => {
+    it('allows Learn in a training session once one line is left', () => {
+      const session = start([TREE], ETargetSide.White, ESessionOrder.Shuffle);
+      expect(canStartLearning(session)).toBe(false);
+
+      const oneLineLeft = play(session, move('e2e4'), reply(0));
+      expect(oneLineLeft.currentAttempt?.candidateTasks).toHaveLength(1);
+      expect(canStartLearning(oneLineLeft)).toBe(true);
+    });
+
+    it('refuses it at the end of the drill, while learning and in a learn session', () => {
+      const session = start([TREE]);
+      expect(canStartLearning(playOpenGame(session))).toBe(false);
+      expect(canStartLearning(play(session, learn()))).toBe(false);
+      expect(canStartLearning(startLearning([TREE]))).toBe(false);
+    });
+  });
+
+  describe('Learn in a training session', () => {
+    const SHUFFLED = start([TREE], ETargetSide.White, ESessionOrder.Shuffle);
+    const oneLineLeft = play(SHUFFLED, move('e2e4'), reply(0));
+
+    it('learns the drill being played once one line is left, from its start', () => {
+      expect(play(SHUFFLED, learn())).toBe(SHUFFLED);
+      expect(play(oneLineLeft, learn()).currentAttempt).toMatchObject({
+        candidateTasks: [0],
+        played: [],
+        learn: { step: ELearnStep.Learning, completedRuns: 0 },
+      });
+    });
+
+    it('goes back to normal drills after the learned one', () => {
+      const done = learnOpenGame(play(oneLineLeft, learn()));
+      expect(done.tasks[0]?.done).toBe(true);
+
+      expect(play(done, nextDrill()).currentAttempt?.learn).toBeNull();
+      expect(play(done, retryDrill()).currentAttempt?.learn).toBeNull();
+    });
+  });
+
   describe('events out of phase', () => {
     const userToMove = start([TREE]);
     const appToMove = play(userToMove, move('e2e4'));
@@ -269,6 +410,10 @@ describe('session', () => {
       ['a next drill before the end', appToMove, nextDrill()],
       ['a user move after the end of the drill', complete, move('a2a3')],
       ['any event once the session is over', ended, move('e2e4')],
+      ['Show again outside practice', userToMove, showAgain()],
+      ['Skip outside practice', userToMove, skip()],
+      ['Continue outside learning', complete, continueLearning()],
+      ['Learn after the end of the drill', complete, learn()],
     ];
 
     it.each(cases)('ignores %s', (_, session, event) => {

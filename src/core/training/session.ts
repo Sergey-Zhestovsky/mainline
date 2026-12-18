@@ -1,11 +1,14 @@
 import { ESide } from '@/core/pgn/types';
 
-import { isAttemptEvent, reduceAttempt, startAttempt } from './attempt';
+import { isAttemptEvent, isLearnDone, reduceAttempt, startAttempt } from './attempt';
 import {
   EAttemptPhase,
+  ELearnStep,
   ESessionOrder,
+  ESessionType,
   ETargetSide,
   type IAttempt,
+  type ILearnProgress,
   type ISession,
   type ISessionDrill,
   type ISessionStartInput,
@@ -44,27 +47,42 @@ const buildCandidateLines = (session: ISession, taskIds: readonly number[]): TCa
   return new Map(taskIds.map((id) => [id, session.tasks[id]!.drill.plies]));
 };
 
-/** Starts an attempt that may complete any of the candidate tasks. */
-const createAttempt = (session: ISession, candidateTasks: number[]): IAttempt => {
+/** Where learning a drill starts: the learning step, with no practice run played. */
+const startLearningAttempt = (): ILearnProgress => ({
+  step: ELearnStep.Learning,
+  completedRuns: 0,
+});
+
+/**
+ * Starts an attempt that may complete any of the candidate tasks. By default a learn session
+ * learns each drill and a training session plays it from memory.
+ */
+const createAttempt = (
+  session: ISession,
+  candidateTasks: number[],
+  learn = session.type === ESessionType.Learn ? startLearningAttempt() : null,
+): IAttempt => {
   const { side, drill } = session.tasks[candidateTasks[0]!]!;
-  return startAttempt(
-    candidateTasks,
-    side,
-    drill.startFen,
-    buildCandidateLines(session, candidateTasks),
-  );
+  const lines = buildCandidateLines(session, candidateTasks);
+  return startAttempt(candidateTasks, side, drill.startFen, lines, learn);
+};
+
+/** Marks a task done. */
+const markTaskDone = (tasks: readonly ITask[], taskId: number) => {
+  return tasks.map((task) => (task.id === taskId ? { ...task, done: true } : task));
 };
 
 /**
  * Starts an attempt on the next undone task, or ends the session when none is left. In shuffle
  * mode a random undone task sets the side, and every undone task with that side and start
- * position is a candidate.
+ * position is a candidate. A learn session plays each drill on its own, in list order: shuffle
+ * only changed that order.
  */
 const startNextAttempt = (session: ISession, random: number): ISession => {
   const undoneTasks = session.tasks.filter((task) => !task.done);
   if (undoneTasks.length === 0) return { ...session, currentAttempt: null };
 
-  if (session.order === ESessionOrder.Sequence) {
+  if (session.order === ESessionOrder.Sequence || session.type === ESessionType.Learn) {
     return { ...session, currentAttempt: createAttempt(session, [undoneTasks[0]!.id]) };
   }
 
@@ -82,6 +100,16 @@ const startNextAttempt = (session: ISession, random: number): ISession => {
       candidates.map((task) => task.id),
     ),
   };
+};
+
+/**
+ * Tells whether Learn can start on the drill being played: in a training session, while the
+ * drill is played and only one line is left.
+ */
+export const canStartLearning = (session: ISession) => {
+  const attempt = session.currentAttempt;
+  if (session.type === ESessionType.Learn || !attempt || attempt.learn) return false;
+  return attempt.candidateTasks.length === 1 && attempt.phase !== EAttemptPhase.Complete;
 };
 
 /**
@@ -113,6 +141,7 @@ export const startSession = (input: ISessionStartInput, random: () => number): I
   }
 
   const session: ISession = {
+    type: input.type,
     order: input.order,
     drills: drills,
     tasks: input.order === ESessionOrder.Shuffle ? shuffleTasks(tasks, random) : tasks,
@@ -124,7 +153,8 @@ export const startSession = (input: ISessionStartInput, random: () => number): I
 
 /**
  * Applies an event to a session. Attempt events go to the current attempt; when it completes,
- * its task is marked done. An event that doesn't fit the phase leaves the session unchanged.
+ * its task is marked done, or, for a drill being learned, once its last practice run is
+ * complete. An event that doesn't fit the phase leaves the session unchanged.
  */
 export const reduceSession = (session: ISession, event: TSessionEvent): ISession => {
   const attempt = session.currentAttempt;
@@ -136,24 +166,59 @@ export const reduceSession = (session: ISession, event: TSessionEvent): ISession
     if (nextAttempt === attempt) return session;
 
     const completed = nextAttempt.completedTask;
-    if (completed === null) return { ...session, currentAttempt: nextAttempt };
+
+    if (completed === null || !isLearnDone(nextAttempt)) {
+      return { ...session, currentAttempt: nextAttempt };
+    }
 
     return {
       ...session,
-      tasks: session.tasks.map((task) => (task.id === completed ? { ...task, done: true } : task)),
+      tasks: markTaskDone(session.tasks, completed),
       currentAttempt: nextAttempt,
     };
   }
 
-  // Attempt cannot be retried or a new one started until the current one is complete.
-  if (attempt.phase !== EAttemptPhase.Complete) {
-    return session;
-  }
+  // A drill being learned has one candidate.
+  const taskId = attempt.candidateTasks[0]!;
 
-  if (event.type === 'retryDrill') {
-    if (attempt.completedTask === null) return session;
-    return { ...session, currentAttempt: createAttempt(session, [attempt.completedTask]) };
-  }
+  switch (event.type) {
+    case 'learn': {
+      if (!canStartLearning(session)) return session;
+      return {
+        ...session,
+        currentAttempt: createAttempt(session, [taskId], startLearningAttempt()),
+      };
+    }
 
-  return startNextAttempt(session, event.random);
+    case 'showAgain': {
+      if (attempt.learn?.step !== ELearnStep.Practice || isLearnDone(attempt)) return session;
+      return {
+        ...session,
+        currentAttempt: createAttempt(session, [taskId], startLearningAttempt()),
+      };
+    }
+
+    case 'skip': {
+      if (attempt.learn?.step !== ELearnStep.Practice || isLearnDone(attempt)) return session;
+      const skipped = { ...session, tasks: markTaskDone(session.tasks, taskId) };
+      return startNextAttempt(skipped, event.random);
+    }
+
+    case 'continueLearning': {
+      if (attempt.phase !== EAttemptPhase.Complete || isLearnDone(attempt)) return session;
+      const practice = { step: ELearnStep.Practice, completedRuns: attempt.learn!.completedRuns };
+      return { ...session, currentAttempt: createAttempt(session, [taskId], practice) };
+    }
+
+    case 'retryDrill': {
+      if (attempt.phase !== EAttemptPhase.Complete || !isLearnDone(attempt)) return session;
+      if (attempt.completedTask === null) return session;
+      return { ...session, currentAttempt: createAttempt(session, [attempt.completedTask]) };
+    }
+
+    case 'nextDrill': {
+      if (attempt.phase !== EAttemptPhase.Complete || !isLearnDone(attempt)) return session;
+      return startNextAttempt(session, event.random);
+    }
+  }
 };

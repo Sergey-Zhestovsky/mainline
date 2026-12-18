@@ -14,6 +14,13 @@ export enum ESessionOrder {
   Shuffle = 'shuffle',
 }
 
+export enum ESessionType {
+  /** Drills are played from memory. Learn can still be started on one drill. */
+  Train = 'train',
+  /** Every drill is learned first: shown move by move, then practiced. */
+  Learn = 'learn',
+}
+
 /** A chapter, with its drills already parsed from its PGN, as a session starts from it. */
 export interface ISessionChapter {
   id: string;
@@ -23,6 +30,7 @@ export interface ISessionChapter {
 }
 
 export interface ISessionStartInput {
+  type: ESessionType;
   chapters: ISessionChapter[];
   /** The side a Both chapter is trained from. Both gives two tasks per drill. */
   sidePick: ETargetSide;
@@ -79,6 +87,20 @@ export interface IHint {
   uci: string;
 }
 
+export enum ELearnStep {
+  /** Every user move is shown in advance as an arrow. */
+  Learning = 'learning',
+  /** The drill is played from memory, until it is completed `LEARN_PRACTICE_RUNS` times. */
+  Practice = 'practice',
+}
+
+/** Where learning a drill stands. Each run through the drill is an attempt of its own. */
+export interface ILearnProgress {
+  step: ELearnStep;
+  /** Practice runs played to the end, mistakes and hints included. */
+  completedRuns: number;
+}
+
 /** One run through a drill, from its start position to its last move. */
 export interface IAttempt {
   /** The side the user plays. */
@@ -100,9 +122,12 @@ export interface IAttempt {
    * move keeps it, hidden until Retry.
    */
   hint: IHint | null;
+  /** Set while a drill is being learned; null in a normal drill. */
+  learn: ILearnProgress | null;
 }
 
 export interface ISession {
+  type: ESessionType;
   order: ESessionOrder;
   drills: ISessionDrill[];
   /** The play order in sequence mode. */
@@ -127,6 +152,14 @@ export type TSessionAction =
   | TAttemptAction
   /** Play the completed task again. */
   | { type: 'retryDrill' }
+  /** Learn the drill being played: one line is left, and this is a training session. */
+  | { type: 'learn' }
+  /** Start the next run of a drill being learned. */
+  | { type: 'continueLearning' }
+  /** Go back to the learning step from practice, with the count at zero. */
+  | { type: 'showAgain' }
+  /** Leave a drill being practiced, its task counted as done, and go on to the next one. */
+  | { type: 'skip' }
   /** Go on to the next undone task. */
   | { type: 'nextDrill' };
 
@@ -138,11 +171,13 @@ export type TAttemptEvent =
   Exclude<TAttemptAction, { type: 'reply' }> | { type: 'reply'; random: number };
 
 /**
- * A session action as the engine applies it. Next drill carries a number from [0, 1) that picks
- * the next task in shuffle mode.
+ * A session action as the engine applies it. Next drill and Skip carry a number from [0, 1) that
+ * picks the next task in shuffle mode.
  */
 export type TSessionEvent =
-  TAttemptEvent | { type: 'retryDrill' } | { type: 'nextDrill'; random: number };
+  | TAttemptEvent
+  | Exclude<TSessionAction, TAttemptAction | { type: 'nextDrill' | 'skip' }>
+  | { type: 'nextDrill' | 'skip'; random: number };
 
 /** The plies of each candidate task's drill, by task id: what an attempt checks moves against. */
 export type TCandidateLines = ReadonlyMap<number, readonly IPly[]>;
