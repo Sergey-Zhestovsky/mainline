@@ -2,7 +2,7 @@ import { Chessground } from '@lichess-org/chessground';
 import type { Api } from '@lichess-org/chessground/api';
 import type { Config } from '@lichess-org/chessground/config';
 import type { Color, Key } from '@lichess-org/chessground/types';
-import { useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 
 import { CheckIcon, CloseIcon } from '@/ui/icons/icons';
 import { cn } from '@/utils/cn';
@@ -52,6 +52,10 @@ export interface IChessBoardProps {
   arrows?: IChessBoardArrow[];
   /** Badges on square corners. */
   badges?: IChessBoardBadge[];
+  /** Whose pieces the user may move: one side, `'both'` or `'none'`. Defaults to `'both'`. */
+  movableColor?: Color | 'both' | 'none';
+  /** Called after the user moves a piece, with its from and to squares. */
+  onMove?: (from: Key, to: Key) => void;
   /** Classes added to the board's frame. */
   className?: string;
 }
@@ -72,12 +76,21 @@ const NAG_GLYPHS: Partial<Record<TBadgeKind, string>> = {
   blunder: '??',
 };
 
+/** The side to move, from the FEN's second field. */
+const turnColor = (fen: string): Color => (fen.split(' ')[1] === 'b' ? 'black' : 'white');
+
 const overlayConfig = (props: IChessBoardProps) => {
+  const movableColor = props.movableColor ?? 'both';
+
   return {
     lastMove: props.lastMove,
     selected: props.selected,
     check: props.check ?? false,
-    movable: { free: !props.destinations, dests: props.destinations ?? new Map() },
+    movable: {
+      free: !props.destinations,
+      dests: props.destinations ?? new Map(),
+      color: movableColor === 'none' ? undefined : movableColor,
+    },
     highlight: { custom: new Map(props.marks) },
     drawable: {
       autoShapes: (props.arrows ?? []).map(({ from, to, brush }) => ({
@@ -128,6 +141,8 @@ export function ChessBoard({
   marks,
   arrows,
   badges,
+  movableColor,
+  onMove,
   className,
 }: IChessBoardProps) {
   const areaRef = useRef<HTMLDivElement>(null);
@@ -136,6 +151,8 @@ export function ChessBoard({
   // The first values go straight into the new instance; later changes go through api.set().
   const fenRef = useRef(fen);
   const orientationRef = useRef(orientation);
+  // Always calls the latest onMove, so a new callback doesn't need a new instance.
+  const handleMove = useEffectEvent((from: Key, to: Key) => onMove?.(from, to));
 
   useEffect(() => {
     const element = elementRef.current;
@@ -145,7 +162,12 @@ export function ChessBoard({
       fen: fenRef.current,
       orientation: orientationRef.current,
       coordinates: true,
-      movable: { color: 'both' },
+      turnColor: turnColor(fenRef.current),
+      movable: {
+        color: 'both',
+        events: { after: handleMove },
+      },
+      premovable: { enabled: false },
       draggable: { showGhost: true },
       addDimensionsCssVarsTo: areaRef.current,
     });
@@ -179,18 +201,20 @@ export function ChessBoard({
       check,
       marks,
       arrows,
+      movableColor,
     });
 
     if (fenRef.current !== fen) {
       fenRef.current = fen;
       config.fen = fen;
+      config.turnColor = turnColor(fen);
     }
 
     apiRef.current?.set(config);
-  }, [fen, lastMove, selected, destinations, check, marks, arrows]);
+  }, [fen, lastMove, selected, destinations, check, marks, arrows, movableColor]);
 
   return (
-    <div className={cn('mn-board', className)}>
+    <div className={cn('mn-board', movableColor === 'none' && 'mn-board-locked', className)}>
       <div ref={areaRef} className="mn-board-area">
         <div ref={elementRef} className="cg-wrap" />
 

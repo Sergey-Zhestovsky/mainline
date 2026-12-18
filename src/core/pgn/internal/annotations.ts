@@ -31,7 +31,7 @@ const convertToShape = (shape: CommentShape): IShape => {
  * - Every other `[%...]` command is removed and its value ignored.
  * - In what is left, runs of whitespace become one space, and the ends are trimmed.
  */
-export function readComment(comments: readonly string[] | undefined): IReadComment {
+export const readComment = (comments: readonly string[] | undefined): IReadComment => {
   if (!comments?.length) return { comment: null, shapes: [] };
 
   const parsed = parseComment(comments.join(' '));
@@ -41,7 +41,7 @@ export function readComment(comments: readonly string[] | undefined): IReadComme
     .trim();
 
   return { comment: text || null, shapes: parsed.shapes.map(convertToShape) };
-}
+};
 
 const isMoveQuality = (nag: number) => nag >= 1 && nag <= 6;
 const isPosition = (nag: number) => nag >= 10 && nag <= 19;
@@ -50,7 +50,7 @@ const isPosition = (nag: number) => nag >= 10 && nag <= 19;
  * Keep the first move-quality NAG ($1-$6), the first position NAG ($10-$19) and every other NAG,
  * in the order written.
  */
-export function cleanNags(nags: readonly number[] | undefined): number[] {
+export const cleanNags = (nags: readonly number[] | undefined): number[] => {
   if (!nags) return [];
 
   let hasMoveQuality = false;
@@ -70,4 +70,4 @@ export function cleanNags(nags: readonly number[] | undefined): number[] {
   }
 
   return kept;
-}
+};

@@ -3,7 +3,7 @@ export enum ESide {
   Black = 'black',
 }
 
-// Color letters in [%cal]/[%csl]: G, R, Y, B.
+/** The colors of [%cal] and [%csl] shapes, written there as G, R, Y and B. */
 export enum EShapeColor {
   Green = 'green',
   Red = 'red',
@@ -11,26 +11,41 @@ export enum EShapeColor {
   Blue = 'blue',
 }
 
+/** An arrow or a square highlight from a move's comment. */
 export interface IShape {
-  from: string; // "e2"
-  to: string | null; // set for an arrow, null for a square highlight
-  color: EShapeColor;
+  /** The square it starts on, such as "e2". */
+  readonly from: string;
+  /** The square an arrow points to; null for a square highlight. */
+  readonly to: string | null;
+  readonly color: EShapeColor;
 }
 
+/** One move of a drill, with its annotations. */
 export interface IPly {
-  san: string; // "Nf3", shown in the move list
-  uci: string; // "g1f3", what a board move is compared with
-  color: ESide; // side that plays this move
-  nags: number[]; // !, ?, !?, ?!, $n, all stored as NAG numbers
-  comment: string | null; // comment after the move with [%...] commands removed; null if none
-  shapes: IShape[]; // arrows and square highlights
+  /** The move as written in the move list, such as "Nf3". */
+  readonly san: string;
+  /** The move a board move is compared with, such as "g1f3". */
+  readonly uci: string;
+  /** The side that plays this move. */
+  readonly color: ESide;
+  /** Its annotations (!, ?, !?, ?!, $n), all stored as NAG numbers. */
+  readonly nags: readonly number[];
+  /** The comment after the move, with its [%...] commands removed; null if there is none. */
+  readonly comment: string | null;
+  /** The arrows and square highlights from its comment. */
+  readonly shapes: readonly IShape[];
 }
 
-// One root-to-leaf path through a chapter's move tree.
+/**
+ * One root-to-leaf path through a chapter's move tree. Immutable: a training session shares one
+ * drill between its tasks.
+ */
 export interface IDrill {
-  key: string; // line key, see internal/line-key.ts
-  startFen: string; // standard start, or the [FEN] header
-  plies: IPly[];
+  /** The line key; see internal/line-key.ts. */
+  readonly key: string;
+  /** The standard start position, or the [FEN] header. */
+  readonly startFen: string;
+  readonly plies: readonly IPly[];
 }
 
 export enum EPgnErrorCode {
@@ -41,14 +56,21 @@ export enum EPgnErrorCode {
   IllegalMove = 'illegalMove',
 }
 
+/** The first error found in a PGN. */
 export interface IPgnError {
   code: EPgnErrorCode;
-  message: string; // ready to show to the user
-  line?: number; // syntax: text line, from 1
-  column?: number; // syntax: column, from 1
-  gameCount?: number; // multiple games
-  lineNumber?: number; // illegal move: which drill line, from 1, in walk order
-  move?: string; // illegal move as written, with its move number: "14...Nf6"
+  /** Ready to show to the user. */
+  message: string;
+  /** Syntax errors: the text line, from 1. */
+  line?: number;
+  /** Syntax errors: the column, from 1. */
+  column?: number;
+  /** Multiple games: how many there are. */
+  gameCount?: number;
+  /** Illegal moves: which drill line, from 1, in walk order. */
+  lineNumber?: number;
+  /** Illegal moves: the move as written, with its move number, such as "14...Nf6". */
+  move?: string;
 }
 
 export type TPgnResult = { ok: true; drills: IDrill[] } | { ok: false; error: IPgnError };

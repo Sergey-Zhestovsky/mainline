@@ -1,0 +1,183 @@
+import type { ESide, IDrill, IPly } from '@/core/pgn/types';
+
+/** The side a chapter is trained from. A Both chapter can be trained from either side. */
+export enum ETargetSide {
+  White = 'white',
+  Black = 'black',
+  Both = 'both',
+}
+
+export enum ESessionOrder {
+  /** Tasks are played in list order. */
+  Sequence = 'sequence',
+  /** Tasks are shuffled once at start; the moves played may match any undone task. */
+  Shuffle = 'shuffle',
+}
+
+export enum ESessionType {
+  /** Drills are played from memory. Learn can still be started on one drill. */
+  Train = 'train',
+  /** Every drill is learned first: shown move by move, then practiced. */
+  Learn = 'learn',
+}
+
+/** A chapter, with its drills already parsed from its PGN, as a session starts from it. */
+export interface ISessionChapter {
+  id: string;
+  name: string;
+  side: ETargetSide;
+  drills: IDrill[];
+}
+
+export interface ISessionStartInput {
+  type: ESessionType;
+  chapters: ISessionChapter[];
+  /** The side a Both chapter is trained from. Both gives two tasks per drill. */
+  sidePick: ETargetSide;
+  order: ESessionOrder;
+}
+
+/** A drill as the session saw it at start, so later edits to the chapter don't change it. */
+export interface ISessionDrill extends IDrill {
+  /** Index in `ISession.drills`. The same line can be in two chapters, so `key` can't be it. */
+  readonly id: number;
+  readonly chapterId: string;
+  readonly chapterName: string;
+}
+
+/** One drill to play from one side. The session ends when every task is done. */
+export interface ITask {
+  /** Index in `ISession.tasks`. */
+  id: number;
+  /**
+   * Shared, not copied: both tasks of a drill trained as Both hold the same one. Storage keeps
+   * its id instead.
+   */
+  drill: ISessionDrill;
+  side: ESide;
+  done: boolean;
+}
+
+export enum EAttemptPhase {
+  /** The board waits for the user's move. */
+  UserToMove = 'userToMove',
+  /**
+   * The app plays its reply after the reply delay. Also the first phase when the app's side
+   * moves first.
+   */
+  AppToMove = 'appToMove',
+  /** The user's move matched no candidate. Retry or a board click undoes it. */
+  Wrong = 'wrong',
+  /** A candidate's line was played to its end. */
+  Complete = 'complete',
+}
+
+/** How much a hint gives away. Each click on Hint goes one level further. */
+export enum EHintLevel {
+  /** The piece to move is highlighted. */
+  Piece = 'piece',
+  /** The full move shows as an arrow. */
+  Arrow = 'arrow',
+}
+
+/** A hint on the user's next move. */
+export interface IHint {
+  level: EHintLevel;
+  /** The move hinted, in UCI. */
+  uci: string;
+}
+
+export enum ELearnStep {
+  /** Every user move is shown in advance as an arrow. */
+  Learning = 'learning',
+  /** The drill is played from memory, until it is completed `LEARN_PRACTICE_RUNS` times. */
+  Practice = 'practice',
+}
+
+/** Where learning a drill stands. Each run through the drill is an attempt of its own. */
+export interface ILearnProgress {
+  step: ELearnStep;
+  /** Practice runs played to the end, mistakes and hints included. */
+  completedRuns: number;
+}
+
+/** One run through a drill, from its start position to its last move. */
+export interface IAttempt {
+  /** The side the user plays. */
+  side: ESide;
+  /** The position every candidate starts from. Shuffle only groups tasks that share it. */
+  startFen: string;
+  /** Ids of the tasks still matching the moves played, sorted by id. */
+  candidateTasks: number[];
+  /** In the Complete phase, the task whose line ended; otherwise null. */
+  completedTask: number | null;
+  /** UCI moves played so far from the start position, both sides. */
+  played: string[];
+  /** What the board shows for the attempt. */
+  phase: EAttemptPhase;
+  /** UCI of the wrong move in the Wrong phase; otherwise null. */
+  wrongMove: string | null;
+  /**
+   * The hint on the user's next move; null until Hint is clicked. A move played clears it; a wrong
+   * move keeps it, hidden until Retry.
+   */
+  hint: IHint | null;
+  /** Set while a drill is being learned; null in a normal drill. */
+  learn: ILearnProgress | null;
+}
+
+export interface ISession {
+  type: ESessionType;
+  order: ESessionOrder;
+  drills: ISessionDrill[];
+  /** The play order in sequence mode. */
+  tasks: ITask[];
+  /** Null once every task is done. */
+  currentAttempt: IAttempt | null;
+}
+
+/** What the user or the reply timer asks of the current attempt. */
+export type TAttemptAction =
+  /** The user played a move on the board. */
+  | { type: 'userMove'; uci: string }
+  /** The reply delay ran out. */
+  | { type: 'reply' }
+  /** Undo a wrong move. */
+  | { type: 'retry' }
+  /** Show more of the user's next move. */
+  | { type: 'hint' };
+
+/** What the user asks of the session: the attempt's actions, plus what to play after it. */
+export type TSessionAction =
+  | TAttemptAction
+  /** Play the completed task again. */
+  | { type: 'retryDrill' }
+  /** Learn the drill being played: one line is left, and this is a training session. */
+  | { type: 'learn' }
+  /** Start the next run of a drill being learned. */
+  | { type: 'continueLearning' }
+  /** Go back to the learning step from practice, with the count at zero. */
+  | { type: 'showAgain' }
+  /** Leave a drill being practiced, its task counted as done, and go on to the next one. */
+  | { type: 'skip' }
+  /** Go on to the next undone task. */
+  | { type: 'nextDrill' };
+
+/**
+ * An attempt action as the engine applies it. A reply carries a number from [0, 1) that picks
+ * the candidate whose move the app plays, so the engine itself stays deterministic.
+ */
+export type TAttemptEvent =
+  Exclude<TAttemptAction, { type: 'reply' }> | { type: 'reply'; random: number };
+
+/**
+ * A session action as the engine applies it. Next drill and Skip carry a number from [0, 1) that
+ * picks the next task in shuffle mode.
+ */
+export type TSessionEvent =
+  | TAttemptEvent
+  | Exclude<TSessionAction, TAttemptAction | { type: 'nextDrill' | 'skip' }>
+  | { type: 'nextDrill' | 'skip'; random: number };
+
+/** The plies of each candidate task's drill, by task id: what an attempt checks moves against. */
+export type TCandidateLines = ReadonlyMap<number, readonly IPly[]>;

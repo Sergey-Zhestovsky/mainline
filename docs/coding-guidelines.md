@@ -75,6 +75,7 @@ import './styles.css';
 
 ## Functions
 
+- React components and hooks are `function` declarations: `export function Button() { ... }`, `export function useToast() { ... }`. Every other function, exported or not, is a `const` arrow function: `export const parsePgn = (text: string) => { ... };`.
 - An arrow function whose body fits on one line (after Prettier) may use an expression body. If it spans more than one line, wrap the body in brackets with an explicit `return`.
 
   ```ts

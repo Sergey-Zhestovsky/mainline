@@ -25,7 +25,7 @@ const LONG_GAME = fs.readFileSync(path.resolve('fixtures/pgn/269-moves.pgn'), 'u
  * a branching repertoire of about 530 lines and 5,800 plies, by adding a ten-ply variation at
  * every move of the main line.
  */
-function buildLargePgn(): { pgn: string; plyCount: number; lineCount: number } {
+const buildLargePgn = (): { pgn: string; plyCount: number; lineCount: number } => {
   const isPromotion = (position: Position, move: NormalMove) => {
     const rank = move.to >> 3;
     return position.board.pawn.has(move.from) && (rank === 0 || rank === 7);
@@ -72,7 +72,7 @@ function buildLargePgn(): { pgn: string; plyCount: number; lineCount: number } {
   }
 
   return { pgn: makePgn(game), plyCount, lineCount };
-}
+};
 
 test(`parsing a large PGN stays under ${BUDGET_MS} ms`, async ({ bench }) => {
   const { pgn, plyCount, lineCount } = buildLargePgn();

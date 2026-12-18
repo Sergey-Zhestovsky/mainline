@@ -25,7 +25,7 @@ const describeFound = (found: string | null) => {
  * lines are replayed. The parser's own messages list every token it expected, so they are never
  * shown; the message is built from the error's position instead.
  */
-export function checkSyntax(text: string): IPgnError | null {
+export const checkSyntax = (text: string): IPgnError | null => {
   try {
     const gameCount = parseGames(text).length;
 
@@ -49,4 +49,4 @@ export function checkSyntax(text: string): IPgnError | null {
       column,
     };
   }
-}
+};
