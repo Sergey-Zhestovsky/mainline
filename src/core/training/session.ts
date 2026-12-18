@@ -48,7 +48,7 @@ const buildCandidateLines = (session: ISession, taskIds: readonly number[]): TCa
 };
 
 /** Where learning a drill starts: the learning step, with no practice run played. */
-const startLearningAttempt = (): ILearnProgress => ({
+const createLearnProgress = (): ILearnProgress => ({
   step: ELearnStep.Learning,
   completedRuns: 0,
 });
@@ -60,7 +60,7 @@ const startLearningAttempt = (): ILearnProgress => ({
 const createAttempt = (
   session: ISession,
   candidateTasks: number[],
-  learn = session.type === ESessionType.Learn ? startLearningAttempt() : null,
+  learn = session.type === ESessionType.Learn ? createLearnProgress() : null,
 ): IAttempt => {
   const { side, drill } = session.tasks[candidateTasks[0]!]!;
   const lines = buildCandidateLines(session, candidateTasks);
@@ -186,7 +186,7 @@ export const reduceSession = (session: ISession, event: TSessionEvent): ISession
       if (!canStartLearning(session)) return session;
       return {
         ...session,
-        currentAttempt: createAttempt(session, [taskId], startLearningAttempt()),
+        currentAttempt: createAttempt(session, [taskId], createLearnProgress()),
       };
     }
 
@@ -194,7 +194,7 @@ export const reduceSession = (session: ISession, event: TSessionEvent): ISession
       if (attempt.learn?.step !== ELearnStep.Practice || isLearnDone(attempt)) return session;
       return {
         ...session,
-        currentAttempt: createAttempt(session, [taskId], startLearningAttempt()),
+        currentAttempt: createAttempt(session, [taskId], createLearnProgress()),
       };
     }
 

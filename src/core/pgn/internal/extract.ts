@@ -4,16 +4,9 @@ import type { ChildNode, Game, PgnNodeData } from 'chessops/pgn';
 import { makeSanAndPlay, parseSan } from 'chessops/san';
 import { isNormal } from 'chessops/types';
 
-import { formatUci } from '@/core/chess/chess';
+import { convertColorToSide, formatUci } from '@/core/chess/chess';
 
-import {
-  EPgnErrorCode,
-  ESide,
-  type IDrill,
-  type IPgnError,
-  type IPly,
-  type TPgnResult,
-} from '../types';
+import { EPgnErrorCode, type IDrill, type IPgnError, type IPly, type TPgnResult } from '../types';
 import { cleanNags, readComment } from './annotations';
 import { extendLineKey, finishLineKey, startLineKey, type TLineKeyState } from './line-key';
 
@@ -124,7 +117,7 @@ export const extractDrills = (game: Game<PgnNodeData>): TPgnResult => {
     }
 
     const uci = formatUci(frame.position, move);
-    const color = frame.position.turn === 'white' ? ESide.White : ESide.Black;
+    const color = convertColorToSide(frame.position.turn);
     const san = makeSanAndPlay(frame.position, move);
     const { comment, shapes } = readComment(frame.node.data.comments);
     const key = extendLineKey(frame.key, uci, frame.depth === 0);

@@ -2,11 +2,11 @@ import { normalizeMove, type Position } from 'chessops/chess';
 import { chessgroundDests } from 'chessops/compat';
 import { makeFen } from 'chessops/fen';
 import { makeSan } from 'chessops/san';
-import type { Role, SquareName } from 'chessops/types';
+import { isNormal, type Role, type SquareName } from 'chessops/types';
 import { parseUci } from 'chessops/util';
 
-import { createPosition, formatUci, playUcis } from '@/core/chess/chess';
-import { ESide } from '@/core/pgn/types';
+import { convertColorToSide, createPosition, formatUci, playUcis } from '@/core/chess/chess';
+import type { ESide } from '@/core/pgn/types';
 
 import {
   EAttemptPhase,
@@ -85,10 +85,6 @@ export interface IMoveComment {
   text: string;
 }
 
-const convertColorToSide = (color: 'white' | 'black') => {
-  return color === 'white' ? ESide.White : ESide.Black;
-};
-
 /** Splits a UCI move into its from and to squares. */
 const splitUci = (uci: string): [SquareName, SquareName] => {
   return [uci.slice(0, 2) as SquareName, uci.slice(2, 4) as SquareName];
@@ -96,10 +92,11 @@ const splitUci = (uci: string): [SquareName, SquareName] => {
 
 /**
  * Numbers a ply as the move list does, counting on from the start position's move number. A
- * line that starts with Black's move counts as if White's move came before it.
+ * line that starts with Black's move counts as if White's move came before it. Pass the start
+ * position when it is already set up; a FEN is set up on every call.
  */
-const getMoveNumber = (startFen: string, plyIndex: number) => {
-  const { turn, fullmoves } = createPosition(startFen);
+const getMoveNumber = (start: Position | string, plyIndex: number) => {
+  const { turn, fullmoves } = typeof start === 'string' ? createPosition(start) : start;
   const offset = turn === 'black' ? 1 : 0;
   return fullmoves + Math.floor((plyIndex + offset) / 2);
 };
@@ -113,7 +110,7 @@ export const buildHintView = (attempt: IAttempt, current?: Position): IHintView 
   if (attempt.phase !== EAttemptPhase.UserToMove || !hint) return null;
 
   const move = parseUci(hint.uci);
-  if (!move || !('from' in move)) return null;
+  if (!move || !isNormal(move)) return null;
 
   const position = current ?? playUcis(createPosition(attempt.startFen), attempt.played);
   const piece = position.board.get(move.from);
@@ -166,7 +163,7 @@ export const parseBoardMove = (
   promotion?: TPromotionRole,
 ): string | null => {
   const move = parseUci(from + to);
-  if (!move || !('from' in move)) return null;
+  if (!move || !isNormal(move)) return null;
 
   const position = playUcis(createPosition(attempt.startFen), attempt.played);
 
@@ -192,10 +189,10 @@ export const buildSessionProgress = (session: ISession): ISessionProgress | null
   const isCurrentDone = attempt.candidateTasks.some((id) => session.tasks[id]!.done);
   const drills = attempt.candidateTasks.map((id) => session.tasks[id]!.drill);
   const chapterIds = new Set(drills.map((drill) => drill.chapterId));
-  const startFen = attempt.startFen;
+  const start = createPosition(attempt.startFen);
   const plyIndex =
     attempt.phase === EAttemptPhase.Complete ? attempt.played.length - 1 : attempt.played.length;
-  const moveCounts = drills.map((drill) => getMoveNumber(startFen, drill.plies.length - 1));
+  const moveCounts = drills.map((drill) => getMoveNumber(start, drill.plies.length - 1));
 
   return {
     drillNumber: isCurrentDone ? doneCount : doneCount + 1,
@@ -203,7 +200,7 @@ export const buildSessionProgress = (session: ISession): ISessionProgress | null
     lineCount: attempt.candidateTasks.length,
     chapterName: chapterIds.size === 1 ? drills[0]!.chapterName : null,
     side: attempt.side,
-    moveNumber: getMoveNumber(startFen, plyIndex),
+    moveNumber: getMoveNumber(start, plyIndex),
     minMoveCount: Math.min(...moveCounts),
     maxMoveCount: Math.max(...moveCounts),
   };
@@ -216,6 +213,7 @@ export const buildSessionProgress = (session: ISession): ISessionProgress | null
 const readMoveComment = (
   session: ISession,
   attempt: IAttempt,
+  start: Position,
   plyIndex: number,
 ): IMoveComment | null => {
   const plies = attempt.candidateTasks.map((id) => session.tasks[id]!.drill.plies[plyIndex]!);
@@ -226,7 +224,7 @@ const readMoveComment = (
 
   return {
     side: ply.color,
-    moveNumber: getMoveNumber(attempt.startFen, plyIndex),
+    moveNumber: getMoveNumber(start, plyIndex),
     san: ply.san,
     text: ply.comment,
   };
@@ -244,10 +242,11 @@ export const findMoveComments = (session: ISession): IMoveComment[] => {
   const lastIndex = attempt.played.length - 1;
   const isLearning = attempt.learn?.step === ELearnStep.Learning;
   const plyIndexes = isLearning ? [lastIndex - 1, lastIndex] : [lastIndex];
+  const start = createPosition(attempt.startFen);
 
   return plyIndexes
     .filter((plyIndex) => plyIndex >= 0)
-    .map((plyIndex) => readMoveComment(session, attempt, plyIndex))
+    .map((plyIndex) => readMoveComment(session, attempt, start, plyIndex))
     .filter((comment) => comment !== null)
     .filter((comment) => isLearning || comment.side !== attempt.side);
 };
