@@ -4,7 +4,13 @@ import { parsePgn } from '@/core/pgn/pgn';
 import { ESide, type IPly } from '@/core/pgn/types';
 
 import { reduceAttempt, startAttempt } from './attempt';
-import { EAttemptPhase, type IAttempt, type TAttemptEvent, type TCandidateLines } from './types';
+import {
+  EAttemptPhase,
+  EHintLevel,
+  type IAttempt,
+  type TAttemptEvent,
+  type TCandidateLines,
+} from './types';
 
 /** Parses a PGN and gives each of its lines to a task, numbered from 0. */
 const buildLines = (pgn: string): TCandidateLines => {
@@ -28,6 +34,7 @@ const play = (attempt: IAttempt, lines: TCandidateLines, ...events: TAttemptEven
 const move = (uci: string): TAttemptEvent => ({ type: 'userMove', uci });
 const reply = (random = 0): TAttemptEvent => ({ type: 'reply', random });
 const retry = (): TAttemptEvent => ({ type: 'retry' });
+const hint = (): TAttemptEvent => ({ type: 'hint' });
 
 const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
@@ -42,6 +49,7 @@ describe('attempt', () => {
         played: [],
         phase: EAttemptPhase.UserToMove,
         wrongMove: null,
+        hint: null,
       });
     });
 
@@ -148,6 +156,50 @@ describe('attempt', () => {
       expect(attempt.phase).toBe(EAttemptPhase.Complete);
     });
 
+    describe('hint', () => {
+      const userToMove = startAttempt([0, 1], ESide.White, START_FEN, TREE);
+
+      it('shows the piece, then the whole move, and no more', () => {
+        const piece = play(userToMove, TREE, hint());
+        expect(piece.hint).toEqual({ level: EHintLevel.Piece, uci: 'e2e4' });
+
+        const arrow = play(piece, TREE, hint());
+        expect(arrow.hint).toEqual({ level: EHintLevel.Arrow, uci: 'e2e4' });
+        expect(reduceAttempt(arrow, hint(), TREE)).toBe(arrow);
+      });
+
+      it('clears after a correct move', () => {
+        expect(play(userToMove, TREE, hint(), hint(), move('e2e4')).hint).toBeNull();
+      });
+
+      it('keeps the hint through a wrong move and Retry', () => {
+        const arrow = { level: EHintLevel.Arrow, uci: 'e2e4' };
+        expect(play(userToMove, TREE, hint(), hint(), move('d2d4')).hint).toEqual(arrow);
+        expect(play(userToMove, TREE, hint(), hint(), move('d2d4'), retry()).hint).toEqual(arrow);
+      });
+
+      it('gives the first candidate’s move when the candidates differ', () => {
+        const lines = buildLines('1. e4 (1. d4) *');
+        expect(
+          play(startAttempt([0, 1], ESide.White, START_FEN, lines), lines, hint()).hint?.uci,
+        ).toBe('e2e4');
+        expect(
+          play(startAttempt([1], ESide.White, START_FEN, lines), lines, hint()).hint?.uci,
+        ).toBe('d2d4');
+      });
+
+      it('gives castling as the king’s two-square move', () => {
+        const lines = buildLines('1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. O-O *');
+        const beforeCastling = play(
+          startAttempt([0], ESide.White, START_FEN, lines),
+          lines,
+          ...['e2e4', 'g1f3', 'f1c4'].flatMap((uci) => [move(uci), reply()]),
+        );
+
+        expect(play(beforeCastling, lines, hint()).hint?.uci).toBe('e1g1');
+      });
+    });
+
     describe('events out of phase', () => {
       const userToMove = startAttempt([0], ESide.White, START_FEN, TREE);
       const appToMove = play(userToMove, TREE, move('e2e4'));
@@ -160,6 +212,9 @@ describe('attempt', () => {
         ['a retry with no wrong move', userToMove, retry()],
         ['a user move after a wrong one', wrong, move('e2e4')],
         ['a user move after the end', complete, move('a2a3')],
+        ['a hint while the app moves', appToMove, hint()],
+        ['a hint after a wrong move', wrong, hint()],
+        ['a hint after the end', complete, hint()],
       ];
 
       it.each(cases)('ignores %s', (_, attempt, event) => {

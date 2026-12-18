@@ -1,13 +1,14 @@
-import { normalizeMove } from 'chessops/chess';
+import { normalizeMove, type Position } from 'chessops/chess';
 import { chessgroundDests } from 'chessops/compat';
 import { makeFen } from 'chessops/fen';
-import type { SquareName } from 'chessops/types';
+import { makeSan } from 'chessops/san';
+import type { Role, SquareName } from 'chessops/types';
 import { parseUci, squareRank } from 'chessops/util';
 
 import { createPosition, formatUci, playUcis } from '@/core/chess/chess';
 import { ESide } from '@/core/pgn/types';
 
-import { EAttemptPhase, type IAttempt, type ISession } from './types';
+import { EAttemptPhase, type EHintLevel, type IAttempt, type ISession } from './types';
 
 export enum EMoveResult {
   Correct = 'correct',
@@ -28,6 +29,21 @@ export interface IBoardView {
   result: EMoveResult | null;
   /** The side in check. */
   check: ESide | null;
+  /** The hint on the user's next move, while the user is to move. */
+  hint: IHintView | null;
+}
+
+/** What a hint shows: the piece's square, or the whole move, and the words for them. */
+export interface IHintView {
+  level: EHintLevel;
+  /** The square of the piece to move. Castling moves the king. */
+  from: SquareName;
+  /** Where the piece goes; the king's square for castling. */
+  to: SquareName;
+  /** The piece's name, such as "knight", for "Move the knight". */
+  piece: Role;
+  /** The move as written in the move list, such as "Nf3" or "O-O", for "Play Nf3". */
+  san: string;
 }
 
 /** Where the session stands, for a line such as "Drill 3 of 12". */
@@ -82,6 +98,26 @@ const getMoveNumber = (startFen: string, plyIndex: number) => {
 };
 
 /**
+ * Works out what the attempt's hint shows, while the user is to move. Pass the position after the
+ * moves played when it is already known; otherwise they are played again.
+ */
+export const buildHintView = (attempt: IAttempt, current?: Position): IHintView | null => {
+  const { hint } = attempt;
+  if (attempt.phase !== EAttemptPhase.UserToMove || !hint) return null;
+
+  const move = parseUci(hint.uci);
+  if (!move || !('from' in move)) return null;
+
+  const position = current ?? playUcis(createPosition(attempt.startFen), attempt.played);
+  const piece = position.board.get(move.from);
+  if (!piece) return null;
+
+  const [from, to] = splitUci(hint.uci);
+  const san = makeSan(position, normalizeMove(position, move));
+  return { level: hint.level, from: from, to: to, piece: piece.role, san: san };
+};
+
+/**
  * Works out what the board shows for an attempt. A wrong move stays on the board until it is
  * undone, so the board matches what the user just did.
  */
@@ -107,6 +143,7 @@ export const buildBoardView = (attempt: IAttempt): IBoardView => {
     lastMove: lastUci ? splitUci(lastUci) : null,
     result: result,
     check: position.isCheck() ? convertColorToSide(position.turn) : null,
+    hint: buildHintView(attempt, position),
   };
 };
 

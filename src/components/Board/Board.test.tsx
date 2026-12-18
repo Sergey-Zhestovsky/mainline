@@ -58,6 +58,25 @@ describe('Board', () => {
     expect(onAction).toHaveBeenCalledWith({ type: 'retry' });
   });
 
+  it('marks the piece of a hint, then draws its move as an arrow', async () => {
+    const piece = reduceSession(start, { type: 'hint' });
+    const { container, rerender } = render(
+      <Board attempt={piece.currentAttempt!} onAction={vi.fn()} />,
+    );
+
+    await waitFor(() => {
+      expect(container.querySelector('square.hint')).toBeInTheDocument();
+    });
+    expect(container.querySelector('.cg-shapes line')).not.toBeInTheDocument();
+
+    const arrow = reduceSession(piece, { type: 'hint' });
+    rerender(<Board attempt={arrow.currentAttempt!} onAction={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(container.querySelector('.cg-shapes line')).toBeInTheDocument();
+    });
+  });
+
   it('sends nothing on a board click when no move is wrong', () => {
     const onAction = vi.fn();
     const { container } = render(<Board attempt={start.currentAttempt!} onAction={onAction} />);

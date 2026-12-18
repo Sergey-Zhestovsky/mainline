@@ -4,9 +4,10 @@ import { parsePgn } from '@/core/pgn/pgn';
 import { ESide, type IDrill } from '@/core/pgn/types';
 
 import { reduceSession, startSession } from './session';
-import { ESessionOrder, ETargetSide, type ISession, type TSessionEvent } from './types';
+import { EHintLevel, ESessionOrder, ETargetSide, type ISession, type TSessionEvent } from './types';
 import {
   buildBoardView,
+  buildHintView,
   buildSessionProgress,
   EMoveResult,
   findMoveComment,
@@ -125,6 +126,52 @@ describe('board view', () => {
       const view = viewOf(play(session, move('e2e4'), reply(), move('d1h5')));
 
       expect(view.check).toBe(ESide.Black);
+    });
+
+    it('shows no hint until Hint is clicked', () => {
+      expect(viewOf(beforeCastling()).hint).toBeNull();
+    });
+
+    it('names the piece of a hint, then gives its move', () => {
+      const piece = play(beforeCastling(), { type: 'hint' });
+      expect(viewOf(piece).hint).toEqual({
+        level: EHintLevel.Piece,
+        from: 'e1',
+        to: 'g1',
+        piece: 'king',
+        san: 'O-O',
+      });
+
+      const arrow = play(piece, { type: 'hint' });
+      expect(viewOf(arrow).hint).toMatchObject({ level: EHintLevel.Arrow, from: 'e1', to: 'g1' });
+    });
+
+    it('writes a capture in the hint as the move list does', () => {
+      const session = startDrills('1. e4 d5 2. exd5 *', ETargetSide.White);
+      const view = viewOf(play(session, move('e2e4'), reply(), { type: 'hint' }));
+
+      expect(view.hint).toMatchObject({ piece: 'pawn', san: 'exd5' });
+    });
+  });
+
+  describe('buildHintView', () => {
+    it('gives the same hint as the board view', () => {
+      const session = play(beforeCastling(), { type: 'hint' });
+      expect(buildHintView(session.currentAttempt!)).toEqual(viewOf(session).hint);
+    });
+
+    it('gives null without a hint, and when the user isn’t to move', () => {
+      expect(buildHintView(beforeCastling().currentAttempt!)).toBeNull();
+
+      const wrong = play(beforeCastling(), { type: 'hint' }, move('d2d4'));
+      expect(buildHintView(wrong.currentAttempt!)).toBeNull();
+    });
+
+    it('shows the hint again after Retry', () => {
+      const wrong = play(beforeCastling(), { type: 'hint' }, move('d2d4'));
+      const retried = play(wrong, { type: 'retry' });
+
+      expect(buildHintView(retried.currentAttempt!)).toMatchObject({ from: 'e1', san: 'O-O' });
     });
   });
 

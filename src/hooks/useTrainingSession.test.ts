@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { parsePgn } from '@/core/pgn/pgn';
 import {
   EAttemptPhase,
+  EHintLevel,
   ESessionOrder,
   ETargetSide,
   type ISessionStartInput,
@@ -54,6 +55,16 @@ describe('useTrainingSession', () => {
 
     act(() => vi.advanceTimersByTime(500));
     expect(result.current.session.currentAttempt?.played).toEqual(['e2e4', 'e7e5']);
+  });
+
+  it('shows a hint on the user move', () => {
+    const { result } = renderHook(() => useTrainingSession(AS_WHITE));
+
+    act(() => result.current.dispatch({ type: 'hint' }));
+    expect(result.current.session.currentAttempt?.hint).toEqual({
+      level: EHintLevel.Piece,
+      uci: 'e2e4',
+    });
   });
 
   it('goes on to the next drill and ends the session after the last one', () => {

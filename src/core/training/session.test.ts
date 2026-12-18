@@ -115,6 +115,7 @@ describe('session', () => {
         played: [],
         phase: EAttemptPhase.UserToMove,
         wrongMove: null,
+        hint: null,
       });
     });
 

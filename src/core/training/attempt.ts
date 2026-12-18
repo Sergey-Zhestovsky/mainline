@@ -1,6 +1,12 @@
 import type { ESide } from '@/core/pgn/types';
 
-import { EAttemptPhase, type IAttempt, type TAttemptEvent, type TCandidateLines } from './types';
+import {
+  EAttemptPhase,
+  EHintLevel,
+  type IAttempt,
+  type TAttemptEvent,
+  type TCandidateLines,
+} from './types';
 import { pickItem } from './utils';
 
 /** Reads a candidate's move after the given number of plies, or undefined after its last move. */
@@ -26,7 +32,7 @@ const playMove = (
   candidateTasks: number[],
 ): IAttempt => {
   const played = [...attempt.played, uci];
-  // A candidate with no move after this one ands the attempt.
+  // A candidate with no move after this one ends the attempt.
   const ended = candidateTasks.find((id) => getNextUci(lines, id, played.length) === undefined);
 
   if (ended !== undefined) {
@@ -36,16 +42,28 @@ const playMove = (
       completedTask: ended,
       played: played,
       phase: EAttemptPhase.Complete,
+      hint: null,
     };
   }
 
   const phase = findNextPhase(lines, candidateTasks[0]!, attempt.side, played.length);
-  return { ...attempt, candidateTasks, played, phase };
+  return {
+    ...attempt,
+    candidateTasks: candidateTasks,
+    played: played,
+    phase: phase,
+    hint: null,
+  };
 };
 
 /** Tells the events an attempt handles from those of the session. */
 export const isAttemptEvent = (event: { type: string }): event is TAttemptEvent => {
-  return event.type === 'userMove' || event.type === 'reply' || event.type === 'retry';
+  return (
+    event.type === 'userMove' ||
+    event.type === 'reply' ||
+    event.type === 'retry' ||
+    event.type === 'hint'
+  );
 };
 
 /**
@@ -66,6 +84,7 @@ export const startAttempt = (
     played: [],
     phase: findNextPhase(lines, candidateTasks[0]!, side, 0),
     wrongMove: null,
+    hint: null,
   };
 };
 
@@ -88,6 +107,8 @@ export const reduceAttempt = (
         return getNextUci(lines, id, plyCount) === event.uci;
       });
 
+      // A wrong move keeps the hint: the board hides it while the move is on the board and shows
+      // it again after Retry.
       if (matchingTasks.length === 0) {
         return { ...attempt, phase: EAttemptPhase.Wrong, wrongMove: event.uci };
       }
@@ -109,6 +130,16 @@ export const reduceAttempt = (
     case 'retry': {
       if (attempt.phase !== EAttemptPhase.Wrong) return attempt;
       return { ...attempt, phase: EAttemptPhase.UserToMove, wrongMove: null };
+    }
+
+    case 'hint': {
+      if (attempt.phase !== EAttemptPhase.UserToMove) return attempt;
+      if (attempt.hint?.level === EHintLevel.Arrow) return attempt;
+      if (attempt.hint) return { ...attempt, hint: { ...attempt.hint, level: EHintLevel.Arrow } };
+
+      // Candidates may differ on the user's move; the first one's is as good an answer as any.
+      const uci = getNextUci(lines, attempt.candidateTasks[0]!, plyCount)!;
+      return { ...attempt, hint: { level: EHintLevel.Piece, uci: uci } };
     }
   }
 };

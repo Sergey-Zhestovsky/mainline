@@ -6,6 +6,7 @@ import { parsePgn } from '@/core/pgn/pgn';
 import { ESide, type IDrill } from '@/core/pgn/types';
 import {
   EAttemptPhase,
+  EHintLevel,
   ESessionOrder,
   ETargetSide,
   type ISession,
@@ -13,7 +14,13 @@ import {
   type ISessionStartInput,
   type TSessionAction,
 } from '@/core/training/types';
-import { buildSessionProgress, findMoveComment, type IMoveComment } from '@/core/training/view';
+import {
+  buildHintView,
+  buildSessionProgress,
+  findMoveComment,
+  type IHintView,
+  type IMoveComment,
+} from '@/core/training/view';
 import { useTrainingSession } from '@/hooks/useTrainingSession';
 import { Button } from '@/ui/Button/Button';
 import { SegmentedControl } from '@/ui/SegmentedControl/SegmentedControl';
@@ -140,6 +147,15 @@ function MoveCommentNote({ comment }: { comment: IMoveComment }) {
   );
 }
 
+/** Words the hint: the piece first, then the whole move. */
+const describeHint = (hint: IHintView) => {
+  if (hint.level === EHintLevel.Piece) {
+    return `Move the ${hint.piece}. Click Hint again to see the full move.`;
+  }
+
+  return `Play ${hint.san}.`;
+};
+
 /** Shows where the session stands, the end-of-drill buttons and the line to play. */
 function AttemptPanel({ session, dispatch }: IAttemptPanelProps) {
   const attempt = session.currentAttempt;
@@ -147,6 +163,7 @@ function AttemptPanel({ session, dispatch }: IAttemptPanelProps) {
   if (!attempt || !progress) return null;
 
   const comment = findMoveComment(session);
+  const hint = buildHintView(attempt);
   const isLastTask = session.tasks.every((task) => task.done);
   const lines = progress.lineCount > 1 ? ` · ${progress.lineCount} lines possible` : '';
   const { minMoveCount, maxMoveCount } = progress;
@@ -168,10 +185,19 @@ function AttemptPanel({ session, dispatch }: IAttemptPanelProps) {
         </span>
       </div>
       <p role="status" className="text-body">
-        {STATUS[attempt.phase]}
+        {hint ? describeHint(hint) : STATUS[attempt.phase]}
       </p>
       {comment && <MoveCommentNote comment={comment} />}
       <div className="flex flex-wrap gap-2">
+        {attempt.phase === EAttemptPhase.UserToMove && (
+          <Button
+            variant="secondary"
+            disabled={hint?.level === EHintLevel.Arrow}
+            onClick={() => dispatch({ type: 'hint' })}
+          >
+            Hint
+          </Button>
+        )}
         {attempt.phase === EAttemptPhase.Wrong && (
           <Button variant="secondary" onClick={() => dispatch({ type: 'retry' })}>
             Retry

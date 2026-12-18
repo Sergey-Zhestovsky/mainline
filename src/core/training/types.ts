@@ -64,6 +64,21 @@ export enum EAttemptPhase {
   Complete = 'complete',
 }
 
+/** How much a hint gives away. Each click on Hint goes one level further. */
+export enum EHintLevel {
+  /** The piece to move is highlighted. */
+  Piece = 'piece',
+  /** The full move shows as an arrow. */
+  Arrow = 'arrow',
+}
+
+/** A hint on the user's next move. */
+export interface IHint {
+  level: EHintLevel;
+  /** The move hinted, in UCI. */
+  uci: string;
+}
+
 /** One run through a drill, from its start position to its last move. */
 export interface IAttempt {
   /** The side the user plays. */
@@ -80,6 +95,11 @@ export interface IAttempt {
   phase: EAttemptPhase;
   /** UCI of the wrong move in the Wrong phase; otherwise null. */
   wrongMove: string | null;
+  /**
+   * The hint on the user's next move; null until Hint is clicked. A move played clears it; a wrong
+   * move keeps it, hidden until Retry.
+   */
+  hint: IHint | null;
 }
 
 export interface ISession {
@@ -98,7 +118,9 @@ export type TAttemptAction =
   /** The reply delay ran out. */
   | { type: 'reply' }
   /** Undo a wrong move. */
-  | { type: 'retry' };
+  | { type: 'retry' }
+  /** Show more of the user's next move. */
+  | { type: 'hint' };
 
 /** What the user asks of the session: the attempt's actions, plus what to play after it. */
 export type TSessionAction =

@@ -1,9 +1,19 @@
 import type { Key } from '@lichess-org/chessground/types';
 import { useCallback, useMemo } from 'react';
 
-import { EAttemptPhase, type IAttempt, type TAttemptAction } from '@/core/training/types';
+import {
+  EAttemptPhase,
+  EHintLevel,
+  type IAttempt,
+  type TAttemptAction,
+} from '@/core/training/types';
 import { buildBoardView, EMoveResult, parseBoardMove } from '@/core/training/view';
-import { ChessBoard, type IChessBoardBadge, type TSquareMark } from '@/ui/ChessBoard/ChessBoard';
+import {
+  ChessBoard,
+  type IChessBoardArrow,
+  type IChessBoardBadge,
+  type TSquareMark,
+} from '@/ui/ChessBoard/ChessBoard';
 import { cn } from '@/utils/cn';
 
 export interface IBoardProps {
@@ -28,10 +38,20 @@ export function Board({ attempt, onAction, className }: IBoardProps) {
   const view = useMemo(() => buildBoardView(attempt), [attempt]);
 
   const marks = useMemo(() => {
-    if (!view.result || !view.lastMove) return undefined;
+    const squares = new Map<Key, TSquareMark>();
 
-    const mark = RESULT_KINDS[view.result];
-    return new Map<Key, TSquareMark>(view.lastMove.map((square) => [square, mark]));
+    if (view.result && view.lastMove) {
+      const mark = RESULT_KINDS[view.result];
+      for (const square of view.lastMove) squares.set(square, mark);
+    }
+
+    if (view.hint) squares.set(view.hint.from, 'hint');
+    return squares.size > 0 ? squares : undefined;
+  }, [view]);
+
+  const arrows = useMemo((): IChessBoardArrow[] | undefined => {
+    if (view.hint?.level !== EHintLevel.Arrow) return undefined;
+    return [{ from: view.hint.from, to: view.hint.to, brush: 'hint' }];
   }, [view]);
 
   const badges = useMemo((): IChessBoardBadge[] | undefined => {
@@ -58,6 +78,7 @@ export function Board({ attempt, onAction, className }: IBoardProps) {
         destinations={view.destinations}
         check={view.check ?? undefined}
         marks={marks}
+        arrows={arrows}
         badges={badges}
         movableColor={view.movable ?? 'none'}
         onMove={handleMove}
