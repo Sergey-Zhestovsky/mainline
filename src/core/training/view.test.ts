@@ -269,6 +269,29 @@ describe('board view', () => {
       expect(buildSessionProgress(next)?.drillNumber).toBe(2);
     });
 
+    it('keeps the number of a task while it is retried', () => {
+      const complete = play(startDrills(TREE, ETargetSide.White), move('e2e4'), reply());
+      const retrying = reduceSession(complete, { type: 'retryDrill' });
+
+      expect(buildSessionProgress(retrying)).toMatchObject({ drillNumber: 1, drillCount: 2 });
+      expect(buildSessionProgress(play(retrying, move('e2e4'), reply()))?.drillNumber).toBe(1);
+    });
+
+    it('keeps the number of a drill being learned between its runs', () => {
+      const session = startDrills(
+        TREE,
+        ETargetSide.White,
+        ESessionOrder.Sequence,
+        ESessionType.Learn,
+      );
+      const learned = play(session, move('e2e4'), reply());
+      expect(buildSessionProgress(learned)?.drillNumber).toBe(1);
+
+      const practice = reduceSession(learned, { type: 'continueLearning' });
+      expect(buildSessionProgress(practice)?.drillNumber).toBe(1);
+      expect(buildSessionProgress(play(practice, move('e2e4'), reply()))?.drillNumber).toBe(1);
+    });
+
     it('leaves out the chapter when the candidates come from different ones', () => {
       const chapters = ['a', 'b'].map((id) => {
         return { id, name: id, side: ETargetSide.White, drills: parseDrills('1. e4 e5 *') };

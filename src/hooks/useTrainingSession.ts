@@ -28,7 +28,7 @@ const createEvent = (action: TSessionAction): TSessionEvent => {
 
 /**
  * Runs a training session: keeps its state, and plays the app's moves after the reply delay.
- * A new input starts a new session, so keep it the same between renders (memoise it).
+ * A new input starts a new session, so keep it the same between renders (memoize it).
  */
 export function useTrainingSession(
   input: ISessionStartInput,

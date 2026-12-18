@@ -33,7 +33,8 @@ const RESULT_KINDS = {
 } as const satisfies Record<EMoveResult, TSquareMark & IChessBoardBadge['kind']>;
 
 /**
- * The training board: shows an attempt and turns the user's moves into its actions. After a wrong move, a click anywhere on the board undoes it.
+ * The training board: shows an attempt and turns the user's moves into its actions. After a wrong
+ * move, a click anywhere on the board undoes it.
  */
 export function Board({ attempt, onAction, className }: IBoardProps) {
   const view = useMemo(() => buildBoardView(attempt), [attempt]);

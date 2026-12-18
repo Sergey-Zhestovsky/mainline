@@ -167,14 +167,14 @@ export const parseBoardMove = (attempt: IAttempt, from: string, to: string): str
 };
 
 /**
- * Works out where the session stands, or null once it is over. A completed task already counts as
- * done, so it isn't counted twice.
+ * Works out where the session stands, or null once it is over.
  */
 export const buildSessionProgress = (session: ISession): ISessionProgress | null => {
   const attempt = session.currentAttempt;
   if (!attempt) return null;
 
   const doneCount = session.tasks.filter((task) => task.done).length;
+  const isCurrentDone = attempt.candidateTasks.some((id) => session.tasks[id]!.done);
   const drills = attempt.candidateTasks.map((id) => session.tasks[id]!.drill);
   const chapterIds = new Set(drills.map((drill) => drill.chapterId));
   const startFen = attempt.startFen;
@@ -183,7 +183,7 @@ export const buildSessionProgress = (session: ISession): ISessionProgress | null
   const moveCounts = drills.map((drill) => getMoveNumber(startFen, drill.plies.length - 1));
 
   return {
-    drillNumber: attempt.phase === EAttemptPhase.Complete ? doneCount : doneCount + 1,
+    drillNumber: isCurrentDone ? doneCount : doneCount + 1,
     drillCount: session.tasks.length,
     lineCount: attempt.candidateTasks.length,
     chapterName: chapterIds.size === 1 ? drills[0]!.chapterName : null,
