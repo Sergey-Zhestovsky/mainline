@@ -234,7 +234,7 @@ export function ChessBoard({
   marks,
   arrows,
   badges,
-  movableColor,
+  movableColor = 'both',
   onMove,
   promotion,
   onPromote,
@@ -323,7 +323,14 @@ export function ChessBoard({
   };
 
   return (
-    <div className={cn('mn-board', movableColor === 'none' && 'mn-board-locked', className)}>
+    <div
+      className={cn(
+        'mn-board',
+        movableColor === 'none' && 'mn-board-locked',
+        movableColor !== 'none' && `mn-board-pickable-${movableColor}`,
+        className,
+      )}
+    >
       <div ref={areaRef} className="mn-board-area">
         <div ref={elementRef} className="cg-wrap" />
 

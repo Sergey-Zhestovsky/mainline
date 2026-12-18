@@ -32,8 +32,32 @@
   background-size: 25% 25%;
 }
 
-/* Chessground marks the board manipulable once, at start, and shows a pointer over it from then
-   on. While no piece may move, the board takes the frame's cursor instead. */
+/* Chessground shows a pointer over the whole board while pieces may move. Here an open hand shows
+   only over the pieces of the side that may move, and a pointer over a square the picked-up piece
+   may go to. Pieces don't catch the pointer, so those take it; chessground still gets the press on
+   the board. A dragged piece is left out, so the squares under it still catch the pointer. While
+   no piece may move, the board takes the frame's cursor instead. */
+.mn-board .cg-wrap.manipulable cg-board {
+  cursor: default;
+}
+
+.mn-board-pickable-white cg-board piece.white:not(.dragging),
+.mn-board-pickable-black cg-board piece.black:not(.dragging),
+.mn-board-pickable-both cg-board piece:not(.dragging) {
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.mn-board cg-board square.move-dest {
+  cursor: pointer;
+}
+
+/* While a piece is dragged, a closed hand shows wherever it goes, over squares and pieces too. */
+.mn-board .cg-wrap.manipulable cg-board:has(piece.dragging),
+.mn-board .cg-wrap.manipulable cg-board:has(piece.dragging) :is(square, piece) {
+  cursor: grabbing;
+}
+
 .mn-board.mn-board-locked .cg-wrap cg-board {
   cursor: inherit;
 }

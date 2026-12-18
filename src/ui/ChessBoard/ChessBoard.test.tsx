@@ -111,10 +111,13 @@ describe('ChessBoard', () => {
 
   it('drops the pointer cursor only while no piece may move', () => {
     const { container, rerender } = render(<ChessBoard movableColor="white" />);
-    expect(container.querySelector('.mn-board')).not.toHaveClass('mn-board-locked');
+    const board = container.querySelector('.mn-board');
+    expect(board).not.toHaveClass('mn-board-locked');
+    expect(board).toHaveClass('mn-board-pickable-white');
 
     rerender(<ChessBoard movableColor="none" />);
-    expect(container.querySelector('.mn-board')).toHaveClass('mn-board-locked');
+    expect(board).toHaveClass('mn-board-locked');
+    expect(board?.className).not.toContain('mn-board-pickable');
   });
 
   it('shows rank and file coordinates', () => {
