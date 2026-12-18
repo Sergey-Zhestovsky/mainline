@@ -210,7 +210,7 @@
   background-image: url('./pieces/bP.svg');
 }
 
-/* ---------- Coordinates, centred in the frame ---------- */
+/* ---------- Coordinates, centered in the frame ---------- */
 
 .mn-board .cg-wrap coords {
   opacity: 1;

@@ -5,7 +5,13 @@ import { ESide, type IDrill } from '@/core/pgn/types';
 
 import { reduceSession, startSession } from './session';
 import { ESessionOrder, ETargetSide, type ISession, type TSessionEvent } from './types';
-import { buildBoardView, buildSessionProgress, EMoveResult, parseBoardMove } from './view';
+import {
+  buildBoardView,
+  buildSessionProgress,
+  EMoveResult,
+  findMoveComment,
+  parseBoardMove,
+} from './view';
 
 const parseDrills = (pgn: string): IDrill[] => {
   const result = parsePgn(pgn);
@@ -222,6 +228,67 @@ describe('board view', () => {
 
       expect(over.currentAttempt).toBeNull();
       expect(buildSessionProgress(over)).toBeNull();
+    });
+  });
+
+  describe('findMoveComment', () => {
+    const COMMENTED = '1. e4 {White takes the center.} e5 {Black answers in kind.} 2. Nf3 *';
+
+    /** Starts a session on several chapters that share one line, each with its own comments. */
+    const startChapters = (...pgns: string[]) => {
+      const chapters = pgns.map((pgn, index) => {
+        return {
+          id: `${index}`,
+          name: `${index}`,
+          side: ETargetSide.White,
+          drills: parseDrills(pgn),
+        };
+      });
+      return startSession(
+        { chapters, sidePick: ETargetSide.White, order: ESessionOrder.Shuffle },
+        () => 0.999,
+      );
+    };
+
+    it('gives the comment on the app’s move just played, with that move', () => {
+      const session = play(startDrills(COMMENTED, ETargetSide.White), move('e2e4'), reply());
+
+      expect(findMoveComment(session)).toEqual({
+        side: ESide.Black,
+        moveNumber: 1,
+        san: 'e5',
+        text: 'Black answers in kind.',
+      });
+    });
+
+    it('keeps it after a wrong move', () => {
+      const session = play(startDrills(COMMENTED, ETargetSide.White), move('e2e4'), reply());
+      expect(findMoveComment(play(session, move('d2d4')))?.san).toBe('e5');
+    });
+
+    it('leaves out the comment on the user’s own move', () => {
+      const session = play(startDrills(COMMENTED, ETargetSide.White), move('e2e4'));
+      expect(findMoveComment(session)).toBeNull();
+    });
+
+    it('gives null before any move and on a move without a comment', () => {
+      expect(findMoveComment(startDrills(COMMENTED, ETargetSide.Black))).toBeNull();
+      expect(
+        findMoveComment(play(startDrills(ITALIAN, ETargetSide.White), move('e2e4'), reply())),
+      ).toBeNull();
+    });
+
+    it('shows a comment only when every candidate has the same one', () => {
+      const same = play(startChapters(COMMENTED, COMMENTED), move('e2e4'), reply());
+      expect(findMoveComment(same)?.text).toBe('Black answers in kind.');
+
+      const other = '1. e4 e5 {The symmetrical reply.} 2. Nf3 *';
+      const differ = play(startChapters(COMMENTED, other), move('e2e4'), reply());
+      expect(differ.currentAttempt?.candidateTasks).toHaveLength(2);
+      expect(findMoveComment(differ)).toBeNull();
+
+      const missing = play(startChapters(COMMENTED, '1. e4 e5 2. Nf3 *'), move('e2e4'), reply());
+      expect(findMoveComment(missing)).toBeNull();
     });
   });
 });

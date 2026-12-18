@@ -50,6 +50,18 @@ export interface ISessionProgress {
   maxMoveCount: number;
 }
 
+/** The author's comment on a move, with the move it belongs to, for a line such as "White · 6.Be3". */
+export interface IMoveComment {
+  /** The side that played the move. */
+  side: ESide;
+  /** The move's number, as in the move list. */
+  moveNumber: number;
+  /** The move as written in the move list, such as "Be3". */
+  san: string;
+  /** The comment itself. */
+  text: string;
+}
+
 const convertColorToSide = (color: 'white' | 'black') => {
   return color === 'white' ? ESide.White : ESide.Black;
 };
@@ -142,5 +154,29 @@ export const buildSessionProgress = (session: ISession): ISessionProgress | null
     moveNumber: getMoveNumber(startFen, plyIndex),
     minMoveCount: Math.min(...moveCounts),
     maxMoveCount: Math.max(...moveCounts),
+  };
+};
+
+/**
+ * Finds the author's comment on the app's move just played. A comment on the user's own move is
+ * left out, because the app's reply replaces it at once. Candidates from different chapters may
+ * comment on the same move differently; then it isn't known which one applies, and none shows.
+ */
+export const findMoveComment = (session: ISession): IMoveComment | null => {
+  const attempt = session.currentAttempt;
+  if (!attempt || attempt.played.length === 0) return null;
+
+  const plyIndex = attempt.played.length - 1;
+  const plies = attempt.candidateTasks.map((id) => session.tasks[id]!.drill.plies[plyIndex]!);
+  const ply = plies[0]!;
+
+  if (ply.color === attempt.side || ply.comment === null) return null;
+  if (plies.some((other) => other.comment !== ply.comment)) return null;
+
+  return {
+    side: ply.color,
+    moveNumber: getMoveNumber(attempt.startFen, plyIndex),
+    san: ply.san,
+    text: ply.comment,
   };
 };

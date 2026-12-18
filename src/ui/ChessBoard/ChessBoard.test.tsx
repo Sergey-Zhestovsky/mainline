@@ -57,7 +57,7 @@ describe('ChessBoard', () => {
     expect(container.querySelectorAll('square.move-dest')).toHaveLength(2);
   });
 
-  it('colours the squares it is given', async () => {
+  it('colors the squares it is given', async () => {
     const { container } = render(
       <ChessBoard
         marks={

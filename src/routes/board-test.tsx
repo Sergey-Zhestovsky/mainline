@@ -13,7 +13,7 @@ import {
   type ISessionStartInput,
   type TSessionAction,
 } from '@/core/training/types';
-import { buildSessionProgress } from '@/core/training/view';
+import { buildSessionProgress, findMoveComment, type IMoveComment } from '@/core/training/view';
 import { useTrainingSession } from '@/hooks/useTrainingSession';
 import { Button } from '@/ui/Button/Button';
 import { SegmentedControl } from '@/ui/SegmentedControl/SegmentedControl';
@@ -33,10 +33,23 @@ const CHAPTER_PGN = `[Event "?"]
 [Black "?"]
 [Result "*"]
 
-1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 (3... Bc5 4. b4 Bxb4 (4... Bb6 5. a4 a6 6. a5 Ba7
-7. c3 Nf6) (4... Nxb4 $6 5. c3 Nc6 $1 6. d4 exd4 7. cxd4 Bb6) (4... Be7 5. a3 Nf6
-6. d3 d6) (4... d5 $6 5. exd5 Nxb4 6. O-O) 5. c3 Ba5 6. d4 d6 7. Qb3 Qe7) 4. d3
-Bc5 (4... Bc5 5. O-O d6) *`;
+1. e4 {White takes the center and frees the queen and bishop.} e5 {Black claims an
+equal share of the center.} 2. Nf3 {Develops with an attack on e5.} Nc6 {Defends
+e5 and develops.} 3. Bc4 {The Italian: the bishop aims at f7, the weakest point in
+Black's camp.} Nf6 {The Two Knights: Black counterattacks e4 at once.} (3... Bc5
+{The Giuoco Piano. Both bishops now eye the opponent's f-pawn.} 4. b4 {The Evans
+Gambit. White gives a pawn to gain time for c3 and d4.} Bxb4 {Accepting is the
+main line.} (4... Bb6 {The Evans Declined: the bishop stays on its diagonal.} 5. a4
+{Threatening a5 to trap the bishop.} a6 6. a5 Ba7 7. c3 Nf6) (4... Nxb4 $6 {Taking
+with the knight leaves White a tempo up after c3.} 5. c3 Nc6 $1 {Back to safety,
+away from d5 and a6.} 6. d4 exd4 7. cxd4 Bb6 {White has a broad center for the
+pawn.}) (4... Be7 {A quiet way to decline.} 5. a3 Nf6 6. d3 d6) (4... d5 $6 {Black
+strikes back in the center, but it costs a pawn.} 5. exd5 Nxb4 6. O-O) 5. c3 {The
+point of the gambit: the bishop is hit and d4 comes next.} Ba5 {The most popular
+retreat; the bishop pins c3 for now.} 6. d4 d6 7. Qb3 {Pressure on f7 and b7 at
+once.} Qe7 {Guards f7 and keeps b7 covered.}) 4. d3 {A quiet line: White keeps the
+center closed and develops.} Bc5 (4... Bc5 5. O-O d6 {Both sides finish their
+development before the middlegame plans begin.}) *`;
 
 const parsed = parsePgn(CHAPTER_PGN);
 if (!parsed.ok) throw new Error(`The test chapter does not parse: ${parsed.error.message}`);
@@ -110,12 +123,30 @@ interface IAttemptPanelProps {
   dispatch: (action: TSessionAction) => void;
 }
 
+/** Shows the author's comment under the move it belongs to, such as "White · 6.Be3". */
+function MoveCommentNote({ comment }: { comment: IMoveComment }) {
+  const side = comment.side === ESide.White ? 'White' : 'Black';
+  const dots = comment.side === ESide.White ? '.' : '...';
+
+  return (
+    <div className="flex flex-col gap-1 rounded-xl bg-sunken px-4 py-3.5">
+      <p className="text-caption text-muted">
+        {side} · {comment.moveNumber}
+        {dots}
+        {comment.san}
+      </p>
+      <p className="text-body">{comment.text}</p>
+    </div>
+  );
+}
+
 /** Shows where the session stands, the end-of-drill buttons and the line to play. */
 function AttemptPanel({ session, dispatch }: IAttemptPanelProps) {
   const attempt = session.currentAttempt;
   const progress = buildSessionProgress(session);
   if (!attempt || !progress) return null;
 
+  const comment = findMoveComment(session);
   const isLastTask = session.tasks.every((task) => task.done);
   const lines = progress.lineCount > 1 ? ` · ${progress.lineCount} lines possible` : '';
   const { minMoveCount, maxMoveCount } = progress;
@@ -139,6 +170,7 @@ function AttemptPanel({ session, dispatch }: IAttemptPanelProps) {
       <p role="status" className="text-body">
         {STATUS[attempt.phase]}
       </p>
+      {comment && <MoveCommentNote comment={comment} />}
       <div className="flex flex-wrap gap-2">
         {attempt.phase === EAttemptPhase.Wrong && (
           <Button variant="secondary" onClick={() => dispatch({ type: 'retry' })}>
