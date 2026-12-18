@@ -130,7 +130,19 @@ const overlayConfig = (props: IChessBoardProps) => {
   } satisfies Config;
 };
 
-// A square's top-left corner as a share of the board, from the side shown at the bottom.
+/**
+ * Keeps a dragged piece on the board: moves the drag position chessground stored for it so the
+ * piece's center stays within the board's edges. Up to half the piece may go past an edge.
+ */
+const clampToBoard = (api: Api) => {
+  const drag = api.state.draggable.current;
+  if (!drag) return;
+
+  const { left, top, width, height } = api.state.dom.bounds();
+  const [x, y] = drag.pos;
+  drag.pos = [Math.min(Math.max(x, left), left + width), Math.min(Math.max(y, top), top + height)];
+};
+
 const squarePosition = (square: Key, orientation: Color) => {
   const file = 'abcdefgh'.indexOf(square.charAt(0));
   const rank = Number(square[1]) - 1;
@@ -273,7 +285,16 @@ export function ChessBoard({
     Object.assign(api.state.drawable.brushes, ARROW_BRUSHES);
     apiRef.current = api;
 
+    // chessground's own listeners on the document store the pointer as the drag position; these
+    // are added after them, so they run next and pull that position back onto the board.
+    // pointermove would run before mousemove and be overwritten.
+    const handleDragMove = () => clampToBoard(api);
+    document.addEventListener('mousemove', handleDragMove);
+    document.addEventListener('touchmove', handleDragMove);
+
     return () => {
+      document.removeEventListener('mousemove', handleDragMove);
+      document.removeEventListener('touchmove', handleDragMove);
       api.destroy();
       apiRef.current = null;
     };
