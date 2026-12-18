@@ -87,6 +87,9 @@ export interface IHint {
   uci: string;
 }
 
+/** A piece a pawn may become. */
+export type TPromotionRole = 'queen' | 'rook' | 'bishop' | 'knight';
+
 export enum ELearnStep {
   /** Every user move is shown in advance as an arrow. */
   Learning = 'learning',

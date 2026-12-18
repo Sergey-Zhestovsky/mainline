@@ -1,5 +1,5 @@
 import type { Key } from '@lichess-org/chessground/types';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import {
   EAttemptPhase,
@@ -8,11 +8,12 @@ import {
   type IAttempt,
   type TAttemptAction,
 } from '@/core/training/types';
-import { buildBoardView, EMoveResult, parseBoardMove } from '@/core/training/view';
+import { buildBoardView, EMoveResult, isPromotionMove, parseBoardMove } from '@/core/training/view';
 import {
   ChessBoard,
   type IChessBoardArrow,
   type IChessBoardBadge,
+  type TPromotionRole,
   type TSquareMark,
 } from '@/ui/ChessBoard/ChessBoard';
 import { cn } from '@/utils/cn';
@@ -24,6 +25,14 @@ export interface IBoardProps {
   onAction: (action: TAttemptAction) => void;
   /** Classes added to the board's frame. */
   className?: string;
+}
+
+/** A pawn move to the last rank, waiting for the piece it becomes. */
+interface IPendingPromotion {
+  /** The attempt it was made in; a new attempt drops it. */
+  attempt: IAttempt;
+  from: Key;
+  to: Key;
 }
 
 // The color of the last move's squares and the badge on its to-square.
@@ -38,7 +47,8 @@ const RESULT_KINDS = {
  */
 export function Board({ attempt, onAction, className }: IBoardProps) {
   const view = useMemo(() => buildBoardView(attempt), [attempt]);
-  // The learning step shows every move as an arrow in the learn color, without the hint's mark.
+  const [promotion, setPromotion] = useState<IPendingPromotion | null>(null);
+  const pendingPromotion = promotion?.attempt === attempt ? promotion : null;
   const isLearning = attempt.learn?.step === ELearnStep.Learning;
 
   const marks = useMemo(() => {
@@ -65,10 +75,26 @@ export function Board({ attempt, onAction, className }: IBoardProps) {
 
   const handleMove = useCallback(
     (from: Key, to: Key) => {
+      if (isPromotionMove(attempt, from, to)) {
+        setPromotion({ attempt, from, to });
+        return;
+      }
+
       const uci = parseBoardMove(attempt, from, to);
       if (uci) onAction({ type: 'userMove', uci });
     },
     [attempt, onAction],
+  );
+
+  const handlePromote = useCallback(
+    (role: TPromotionRole | null) => {
+      setPromotion(null);
+      if (!role || !pendingPromotion) return;
+
+      const uci = parseBoardMove(attempt, pendingPromotion.from, pendingPromotion.to, role);
+      if (uci) onAction({ type: 'userMove', uci });
+    },
+    [attempt, pendingPromotion, onAction],
   );
 
   const isWrong = attempt.phase === EAttemptPhase.Wrong;
@@ -86,6 +112,12 @@ export function Board({ attempt, onAction, className }: IBoardProps) {
         badges={badges}
         movableColor={view.movable ?? 'none'}
         onMove={handleMove}
+        promotion={
+          pendingPromotion && view.movable
+            ? { square: pendingPromotion.to, color: view.movable }
+            : undefined
+        }
+        onPromote={handlePromote}
         className={cn(isWrong && 'cursor-pointer', className)}
       />
     </div>

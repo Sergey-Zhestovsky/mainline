@@ -1,3 +1,4 @@
+import { Popover } from '@base-ui/react/popover';
 import { Chessground } from '@lichess-org/chessground';
 import type { Api } from '@lichess-org/chessground/api';
 import type { Config } from '@lichess-org/chessground/config';
@@ -32,6 +33,17 @@ export interface IChessBoardBadge {
   kind: TBadgeKind;
 }
 
+/** A piece a pawn may become. */
+export type TPromotionRole = 'queen' | 'rook' | 'bishop' | 'knight';
+
+/** A pawn that reached the last rank and waits for the piece it becomes. */
+export interface IChessBoardPromotion {
+  /** The square the pawn moved to. */
+  square: Key;
+  /** The pawn's side. */
+  color: Color;
+}
+
 export interface IChessBoardProps {
   /** The position to show. Defaults to the standard start position. A new value replaces the
    * pieces; moves made on the board since are dropped. */
@@ -56,6 +68,13 @@ export interface IChessBoardProps {
   movableColor?: Color | 'both' | 'none';
   /** Called after the user moves a piece, with its from and to squares. */
   onMove?: (from: Key, to: Key) => void;
+  /** A pawn waiting to be promoted: a picker of pieces opens over its square. */
+  promotion?: IChessBoardPromotion;
+  /** Called with the piece picked for the promotion, or with null when the picker is closed
+   * without one; the board then puts the pawn back. */
+  onPromote?: (role: TPromotionRole | null) => void;
+  /** The picker's accessible name. Defaults to `'Promote to'`. */
+  promotionAriaLabel?: string;
   /** Classes added to the board's frame. */
   className?: string;
 }
@@ -74,6 +93,15 @@ const NAG_GLYPHS: Partial<Record<TBadgeKind, string>> = {
   dubious: '?!',
   mistake: '?',
   blunder: '??',
+};
+
+const PROMOTION_ROLES: TPromotionRole[] = ['queen', 'knight', 'rook', 'bishop'];
+
+const ROLE_NAMES: Record<TPromotionRole, string> = {
+  queen: 'Queen',
+  rook: 'Rook',
+  bishop: 'Bishop',
+  knight: 'Knight',
 };
 
 /** The side to move, from the FEN's second field. */
@@ -123,6 +151,71 @@ function ChessBoardBadge({ kind }: { kind: TBadgeKind }) {
   );
 }
 
+interface IChessBoardPromotionPickerProps extends IChessBoardPromotion {
+  orientation: Color;
+  ariaLabel: string;
+  onPick: (role: TPromotionRole | null) => void;
+}
+
+/**
+ * The pieces a pawn may become, in a column that starts on its square and runs into the board.
+ * Escape and a click outside close it without a piece.
+ */
+function ChessBoardPromotionPicker({
+  square,
+  color,
+  orientation,
+  ariaLabel,
+  onPick,
+}: IChessBoardPromotionPickerProps) {
+  const anchorRef = useRef<HTMLDivElement>(null);
+  const position = squarePosition(square, orientation);
+  const isTopRow = position.top === '0%';
+
+  return (
+    <div className="mn-board-overlay">
+      <div ref={anchorRef} className="mn-board-badge-square" style={position} />
+
+      <Popover.Root open modal onOpenChange={(open) => !open && onPick(null)}>
+        <Popover.Portal>
+          <Popover.Positioner
+            anchor={anchorRef}
+            side={isTopRow ? 'bottom' : 'top'}
+            sideOffset={({ anchor }) => -anchor.height}
+            className="z-30"
+          >
+            <Popover.Popup
+              aria-label={ariaLabel}
+              className={cn(
+                'flex overflow-hidden bg-[#f1ece1]/90 shadow-[0_0_10px_2px_rgb(0_0_0/0.3)] transition-opacity duration-150 outline-none data-ending-style:opacity-0 data-starting-style:opacity-0',
+                isTopRow ? 'flex-col' : 'flex-col-reverse',
+              )}
+            >
+              {PROMOTION_ROLES.map((role) => (
+                <button
+                  key={role}
+                  type="button"
+                  aria-label={ROLE_NAMES[role]}
+                  onClick={() => onPick(role)}
+                  className="group flex h-(--anchor-height) w-(--anchor-width) cursor-pointer items-center justify-center transition-colors duration-150 hover:bg-chip focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-link"
+                >
+                  <span
+                    className={cn(
+                      'mn-board-promotion-piece size-[90%] bg-cover transition-[scale] duration-150 ease-out group-hover:scale-108 motion-reduce:transition-none',
+                      role,
+                      color,
+                    )}
+                  />
+                </button>
+              ))}
+            </Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    </div>
+  );
+}
+
 /**
  * The chessboard. It owns one chessground instance and keeps it in step with its props.
  *
@@ -143,6 +236,9 @@ export function ChessBoard({
   badges,
   movableColor,
   onMove,
+  promotion,
+  onPromote,
+  promotionAriaLabel = 'Promote to',
   className,
 }: IChessBoardProps) {
   const areaRef = useRef<HTMLDivElement>(null);
@@ -151,6 +247,8 @@ export function ChessBoard({
   // The first values go straight into the new instance; later changes go through api.set().
   const fenRef = useRef(fen);
   const orientationRef = useRef(orientation);
+  // The overlays last sent, to put the board back when a promotion is called off.
+  const overlayRef = useRef<Config>({});
   // Always calls the latest onMove, so a new callback doesn't need a new instance.
   const handleMove = useEffectEvent((from: Key, to: Key) => onMove?.(from, to));
 
@@ -210,8 +308,19 @@ export function ChessBoard({
       config.turnColor = turnColor(fen);
     }
 
+    overlayRef.current = config;
     apiRef.current?.set(config);
   }, [fen, lastMove, selected, destinations, check, marks, arrows, movableColor]);
+
+  // chessground has already moved the pawn; without a piece, it goes back to where it was.
+  const handlePromote = (role: TPromotionRole | null) => {
+    if (!role) {
+      const fen = fenRef.current;
+      apiRef.current?.set({ ...overlayRef.current, fen, turnColor: turnColor(fen) });
+    }
+
+    onPromote?.(role);
+  };
 
   return (
     <div className={cn('mn-board', movableColor === 'none' && 'mn-board-locked', className)}>
@@ -230,6 +339,16 @@ export function ChessBoard({
               </div>
             ))}
           </div>
+        )}
+
+        {promotion && (
+          <ChessBoardPromotionPicker
+            square={promotion.square}
+            color={promotion.color}
+            orientation={orientation}
+            ariaLabel={promotionAriaLabel}
+            onPick={handlePromote}
+          />
         )}
       </div>
     </div>

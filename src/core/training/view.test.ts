@@ -5,6 +5,7 @@ import { ESide, type IDrill } from '@/core/pgn/types';
 
 import { reduceSession, startSession } from './session';
 import {
+  EAttemptPhase,
   EHintLevel,
   ESessionOrder,
   ESessionType,
@@ -18,6 +19,7 @@ import {
   buildSessionProgress,
   EMoveResult,
   findMoveComments,
+  isPromotionMove,
   parseBoardMove,
 } from './view';
 
@@ -42,6 +44,8 @@ const ITALIAN = '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. O-O Nf6 5. d3 d6 *';
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const AFTER_E4 = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
 const AFTER_D4 = 'rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1';
+/** White underpromotes to a knight. */
+const PROMOTION = '[FEN "4k3/P7/8/8/8/8/8/4K3 w - - 0 1"]\n\n1. a8=N *';
 
 const play = (session: ISession, ...events: TSessionEvent[]) => {
   return events.reduce(reduceSession, session);
@@ -197,17 +201,49 @@ describe('board view', () => {
       expect(parseMove(beforeCastling(), 'e1', 'h1')).toBe('e1g1');
     });
 
-    it('promotes a pawn reaching the last rank to a queen', () => {
-      const session = startDrills(
-        '[FEN "4k3/P7/8/8/8/8/8/4K3 w - - 0 1"]\n\n1. a8=Q+ *',
-        ETargetSide.White,
-      );
+    it('promotes a pawn reaching the last rank to the piece picked', () => {
+      const session = startDrills(PROMOTION, ETargetSide.White);
+      const attempt = session.currentAttempt!;
 
-      expect(parseMove(session, 'a7', 'a8')).toBe('a7a8q');
+      expect(parseBoardMove(attempt, 'a7', 'a8', 'queen')).toBe('a7a8q');
+      expect(parseBoardMove(attempt, 'a7', 'a8', 'knight')).toBe('a7a8n');
+    });
+
+    it('gives null for a promotion without a piece, and for a piece on another move', () => {
+      const session = startDrills(PROMOTION, ETargetSide.White);
+      const attempt = session.currentAttempt!;
+
+      expect(parseMove(session, 'a7', 'a8')).toBeNull();
+      expect(parseBoardMove(attempt, 'e1', 'e2', 'queen')).toBeNull();
     });
 
     it('gives null for an illegal move', () => {
       expect(parseMove(startDrills(ITALIAN, ETargetSide.White), 'e2', 'e5')).toBeNull();
+    });
+
+    it('completes a drill that underpromotes', () => {
+      const session = startDrills(PROMOTION, ETargetSide.White);
+      const uci = parseBoardMove(session.currentAttempt!, 'a7', 'a8', 'knight')!;
+
+      expect(play(session, move(uci)).currentAttempt!.phase).toBe(EAttemptPhase.Complete);
+    });
+  });
+
+  describe('isPromotionMove', () => {
+    it('tells a pawn reaching the last rank from other moves', () => {
+      const attempt = startDrills(PROMOTION, ETargetSide.White).currentAttempt!;
+
+      expect(isPromotionMove(attempt, 'a7', 'a8')).toBe(true);
+      expect(isPromotionMove(attempt, 'e1', 'e2')).toBe(false);
+      expect(isPromotionMove(attempt, 'a7', 'b8')).toBe(false);
+    });
+
+    it('does not take castling for a promotion, from either drop square', () => {
+      const attempt = beforeCastling().currentAttempt!;
+
+      expect(isPromotionMove(attempt, 'e1', 'g1')).toBe(false);
+      expect(isPromotionMove(attempt, 'e1', 'h1')).toBe(false);
+      expect(parseBoardMove(attempt, 'e1', 'h1', 'queen')).toBeNull();
     });
   });
 

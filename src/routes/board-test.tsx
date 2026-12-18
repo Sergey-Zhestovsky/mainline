@@ -64,15 +64,34 @@ once.} Qe7 {Guards f7 and keeps b7 covered.}) 4. d3 {A quiet line: White keeps t
 center closed and develops.} Bc5 (4... Bc5 5. O-O d6 {Both sides finish their
 development before the middlegame plans begin.}) *`;
 
-const parsed = parsePgn(CHAPTER_PGN);
-if (!parsed.ok) throw new Error(`The test chapter does not parse: ${parsed.error.message}`);
+// Promotions from a set position: a capture, a check, underpromotions to a rook and a knight,
+// and Black promoting in reply. Every piece of the picker is right somewhere.
+const PROMOTION_PGN = `[FEN "r3k3/1P4P1/8/8/8/8/1p6/R3K3 w - - 0 1"]
+[SetUp "1"]
 
-const CHAPTER: ISessionChapter = {
-  id: 'italian',
-  name: 'Italian Game',
-  side: ETargetSide.Both,
-  drills: parsed.drills,
+1. bxa8=Q+ {A capture that promotes, with check.} (1. b8=R+ {An underpromotion to a rook,
+also with check.} Rxb8 2. g8=Q+ Kd7) 1... Kf7 2. g8=N {The knight: a queen would do too,
+but this line wants the knight.} (2. g8=Q+ Ke7) 2... bxa1=N {Black captures and underpromotes to a knight.}
+(2... b1=N {Black underpromotes to a knight.}) (2... b1=Q+ 3. Kd2) 3. Kd2 *`;
+
+/** Parses a hardcoded chapter, played from both sides. */
+const parseChapter = (id: string, name: string, pgn: string): ISessionChapter => {
+  const parsed = parsePgn(pgn);
+  if (!parsed.ok) throw new Error(`Test chapter ${name}: ${parsed.error.message}`);
+  return { id: id, name: name, side: ETargetSide.Both, drills: parsed.drills };
 };
+
+const CHAPTERS = {
+  italian: parseChapter('italian', 'Italian Game', CHAPTER_PGN),
+  promotion: parseChapter('promotion', 'Promotions', PROMOTION_PGN),
+};
+
+type TChapterId = keyof typeof CHAPTERS;
+
+const CHAPTER_OPTIONS = [
+  { value: 'italian', label: 'Italian' },
+  { value: 'promotion', label: 'Promotions' },
+] as const satisfies readonly { value: TChapterId; label: string }[];
 
 const SIDE_OPTIONS = [
   { value: ETargetSide.White, label: 'White' },
@@ -317,20 +336,27 @@ function TrainingSession({
 }
 
 function BoardTestPage() {
+  const [chapterId, setChapterId] = useState<TChapterId>('italian');
   const [sidePick, setSidePick] = useState(ETargetSide.White);
   const [order, setOrder] = useState(ESessionOrder.Sequence);
   const [type, setType] = useState(ESessionType.Train);
   // Start again mounts a fresh session through the key.
   const [run, setRun] = useState(0);
 
-  // A type, side or order change starts a new session.
+  // A chapter, type, side or order change starts a new session.
   const input = useMemo((): ISessionStartInput => {
-    return { type: type, chapters: [CHAPTER], sidePick: sidePick, order: order };
-  }, [type, sidePick, order]);
+    return { type: type, chapters: [CHAPTERS[chapterId]], sidePick: sidePick, order: order };
+  }, [chapterId, type, sidePick, order]);
 
   return (
     <div className="mx-auto flex max-w-300 flex-col gap-4 p-4">
       <div className="flex flex-wrap items-center gap-4">
+        <SegmentedControl
+          options={CHAPTER_OPTIONS}
+          value={chapterId}
+          onValueChange={setChapterId}
+          aria-label="Chapter"
+        />
         <SegmentedControl
           options={TYPE_OPTIONS}
           value={type}

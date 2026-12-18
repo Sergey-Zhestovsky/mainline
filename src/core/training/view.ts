@@ -3,12 +3,19 @@ import { chessgroundDests } from 'chessops/compat';
 import { makeFen } from 'chessops/fen';
 import { makeSan } from 'chessops/san';
 import type { Role, SquareName } from 'chessops/types';
-import { parseUci, squareRank } from 'chessops/util';
+import { parseUci } from 'chessops/util';
 
 import { createPosition, formatUci, playUcis } from '@/core/chess/chess';
 import { ESide } from '@/core/pgn/types';
 
-import { EAttemptPhase, type EHintLevel, ELearnStep, type IAttempt, type ISession } from './types';
+import {
+  EAttemptPhase,
+  type EHintLevel,
+  ELearnStep,
+  type IAttempt,
+  type ISession,
+  type TPromotionRole,
+} from './types';
 
 export enum EMoveResult {
   Correct = 'correct',
@@ -148,22 +155,30 @@ export const buildBoardView = (attempt: IAttempt): IBoardView => {
 };
 
 /**
- * Turns a move made on the board into the drill's UCI form: castling as the king's two-square
- * move, and a pawn reaching the last rank promoted to a queen. Null when the move is not legal.
+ * Turns a move made on the board into the drill's UCI form, with castling as the king's
+ * two-square move. A pawn reaching the last rank needs the piece it becomes. Null when the move
+ * is not legal.
  */
-export const parseBoardMove = (attempt: IAttempt, from: string, to: string): string | null => {
+export const parseBoardMove = (
+  attempt: IAttempt,
+  from: string,
+  to: string,
+  promotion?: TPromotionRole,
+): string | null => {
   const move = parseUci(from + to);
   if (!move || !('from' in move)) return null;
 
   const position = playUcis(createPosition(attempt.startFen), attempt.played);
 
-  if (position.board.get(move.from)?.role === 'pawn') {
-    const lastRank = squareRank(move.to) === 0 || squareRank(move.to) === 7;
-    if (lastRank) move.promotion = 'queen';
-  }
-
-  const normalized = normalizeMove(position, move);
+  // The piece goes on after normalizing: normalizing rewrites castling as a new move without it,
+  // and a castling move would then pass as a promotion.
+  const normalized = { ...normalizeMove(position, move), promotion: promotion };
   return position.isLegal(normalized) ? formatUci(position, normalized) : null;
+};
+
+/** Whether a move made on the board is a pawn reaching the last rank, which needs a piece picked. */
+export const isPromotionMove = (attempt: IAttempt, from: string, to: string) => {
+  return parseBoardMove(attempt, from, to, 'queen') !== null;
 };
 
 /**

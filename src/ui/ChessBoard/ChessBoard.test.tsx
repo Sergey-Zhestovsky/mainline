@@ -1,5 +1,6 @@
-import { render, waitFor } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
 
 import { ChessBoard } from './ChessBoard';
 
@@ -121,5 +122,48 @@ describe('ChessBoard', () => {
 
     expect(container.querySelectorAll('coords.ranks coord')).toHaveLength(8);
     expect(container.querySelectorAll('coords.files coord')).toHaveLength(8);
+  });
+
+  describe('promotion picker', () => {
+    const PROMOTING = '4k3/P7/8/8/8/8/8/4K3 w - - 0 1';
+
+    it('offers the four pieces, queen first, and sends the one picked', async () => {
+      const onPromote = vi.fn();
+      render(
+        <ChessBoard
+          fen={PROMOTING}
+          promotion={{ square: 'a8', color: 'white' }}
+          onPromote={onPromote}
+        />,
+      );
+
+      const picker = await screen.findByRole('dialog', { name: 'Promote to' });
+      const names = [...picker.querySelectorAll('button')].map((button) => button.ariaLabel);
+      expect(names).toEqual(['Queen', 'Knight', 'Rook', 'Bishop']);
+      expect(picker.querySelector('.mn-board-promotion-piece.knight.white')).toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole('button', { name: 'Knight' }));
+      expect(onPromote).toHaveBeenCalledWith('knight');
+    });
+
+    it('closes without a piece on Escape', async () => {
+      const onPromote = vi.fn();
+      render(
+        <ChessBoard
+          fen={PROMOTING}
+          promotion={{ square: 'a8', color: 'white' }}
+          onPromote={onPromote}
+        />,
+      );
+
+      await screen.findByRole('dialog', { name: 'Promote to' });
+      await userEvent.keyboard('{Escape}');
+      expect(onPromote).toHaveBeenCalledWith(null);
+    });
+
+    it('shows nothing without a pawn to promote', () => {
+      render(<ChessBoard fen={PROMOTING} />);
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
   });
 });

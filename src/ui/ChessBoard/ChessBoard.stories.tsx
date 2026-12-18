@@ -195,3 +195,23 @@ export const MoveAnnotations: Story = {
     ],
   },
 };
+
+// ---------- Promotion ----------
+
+export const Promotion: Story = {
+  name: 'Promotion picker',
+  args: {
+    fen: '4k3/P7/8/8/8/8/8/4K3 w - - 0 1',
+    promotion: { square: 'a8', color: 'white' },
+    onPromote: fn(),
+  },
+};
+
+export const PromotionFromBelow: Story = {
+  name: 'Promotion picker: bottom edge',
+  args: {
+    fen: '4k3/8/8/8/8/8/p7/4K3 b - - 0 1',
+    promotion: { square: 'a1', color: 'black' },
+    onPromote: fn(),
+  },
+};

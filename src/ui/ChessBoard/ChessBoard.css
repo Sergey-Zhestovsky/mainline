@@ -65,7 +65,7 @@
 .mn-board cg-board square.move-dest:hover,
 .mn-board cg-board square.move-dest.hover,
 .mn-board cg-board square.drop {
-  box-shadow: inset 0 0 0 6px rgb(255 255 255 / 60%);
+  background-color: var(--color-square-selected);
 }
 
 .mn-board cg-board square.ok {
@@ -79,6 +79,12 @@
 
 .mn-board cg-board square.hint {
   background-color: var(--color-square-hint);
+}
+
+/* While a move animates, chessground keeps a piece it removes (a capture, or the pawn a promotion
+   replaces) at half opacity under the new one. */
+.mn-board cg-board piece.fading {
+  display: none;
 }
 
 /* ---------- Arrows ---------- */
@@ -107,17 +113,17 @@
 
 .mn-board-badge {
   position: absolute;
-  top: -4px;
-  right: -4px;
+  top: -5px;
+  right: -5px;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 30%;
-  height: 30%;
+  width: 35%;
+  height: 35%;
   border-radius: 50%;
-  box-shadow: -1px 1px 2px 0px rgb(0 0 0 / 25%);
+  box-shadow: -1px 1px 2px 0px rgb(0 0 0 / 20%);
   font-family: var(--font-sans);
-  font-size: 1.9cqw;
+  font-size: 2.2cqw;
   font-weight: 800;
   line-height: 1;
   color: var(--color-badge-ink);
@@ -166,19 +172,23 @@
   background-image: url('./pieces/wK.svg');
 }
 
-.mn-board .cg-wrap piece.queen.white {
+.mn-board .cg-wrap piece.queen.white,
+.mn-board-promotion-piece.queen.white {
   background-image: url('./pieces/wQ.svg');
 }
 
-.mn-board .cg-wrap piece.rook.white {
+.mn-board .cg-wrap piece.rook.white,
+.mn-board-promotion-piece.rook.white {
   background-image: url('./pieces/wR.svg');
 }
 
-.mn-board .cg-wrap piece.bishop.white {
+.mn-board .cg-wrap piece.bishop.white,
+.mn-board-promotion-piece.bishop.white {
   background-image: url('./pieces/wB.svg');
 }
 
-.mn-board .cg-wrap piece.knight.white {
+.mn-board .cg-wrap piece.knight.white,
+.mn-board-promotion-piece.knight.white {
   background-image: url('./pieces/wN.svg');
 }
 
@@ -190,19 +200,23 @@
   background-image: url('./pieces/bK.svg');
 }
 
-.mn-board .cg-wrap piece.queen.black {
+.mn-board .cg-wrap piece.queen.black,
+.mn-board-promotion-piece.queen.black {
   background-image: url('./pieces/bQ.svg');
 }
 
-.mn-board .cg-wrap piece.rook.black {
+.mn-board .cg-wrap piece.rook.black,
+.mn-board-promotion-piece.rook.black {
   background-image: url('./pieces/bR.svg');
 }
 
-.mn-board .cg-wrap piece.bishop.black {
+.mn-board .cg-wrap piece.bishop.black,
+.mn-board-promotion-piece.bishop.black {
   background-image: url('./pieces/bB.svg');
 }
 
-.mn-board .cg-wrap piece.knight.black {
+.mn-board .cg-wrap piece.knight.black,
+.mn-board-promotion-piece.knight.black {
   background-image: url('./pieces/bN.svg');
 }
 
