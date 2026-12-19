@@ -48,13 +48,23 @@ export function Checkbox({ label, mark = 'check', className, disabled, ...props 
   );
 
   if (label === undefined) {
-    return <span className={cn('inline-flex', disabled && 'opacity-40', className)}>{box}</span>;
+    return (
+      <span
+        className={cn(
+          'inline-flex transition-opacity duration-150',
+          disabled && 'opacity-40',
+          className,
+        )}
+      >
+        {box}
+      </span>
+    );
   }
 
   return (
     <label
       className={cn(
-        'inline-flex items-center gap-2.5 text-body',
+        'inline-flex items-center gap-2.5 text-body transition-opacity duration-150',
         disabled ? 'opacity-40' : 'cursor-pointer',
         className,
       )}

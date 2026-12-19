@@ -60,7 +60,7 @@ export function SegmentedControl<TValue extends string>({
       onValueChange={handleChange}
       disabled={disabled}
       className={cn(
-        'inline-flex gap-1.5 rounded-full bg-seg-bg p-1.5 data-disabled:opacity-40',
+        'inline-flex gap-1.5 rounded-full bg-seg-bg p-1.5 transition-opacity duration-150 data-disabled:opacity-40',
         className,
       )}
       {...aria}

@@ -40,7 +40,10 @@ export function Slider({
 }: ISliderProps) {
   return (
     <BaseSlider.Root
-      className={cn('flex items-center gap-2.5 data-disabled:opacity-40', className)}
+      className={cn(
+        'flex items-center gap-2.5 transition-opacity duration-150 data-disabled:opacity-40',
+        className,
+      )}
       {...props}
     >
       <BaseSlider.Control className="flex h-6 w-34.5 cursor-pointer touch-none items-center px-2.25 data-disabled:cursor-default">

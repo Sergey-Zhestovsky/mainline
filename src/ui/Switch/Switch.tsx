@@ -31,14 +31,22 @@ export function Switch({ label, className, disabled, ...props }: ISwitchProps) {
 
   if (label === undefined) {
     return (
-      <span className={cn('inline-flex', disabled && 'opacity-40', className)}>{control}</span>
+      <span
+        className={cn(
+          'inline-flex transition-opacity duration-150',
+          disabled && 'opacity-40',
+          className,
+        )}
+      >
+        {control}
+      </span>
     );
   }
 
   return (
     <label
       className={cn(
-        'inline-flex items-center gap-3 text-body',
+        'inline-flex items-center gap-3 text-body transition-opacity duration-150',
         disabled ? 'opacity-40' : 'cursor-pointer',
         className,
       )}
