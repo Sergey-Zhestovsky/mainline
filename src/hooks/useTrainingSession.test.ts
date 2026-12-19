@@ -1,108 +1,78 @@
 import { act, renderHook } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import 'fake-indexeddb/auto';
 
 import { parsePgn } from '@/core/pgn/pgn';
-import {
-  EAttemptPhase,
-  EHintLevel,
-  ESessionOrder,
-  ESessionType,
-  ETargetSide,
-  type ISessionStartInput,
-} from '@/core/training/types';
+import { ESessionOrder, ESessionType, ETargetSide } from '@/core/training/types';
+import { database, sessionRepository } from '@/data/repositories';
 
 import { useTrainingSession } from './useTrainingSession';
 
-const parsed = parsePgn('1. e4 e5 2. Nf3 *');
-if (!parsed.ok) throw new Error(parsed.error.message);
+const navigate = vi.fn();
+const location: { href: string; state: { returnTo?: string } } = {
+  href: '/chapters/c1?tab=lines',
+  state: {},
+};
 
-const createInput = (side: ETargetSide): ISessionStartInput => {
+vi.mock('@tanstack/react-router', () => ({
+  useNavigate: () => navigate,
+  useRouter: () => ({ state: { location } }),
+}));
+
+/** Builds a session start input from a chapter with two drills. */
+const createStartInput = () => {
+  const parsed = parsePgn('1. e4 e5 (1... c5 2. Nf3) 2. Nf3 Nc6 *');
+  if (!parsed.ok) throw new Error(parsed.error.message);
+
+  const chapter = { id: 'c1', name: 'Open games', side: ETargetSide.White, drills: parsed.drills };
   return {
     type: ESessionType.Train,
-    chapters: [{ id: 'chapter', name: 'Chapter', side: ETargetSide.Both, drills: parsed.drills }],
-    sidePick: side,
+    chapters: [chapter],
+    sidePick: ETargetSide.White,
     order: ESessionOrder.Sequence,
   };
 };
 
-const AS_WHITE = createInput(ETargetSide.White);
-const AS_BLACK = createInput(ETargetSide.Black);
-
 describe('useTrainingSession', () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
+  beforeEach(async () => {
+    navigate.mockReset();
+    location.state = {};
+    await sessionRepository.clear();
   });
 
-  afterEach(() => {
-    vi.useRealTimers();
-  });
+  it('starts a session and opens it with the page it started from in the history state', async () => {
+    const { result } = renderHook(() => useTrainingSession());
 
-  it('plays the app move after the reply delay', () => {
-    const { result } = renderHook(() => useTrainingSession(AS_BLACK, 300));
-    expect(result.current.session.currentAttempt?.phase).toBe(EAttemptPhase.AppToMove);
+    await act(() => result.current.start(createStartInput()));
 
-    act(() => vi.advanceTimersByTime(299));
-    expect(result.current.session.currentAttempt?.played).toEqual([]);
-
-    act(() => vi.advanceTimersByTime(1));
-    expect(result.current.session.currentAttempt?.played).toEqual(['e2e4']);
-    expect(result.current.session.currentAttempt?.phase).toBe(EAttemptPhase.UserToMove);
-  });
-
-  it('replies to a user move', () => {
-    const { result } = renderHook(() => useTrainingSession(AS_WHITE));
-
-    act(() => result.current.dispatch({ type: 'userMove', uci: 'e2e4' }));
-    expect(result.current.session.currentAttempt?.phase).toBe(EAttemptPhase.AppToMove);
-
-    act(() => vi.advanceTimersByTime(500));
-    expect(result.current.session.currentAttempt?.played).toEqual(['e2e4', 'e7e5']);
-  });
-
-  it('shows a hint on the user move', () => {
-    const { result } = renderHook(() => useTrainingSession(AS_WHITE));
-
-    act(() => result.current.dispatch({ type: 'hint' }));
-    expect(result.current.session.currentAttempt?.hint).toEqual({
-      level: EHintLevel.Piece,
-      uci: 'e2e4',
+    expect(await sessionRepository.readProgress()).toEqual({ done: 0, total: 2 });
+    expect(navigate).toHaveBeenCalledWith({
+      to: '/board-test',
+      state: { returnTo: location.href },
     });
   });
 
-  it('goes on to the next drill and ends the session after the last one', () => {
-    const { result } = renderHook(() => useTrainingSession(AS_WHITE));
+  it('ends the session and returns to the page it started from', async () => {
+    const { result } = renderHook(() => useTrainingSession());
+    await act(() => result.current.start(createStartInput()));
+    location.state = { returnTo: '/chapters/c1?tab=lines' };
 
-    act(() => result.current.dispatch({ type: 'userMove', uci: 'e2e4' }));
-    act(() => vi.advanceTimersByTime(500));
-    act(() => result.current.dispatch({ type: 'userMove', uci: 'g1f3' }));
-    expect(result.current.session.currentAttempt?.phase).toBe(EAttemptPhase.Complete);
+    await act(() => result.current.end());
 
-    act(() => result.current.dispatch({ type: 'nextDrill' }));
-    expect(result.current.session.currentAttempt).toBeNull();
+    expect(await database.session.count()).toBe(0);
+    expect(navigate).toHaveBeenLastCalledWith({ href: '/chapters/c1?tab=lines' });
   });
 
-  it('starts a new session when the input changes, dropping the pending reply', () => {
-    const { result, rerender } = renderHook(({ input }) => useTrainingSession(input), {
-      initialProps: { input: AS_WHITE },
-    });
+  it.each([
+    ['no page was given', {}],
+    ['the page leaves the app', { returnTo: '//elsewhere.example' }],
+  ])('ends on the fallback page when %s', async (_, state) => {
+    location.state = state;
+    const { result } = renderHook(() => useTrainingSession());
 
-    act(() => result.current.dispatch({ type: 'userMove', uci: 'e2e4' }));
-    rerender({ input: AS_BLACK });
+    await act(() => result.current.end());
 
-    expect(result.current.session.currentAttempt?.side).toBe('black');
-    expect(result.current.session.currentAttempt?.played).toEqual([]);
-
-    // The new session waits a full delay for its own first reply.
-    act(() => vi.advanceTimersByTime(499));
-    expect(result.current.session.currentAttempt?.played).toEqual([]);
-    act(() => vi.advanceTimersByTime(1));
-    expect(result.current.session.currentAttempt?.played).toEqual(['e2e4']);
-  });
-
-  it('stops the reply timer on unmount', () => {
-    const { unmount } = renderHook(() => useTrainingSession(AS_BLACK));
-
-    unmount();
-    expect(vi.getTimerCount()).toBe(0);
+    expect(navigate).toHaveBeenCalledWith({ href: '/chapters-test' });
   });
 });

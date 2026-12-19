@@ -1,8 +1,6 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { useMemo, useState } from 'react';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 
 import { Board } from '@/components/Board/Board';
-import { parsePgn } from '@/core/pgn/pgn';
 import { ESide, type IDrill } from '@/core/pgn/types';
 import { isLearnDone } from '@/core/training/attempt';
 import { LEARN_PRACTICE_RUNS } from '@/core/training/constants';
@@ -11,13 +9,8 @@ import {
   EAttemptPhase,
   EHintLevel,
   ELearnStep,
-  ESessionOrder,
-  ESessionType,
-  ETargetSide,
   type IAttempt,
   type ISession,
-  type ISessionChapter,
-  type ISessionStartInput,
   type TSessionAction,
 } from '@/core/training/types';
 import {
@@ -27,87 +20,34 @@ import {
   type IHintView,
   type IMoveComment,
 } from '@/core/training/view';
+import { sessionRepository } from '@/data/repositories';
+import { usePlayTrainingSession } from '@/hooks/usePlayTrainingSession';
 import { useTrainingSession } from '@/hooks/useTrainingSession';
+import { Alert } from '@/ui/Alert/Alert';
 import { Button } from '@/ui/Button/Button';
-import { SegmentedControl } from '@/ui/SegmentedControl/SegmentedControl';
+import { ConfirmDialog } from '@/ui/ConfirmDialog/ConfirmDialog';
 import { SideChip } from '@/ui/SideChip/SideChip';
 import { cn } from '@/utils/cn';
 
+// The board test page stands in for the Training page until that page is built.
 export const Route = createFileRoute('/board-test')({
+  loader: {
+    // Without a saved session there is nothing to play, so go back to the chapters.
+    handler: async () => {
+      const { session } = await sessionRepository.load();
+      if (!session) throw redirect({ to: '/chapters-test' });
+      return session;
+    },
+    // Wait for the fresh session instead of showing a cached one first. The page reads the
+    // session only once, so a cached copy would stay on screen and could overwrite newer moves.
+    staleReloadMode: 'blocking',
+  },
+  // Every visit reads the session again: it may have been played or ended in another tab.
+  shouldReload: true,
+  // load() deletes a corrupt session, so it must not run just because a link was hovered.
+  preload: false,
   component: BoardTestPage,
 });
-
-// A hardcoded chapter until chapters come from storage: the Italian with the Evans Gambit.
-const CHAPTER_PGN = `[Event "?"]
-[Site "?"]
-[Date "????.??.??"]
-[Round "?"]
-[White "?"]
-[Black "?"]
-[Result "*"]
-
-1. e4 {White takes the center and frees the queen and bishop.} e5 {Black claims an
-equal share of the center.} 2. Nf3 {Develops with an attack on e5.} Nc6 {Defends
-e5 and develops.} 3. Bc4 {The Italian: the bishop aims at f7, the weakest point in
-Black's camp.} Nf6 {The Two Knights: Black counterattacks e4 at once.} (3... Bc5
-{The Giuoco Piano. Both bishops now eye the opponent's f-pawn.} 4. b4 {The Evans
-Gambit. White gives a pawn to gain time for c3 and d4.} Bxb4 {Accepting is the
-main line.} (4... Bb6 {The Evans Declined: the bishop stays on its diagonal.} 5. a4
-{Threatening a5 to trap the bishop.} a6 6. a5 Ba7 7. c3 Nf6) (4... Nxb4 $6 {Taking
-with the knight leaves White a tempo up after c3.} 5. c3 Nc6 $1 {Back to safety,
-away from d5 and a6.} 6. d4 exd4 7. cxd4 Bb6 {White has a broad center for the
-pawn.}) (4... Be7 {A quiet way to decline.} 5. a3 Nf6 6. d3 d6) (4... d5 $6 {Black
-strikes back in the center, but it costs a pawn.} 5. exd5 Nxb4 6. O-O) 5. c3 {The
-point of the gambit: the bishop is hit and d4 comes next.} Ba5 {The most popular
-retreat; the bishop pins c3 for now.} 6. d4 d6 7. Qb3 {Pressure on f7 and b7 at
-once.} Qe7 {Guards f7 and keeps b7 covered.}) 4. d3 {A quiet line: White keeps the
-center closed and develops.} Bc5 (4... Bc5 5. O-O d6 {Both sides finish their
-development before the middlegame plans begin.}) *`;
-
-// Promotions from a set position: a capture, a check, underpromotions to a rook and a knight,
-// and Black promoting in reply. Every piece of the picker is right somewhere.
-const PROMOTION_PGN = `[FEN "r3k3/1P4P1/8/8/8/8/1p6/R3K3 w - - 0 1"]
-[SetUp "1"]
-
-1. bxa8=Q+ {A capture that promotes, with check.} (1. b8=R+ {An underpromotion to a rook,
-also with check.} Rxb8 2. g8=Q+ Kd7) 1... Kf7 2. g8=N {The knight: a queen would do too,
-but this line wants the knight.} (2. g8=Q+ Ke7) 2... bxa1=N {Black captures and underpromotes to a knight.}
-(2... b1=N {Black underpromotes to a knight.}) (2... b1=Q+ 3. Kd2) 3. Kd2 *`;
-
-/** Parses a hardcoded chapter, played from both sides. */
-const parseChapter = (id: string, name: string, pgn: string): ISessionChapter => {
-  const parsed = parsePgn(pgn);
-  if (!parsed.ok) throw new Error(`Test chapter ${name}: ${parsed.error.message}`);
-  return { id: id, name: name, side: ETargetSide.Both, drills: parsed.drills };
-};
-
-const CHAPTERS = {
-  italian: parseChapter('italian', 'Italian Game', CHAPTER_PGN),
-  promotion: parseChapter('promotion', 'Promotions', PROMOTION_PGN),
-};
-
-type TChapterId = keyof typeof CHAPTERS;
-
-const CHAPTER_OPTIONS = [
-  { value: 'italian', label: 'Italian' },
-  { value: 'promotion', label: 'Promotions' },
-] as const satisfies readonly { value: TChapterId; label: string }[];
-
-const SIDE_OPTIONS = [
-  { value: ETargetSide.White, label: 'White' },
-  { value: ETargetSide.Black, label: 'Black' },
-  { value: ETargetSide.Both, label: 'Both' },
-] as const;
-
-const ORDER_OPTIONS = [
-  { value: ESessionOrder.Sequence, label: 'In order' },
-  { value: ESessionOrder.Shuffle, label: 'Shuffle' },
-] as const;
-
-const TYPE_OPTIONS = [
-  { value: ESessionType.Train, label: 'Train' },
-  { value: ESessionType.Learn, label: 'Learn' },
-] as const;
 
 const STATUS: Record<EAttemptPhase, string> = {
   [EAttemptPhase.UserToMove]: 'Your move.',
@@ -302,81 +242,64 @@ function AttemptPanel({ session, dispatch }: IAttemptPanelProps) {
   );
 }
 
-/** Runs one session. A new input starts a new one. */
-function TrainingSession({
-  input,
-  onRestart,
-}: {
-  input: ISessionStartInput;
-  onRestart: () => void;
-}) {
-  const { session, dispatch } = useTrainingSession(input);
+/** Plays the saved session, saving it after every move, until the user ends or finishes it. */
+function BoardTestPage() {
+  const initial = Route.useLoaderData();
+  const { session, dispatch, saveError, isTakenOver } = usePlayTrainingSession(initial);
+  const { end } = useTrainingSession();
+  const isComplete = !session.currentAttempt;
+  const doneCount = session.tasks.filter((task) => task.done).length;
 
-  if (!session.currentAttempt) {
+  if (isTakenOver) {
     return (
-      <div className="flex flex-col items-start gap-3">
+      <div className="mx-auto flex max-w-300 flex-col gap-4 p-4">
+        <Alert tone="warning" title="Session open in another tab">
+          <p>This session continues in another tab.</p>
+          <Button className="mt-3" size="small" onClick={() => window.location.reload()}>
+            Reload
+          </Button>
+        </Alert>
+      </div>
+    );
+  }
+
+  if (isComplete) {
+    return (
+      <div className="mx-auto flex max-w-300 flex-col items-start gap-3 p-4">
         <p role="status" className="text-body">
           Session complete: {session.tasks.length} drills played.
         </p>
-        <Button onClick={onRestart}>Start again</Button>
+        <Button onClick={() => void end()}>Finish</Button>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-4 md:flex-row">
-      <div className="w-full max-w-240">
-        <Board attempt={session.currentAttempt} onAction={dispatch} />
-      </div>
-      <div className="md:w-64">
-        <AttemptPanel session={session} dispatch={dispatch} />
-      </div>
-    </div>
-  );
-}
-
-function BoardTestPage() {
-  const [chapterId, setChapterId] = useState<TChapterId>('italian');
-  const [sidePick, setSidePick] = useState(ETargetSide.White);
-  const [order, setOrder] = useState(ESessionOrder.Sequence);
-  const [type, setType] = useState(ESessionType.Train);
-  // Start again mounts a fresh session through the key.
-  const [run, setRun] = useState(0);
-
-  // A chapter, type, side or order change starts a new session.
-  const input = useMemo((): ISessionStartInput => {
-    return { type: type, chapters: [CHAPTERS[chapterId]], sidePick: sidePick, order: order };
-  }, [chapterId, type, sidePick, order]);
-
-  return (
     <div className="mx-auto flex max-w-300 flex-col gap-4 p-4">
-      <div className="flex flex-wrap items-center gap-4">
-        <SegmentedControl
-          options={CHAPTER_OPTIONS}
-          value={chapterId}
-          onValueChange={setChapterId}
-          aria-label="Chapter"
-        />
-        <SegmentedControl
-          options={TYPE_OPTIONS}
-          value={type}
-          onValueChange={setType}
-          aria-label="Session type"
-        />
-        <SegmentedControl
-          options={SIDE_OPTIONS}
-          value={sidePick}
-          onValueChange={setSidePick}
-          aria-label="Side to play"
-        />
-        <SegmentedControl
-          options={ORDER_OPTIONS}
-          value={order}
-          onValueChange={setOrder}
-          aria-label="Order"
-        />
+      {saveError && <Alert tone="error" title="The session could not be saved." />}
+      <div className="flex flex-col gap-4 md:flex-row">
+        <div className="w-full max-w-240">
+          <Board attempt={session.currentAttempt!} onAction={dispatch} />
+        </div>
+        <div className="flex flex-col gap-4 md:w-64">
+          <AttemptPanel session={session} dispatch={dispatch} />
+          <ConfirmDialog
+            trigger={
+              <Button variant="secondary" tone="danger" className="self-start">
+                End session
+              </Button>
+            }
+            title="End this session?"
+            cancelLabel="Keep training"
+            confirmLabel="End session"
+            confirmTone="danger"
+            onConfirm={() => void end()}
+          >
+            Your progress in this session will be discarded: {doneCount} of {session.tasks.length}{' '}
+            drills done.
+          </ConfirmDialog>
+        </div>
       </div>
-      <TrainingSession key={run} input={input} onRestart={() => setRun((count) => count + 1)} />
     </div>
   );
 }

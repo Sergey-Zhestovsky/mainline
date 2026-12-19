@@ -81,7 +81,6 @@ export default defineConfig([
           selector: 'interface',
           format: ['PascalCase'],
           prefix: ['I'],
-          filter: { regex: '^Register$', match: false },
         },
         {
           selector: 'typeAlias',
