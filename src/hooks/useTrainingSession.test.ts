@@ -5,6 +5,7 @@ import 'fake-indexeddb/auto';
 
 import { parsePgn } from '@/core/pgn/pgn';
 import { ESessionOrder, ESessionType, ETargetSide } from '@/core/training/types';
+import { ERepositoryErrorCode, RepositoryError } from '@/data/errors';
 import { database, sessionRepository } from '@/data/repositories';
 
 import { useTrainingSession } from './useTrainingSession';
@@ -15,9 +16,15 @@ const location: { href: string; state: { returnTo?: string } } = {
   state: {},
 };
 
+const showToast = vi.fn();
+
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => navigate,
   useRouter: () => ({ state: { location } }),
+}));
+
+vi.mock('@/ui/Toast/useToast', () => ({
+  useToast: () => ({ show: showToast, close: vi.fn() }),
 }));
 
 /** Builds a session start input from a chapter with two drills. */
@@ -37,6 +44,8 @@ const createStartInput = () => {
 describe('useTrainingSession', () => {
   beforeEach(async () => {
     navigate.mockReset();
+    showToast.mockReset();
+    vi.restoreAllMocks();
     location.state = {};
     await sessionRepository.clear();
   });
@@ -48,8 +57,24 @@ describe('useTrainingSession', () => {
 
     expect(await sessionRepository.readProgress()).toEqual({ done: 0, total: 2 });
     expect(navigate).toHaveBeenCalledWith({
-      to: '/board-test',
+      to: '/training',
       state: { returnTo: location.href },
+    });
+  });
+
+  it('shows a toast and stays on the page when the session cannot be saved', async () => {
+    vi.spyOn(sessionRepository, 'start').mockRejectedValue(
+      new RepositoryError(ERepositoryErrorCode.StorageFull, 'Quota exceeded'),
+    );
+    const { result } = renderHook(() => useTrainingSession());
+
+    await act(() => result.current.start(createStartInput()));
+
+    expect(navigate).not.toHaveBeenCalled();
+    expect(showToast).toHaveBeenCalledWith({
+      tone: 'error',
+      title: 'The session could not be started',
+      description: 'Site storage is full.',
     });
   });
 
@@ -73,6 +98,6 @@ describe('useTrainingSession', () => {
 
     await act(() => result.current.end());
 
-    expect(navigate).toHaveBeenCalledWith({ href: '/chapters-test' });
+    expect(navigate).toHaveBeenCalledWith({ href: '/' });
   });
 });

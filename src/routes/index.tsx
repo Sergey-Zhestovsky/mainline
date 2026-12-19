@@ -1,9 +1,274 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, stripSearchParams } from '@tanstack/react-router';
+import { useMemo, useState } from 'react';
+import * as v from 'valibot';
 
-export const Route = createFileRoute('/')({
-  component: HelloPage,
+import {
+  EChapterSort,
+  type IChapterListQuery,
+  listChapters,
+} from '@/components/ChapterTable/chapter-list';
+import { ChapterTable } from '@/components/ChapterTable/ChapterTable';
+import { StartSessionButton } from '@/components/StartSessionButton/StartSessionButton';
+import { ESessionType, ETargetSide } from '@/core/training/types';
+import type { IChapterRecord } from '@/data/chapter/chapter.types';
+import { useChapters } from '@/hooks/useChapters';
+import { Alert } from '@/ui/Alert/Alert';
+import { Button } from '@/ui/Button/Button';
+import { Card } from '@/ui/Card/Card';
+import { Checkbox } from '@/ui/Checkbox/Checkbox';
+import { ConfirmDialog } from '@/ui/ConfirmDialog/ConfirmDialog';
+import { CheckIcon, FileIcon, PlayIcon, PlusIcon, SortIcon, TrashIcon } from '@/ui/icons/icons';
+import { Menu, MenuItem } from '@/ui/Menu/Menu';
+import { SearchInput } from '@/ui/SearchInput/SearchInput';
+import { SegmentedControl } from '@/ui/SegmentedControl/SegmentedControl';
+import { useToast } from '@/ui/Toast/useToast';
+import { downloadFile, toFileName } from '@/utils/download-file';
+
+const SIDE_FILTERS = ['all', ETargetSide.White, ETargetSide.Black, ETargetSide.Both] as const;
+const DEFAULT_QUERY: IChapterListQuery = { q: '', side: 'all', sort: EChapterSort.Newest };
+
+// A missing or unknown value falls back to its default, so an old or edited link still opens.
+const searchSchema = v.object({
+  q: v.fallback(v.optional(v.string(), DEFAULT_QUERY.q), DEFAULT_QUERY.q),
+  side: v.fallback(v.optional(v.picklist(SIDE_FILTERS), DEFAULT_QUERY.side), DEFAULT_QUERY.side),
+  sort: v.fallback(v.optional(v.enum(EChapterSort), DEFAULT_QUERY.sort), DEFAULT_QUERY.sort),
 });
 
-function HelloPage() {
-  return <h1 className="font-serif text-h1">Hello, Mainline</h1>;
+export const Route = createFileRoute('/')({
+  validateSearch: searchSchema,
+  // Defaults stay out of the URL, so plain Home is just "/".
+  search: { middlewares: [stripSearchParams(DEFAULT_QUERY)] },
+  component: HomePage,
+});
+
+const SIDE_FILTER_OPTIONS = [
+  { value: 'all', label: 'All' },
+  { value: ETargetSide.White, label: 'White' },
+  { value: ETargetSide.Black, label: 'Black' },
+  { value: ETargetSide.Both, label: 'Both' },
+] as const;
+
+const SORT_LABELS: Record<EChapterSort, string> = {
+  [EChapterSort.NameAsc]: 'Name A–Z',
+  [EChapterSort.NameDesc]: 'Name Z–A',
+  [EChapterSort.Newest]: 'Newest first',
+  [EChapterSort.Oldest]: 'Oldest first',
+};
+
+/** Writes a count with its noun, such as "1 chapter" or "12 drills". */
+const formatCount = (count: number, noun: string) => `${count} ${noun}${count === 1 ? '' : 's'}`;
+
+/** Prompts the user to import a first PGN, while there are no chapters. */
+function EmptyChapters() {
+  return (
+    <Card className="flex flex-col items-center gap-5 px-12 py-16 text-center">
+      <span className="flex size-18 items-center justify-center rounded-full bg-chip text-muted">
+        <FileIcon size={34} />
+      </span>
+      <h2 className="font-serif text-h2">Import Your First Chapter</h2>
+      <p className="max-w-130 text-body-lg text-muted">
+        Paste or drop a PGN with your repertoire. Every line becomes a drill you replay from memory,
+        move by move.
+      </p>
+      {/* TODO: open the Import PGN dialog once it is built. */}
+      <Button icon={PlusIcon} disabled>
+        Add chapter
+      </Button>
+      <ol className="mt-4 flex flex-wrap justify-center gap-x-10 gap-y-3 text-body text-muted">
+        <li>
+          <strong className="text-text">1.</strong> Import a PGN
+        </li>
+        <li>
+          <strong className="text-text">2.</strong> Pick the side you play
+        </li>
+        <li>
+          <strong className="text-text">3.</strong> Train over the board
+        </li>
+      </ol>
+    </Card>
+  );
+}
+
+/** Lists the chapters, with search, side filter and sort, and starts sessions on them. */
+function HomePage() {
+  const query = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const toast = useToast();
+  const { chapters, isLoading, removeChapter } = useChapters();
+  const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(() => new Set());
+  // Kept after the dialog closes, so its text stays put while it fades out.
+  const [deleting, setDeleting] = useState<IChapterRecord | null>(null);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+
+  const shownChapters = useMemo(() => listChapters(chapters, query), [chapters, query]);
+  // Checked chapters, also those the filter hides; a deleted one drops out.
+  const selectedChapters = chapters.filter((chapter) => selectedIds.has(chapter.id));
+  const shownSelectedCount = shownChapters.filter((chapter) => selectedIds.has(chapter.id)).length;
+  const isAllShownSelected =
+    shownChapters.length > 0 && shownSelectedCount === shownChapters.length;
+  const drillCount = chapters.reduce((sum, chapter) => sum + chapter.drillCount, 0);
+
+  const updateQuery = (patch: Partial<IChapterListQuery>, replace = false) => {
+    void navigate({ search: (previous) => ({ ...previous, ...patch }), replace });
+  };
+
+  const setSelected = (ids: Iterable<string>, isSelected: boolean) => {
+    setSelectedIds((current) => {
+      const next = new Set(current);
+
+      for (const id of ids) {
+        if (isSelected) next.add(id);
+        else next.delete(id);
+      }
+
+      return next;
+    });
+  };
+
+  const exportChapter = (chapter: IChapterRecord) => {
+    downloadFile(`${toFileName(chapter.name)}.pgn`, chapter.pgn, 'application/x-chess-pgn');
+  };
+
+  const deleteChapter = async (chapter: IChapterRecord) => {
+    try {
+      await removeChapter(chapter.id);
+      setSelected([chapter.id], false);
+    } catch {
+      toast.show({ tone: 'error', title: `"${chapter.name}" could not be deleted.` });
+    }
+  };
+
+  // Nothing until the first read, so the empty state never flashes for a user with chapters.
+  if (isLoading) return null;
+
+  return (
+    <div className="mx-auto flex max-w-300 flex-col gap-7 px-6 pt-12 pb-16 md:px-12">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+        <h1 className="font-serif text-h1">Chapters</h1>
+        {chapters.length > 0 && (
+          <div className="flex flex-wrap items-center gap-3">
+            <StartSessionButton
+              type={ESessionType.Train}
+              chapters={selectedChapters}
+              trigger={
+                <Button
+                  variant="secondary"
+                  icon={PlayIcon}
+                  disabled={selectedChapters.length === 0}
+                >
+                  {selectedChapters.length === 0
+                    ? 'Train selected'
+                    : `Train selected · ${selectedChapters.length}`}
+                </Button>
+              }
+            />
+            {/* TODO: open the Import PGN dialog once it is built. */}
+            <Button icon={PlusIcon} disabled>
+              Add chapter
+            </Button>
+          </div>
+        )}
+      </div>
+
+      {chapters.length === 0 ? (
+        <EmptyChapters />
+      ) : (
+        <>
+          <p className="-mt-5 text-body-lg text-muted">
+            {formatCount(chapters.length, 'chapter')} · {formatCount(drillCount, 'drill')}
+          </p>
+
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-2">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+                <SearchInput
+                  aria-label="Search chapters"
+                  placeholder="Search by name"
+                  value={query.q}
+                  onValueChange={(q) => updateQuery({ q }, true)}
+                  className="min-w-55 flex-[0_1_320px]"
+                />
+                <SegmentedControl
+                  aria-label="Target side"
+                  options={SIDE_FILTER_OPTIONS}
+                  value={query.side}
+                  onValueChange={(side) => updateQuery({ side })}
+                />
+                <div className="flex-1" />
+                <Menu
+                  trigger={
+                    <Button variant="text" size="small" icon={SortIcon}>
+                      {SORT_LABELS[query.sort]}
+                    </Button>
+                  }
+                >
+                  {Object.values(EChapterSort).map((sort) => (
+                    <MenuItem key={sort} onClick={() => updateQuery({ sort })}>
+                      <span className="flex w-4.5 flex-none">
+                        {sort === query.sort && <CheckIcon size={18} />}
+                      </span>
+                      {SORT_LABELS[sort]}
+                    </MenuItem>
+                  ))}
+                </Menu>
+              </div>
+
+              {shownChapters.length > 0 && (
+                <Checkbox
+                  label={`${isAllShownSelected ? 'Deselect all' : 'Select all'} ${shownChapters.length}`}
+                  checked={isAllShownSelected}
+                  mark="minus"
+                  onCheckedChange={() => {
+                    setSelected(
+                      shownChapters.map((chapter) => chapter.id),
+                      !isAllShownSelected,
+                    );
+                  }}
+                  className="min-h-11 self-start px-1 font-semibold"
+                />
+              )}
+            </div>
+
+            {shownChapters.length > 0 ? (
+              <ChapterTable
+                chapters={shownChapters}
+                selectedIds={selectedIds}
+                onSelectChange={(chapter, isSelected) => setSelected([chapter.id], isSelected)}
+                onExport={exportChapter}
+                onDelete={(chapter) => {
+                  setDeleting(chapter);
+                  setIsDeleteOpen(true);
+                }}
+              />
+            ) : (
+              <p className="text-body text-muted">
+                No chapters match. Clear the search or pick another side.
+              </p>
+            )}
+          </div>
+        </>
+      )}
+
+      <ConfirmDialog
+        open={isDeleteOpen}
+        onOpenChange={setIsDeleteOpen}
+        title={`Delete "${deleting?.name}"?`}
+        confirmLabel="Delete chapter"
+        confirmIcon={TrashIcon}
+        confirmTone="danger"
+        onConfirm={() => {
+          if (deleting) void deleteChapter(deleting);
+        }}
+      >
+        <p>
+          The chapter and its{' '}
+          <strong className="text-text">{formatCount(deleting?.drillCount ?? 0, 'drill')}</strong>{' '}
+          will be deleted from this device.
+        </p>
+        <Alert tone="error" title="This can’t be undone">
+          Export the chapter as PGN first if you may need it again.
+        </Alert>
+      </ConfirmDialog>
+    </div>
+  );
 }

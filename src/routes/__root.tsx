@@ -1,5 +1,6 @@
 import { createRootRoute, Outlet } from '@tanstack/react-router';
 
+import { AppHeader } from '@/components/AppHeader/AppHeader';
 import { SettingsProvider } from '@/components/SettingsProvider/SettingsProvider';
 import { StorageGate } from '@/components/StorageGate/StorageGate';
 import { useSessionDiscardNotice } from '@/hooks/useSessionDiscardNotice';
@@ -21,13 +22,15 @@ function RootLayout() {
   );
 }
 
-/** The pages, with the notices that can show on any of them. */
 function AppShell() {
   useSessionDiscardNotice();
 
   return (
-    <main className="min-h-dvh px-6 py-8">
-      <Outlet />
-    </main>
+    <div className="flex min-h-dvh flex-col">
+      <AppHeader />
+      <main className="flex-1">
+        <Outlet />
+      </main>
+    </div>
   );
 }

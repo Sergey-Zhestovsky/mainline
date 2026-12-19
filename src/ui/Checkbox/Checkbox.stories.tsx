@@ -13,6 +13,9 @@ type Story = StoryObj<typeof meta>;
 
 export const Unchecked: Story = {};
 export const Indeterminate: Story = { args: { label: 'Select all', indeterminate: true } };
+export const MinusMark: Story = {
+  args: { label: 'Deselect all', mark: 'minus', defaultChecked: true },
+};
 export const WithoutLabel: Story = {
   args: { 'label': undefined, 'aria-label': 'Select Italian Game' },
 };

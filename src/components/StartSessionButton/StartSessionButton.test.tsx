@@ -1,0 +1,133 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { ESessionOrder, ESessionType, ETargetSide } from '@/core/training/types';
+import type { IChapterRecord } from '@/data/chapter/chapter.types';
+import { devicePrefsRepository } from '@/data/repositories';
+import { Button } from '@/ui/Button/Button';
+
+import { StartSessionButton } from './StartSessionButton';
+import type { IUseStartSessionResult } from './useStartSession';
+
+const startSession: IUseStartSessionResult = {
+  requestStart: vi.fn(() => Promise.resolve()),
+  pendingStart: null,
+  confirmStart: vi.fn(),
+  cancelStart: vi.fn(),
+};
+
+vi.mock('./useStartSession', () => ({
+  useStartSession: () => startSession,
+}));
+
+/** Builds a chapter row with the side and drill count the button reads. */
+const createChapter = (side: ETargetSide, drillCount: number): IChapterRecord => {
+  return {
+    id: 'c1',
+    name: 'Italian Game',
+    nameKey: 'italian game',
+    side,
+    pgn: '',
+    drillCount,
+    lineKeys: [],
+    createdAt: 0,
+    updatedAt: 0,
+  };
+};
+
+/** Renders a Train button for the chapter. */
+const renderTrain = (chapter: IChapterRecord, trigger = <Button>Train</Button>) => {
+  return render(
+    <StartSessionButton type={ESessionType.Train} chapters={[chapter]} trigger={trigger} />,
+  );
+};
+
+describe('StartSessionButton', () => {
+  beforeEach(() => {
+    vi.mocked(startSession.requestStart).mockClear();
+    startSession.pendingStart = null;
+    devicePrefsRepository.set('sessionOrder', ESessionOrder.Sequence);
+  });
+
+  it('starts at once when there is one drill and no side to pick', async () => {
+    const chapter = createChapter(ETargetSide.White, 1);
+    renderTrain(chapter);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Train' }));
+
+    expect(startSession.requestStart).toHaveBeenCalledWith({
+      type: ESessionType.Train,
+      chapters: [chapter],
+      order: ESessionOrder.Sequence,
+      sidePick: ETargetSide.Both,
+    });
+  });
+
+  it('asks for the order and side first, and remembers the order', async () => {
+    renderTrain(createChapter(ETargetSide.Both, 5));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Train' }));
+    expect(startSession.requestStart).not.toHaveBeenCalled();
+    await userEvent.click(await screen.findByRole('button', { name: 'Shuffled' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Black' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Start' }));
+
+    expect(startSession.requestStart).toHaveBeenCalledWith(
+      expect.objectContaining({ order: ESessionOrder.Shuffle, sidePick: ETargetSide.Black }),
+    );
+    expect(devicePrefsRepository.get().sessionOrder).toBe(ESessionOrder.Shuffle);
+  });
+
+  it('asks only for the side when a Both chapter has one drill', async () => {
+    renderTrain(createChapter(ETargetSide.Both, 1));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Train' }));
+
+    expect(await screen.findByRole('group', { name: 'Side' })).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Order' })).not.toBeInTheDocument();
+  });
+
+  it('starts nothing while its trigger is disabled', async () => {
+    renderTrain(createChapter(ETargetSide.White, 1), <Button disabled>Train</Button>);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Train' }));
+
+    expect(startSession.requestStart).not.toHaveBeenCalled();
+  });
+
+  it('keeps the same trigger element when the choices change', () => {
+    const { rerender } = renderTrain(createChapter(ETargetSide.White, 1));
+    const trigger = screen.getByRole('button', { name: 'Train' });
+
+    rerender(
+      <StartSessionButton
+        type={ESessionType.Train}
+        chapters={[createChapter(ETargetSide.Both, 5)]}
+        trigger={<Button>Train</Button>}
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Train' })).toBe(trigger);
+  });
+
+  it('warns before a saved session is discarded', async () => {
+    const chapter = createChapter(ETargetSide.White, 1);
+    startSession.pendingStart = {
+      request: {
+        type: ESessionType.Train,
+        chapters: [chapter],
+        order: ESessionOrder.Sequence,
+        sidePick: ETargetSide.Both,
+      },
+      chapters: [],
+      savedProgress: { done: 2, total: 6 },
+    };
+
+    renderTrain(chapter);
+
+    expect(
+      await screen.findByRole('alertdialog', { name: 'Start a new session?' }),
+    ).toHaveTextContent('Your saved session: 2 of 6 drills done.');
+  });
+});

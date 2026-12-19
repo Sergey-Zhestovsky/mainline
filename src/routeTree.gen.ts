@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BoardTestRouteImport } from './routes/board-test'
 import { Route as ChaptersTestRouteImport } from './routes/chapters-test'
+import { Route as TrainingRouteImport } from './routes/training'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +29,44 @@ const ChaptersTestRoute = ChaptersTestRouteImport.update({
   path: '/chapters-test',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TrainingRoute = TrainingRouteImport.update({
+  id: '/training',
+  path: '/training',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/board-test': typeof BoardTestRoute
   '/chapters-test': typeof ChaptersTestRoute
+  '/training': typeof TrainingRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/board-test': typeof BoardTestRoute
   '/chapters-test': typeof ChaptersTestRoute
+  '/training': typeof TrainingRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/board-test': typeof BoardTestRoute
   '/chapters-test': typeof ChaptersTestRoute
+  '/training': typeof TrainingRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/board-test' | '/chapters-test'
+  fullPaths: '/' | '/board-test' | '/chapters-test' | '/training'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/board-test' | '/chapters-test'
-  id: '__root__' | '/' | '/board-test' | '/chapters-test'
+  to: '/' | '/board-test' | '/chapters-test' | '/training'
+  id: '__root__' | '/' | '/board-test' | '/chapters-test' | '/training'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BoardTestRoute: typeof BoardTestRoute
   ChaptersTestRoute: typeof ChaptersTestRoute
+  TrainingRoute: typeof TrainingRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,6 +92,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChaptersTestRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/training': {
+      id: '/training'
+      path: '/training'
+      fullPath: '/training'
+      preLoaderRoute: typeof TrainingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -89,6 +106,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BoardTestRoute: BoardTestRoute,
   ChaptersTestRoute: ChaptersTestRoute,
+  TrainingRoute: TrainingRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

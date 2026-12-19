@@ -159,13 +159,7 @@ function ChaptersTestPage() {
   };
 
   /** Starts a session, replacing any saved one, and opens it on the board. */
-  const startNewSession = async (input: ISessionStartInput) => {
-    try {
-      await training.start(input);
-    } catch (error) {
-      setSessionError(toErrorMessage(error));
-    }
-  };
+  const startNewSession = (input: ISessionStartInput) => training.start(input);
 
   /** Starts a session on the chapter, first asking to discard the saved one if there is one. */
   const requestStart = (chapter: IChapterRecord) => {

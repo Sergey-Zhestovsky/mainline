@@ -30,6 +30,19 @@ describe('Checkbox', () => {
     expect(box).not.toBeChecked();
   });
 
+  it('shows a minus in place of the tick when its mark is minus', () => {
+    const { container, rerender } = render(
+      <Checkbox label="All" checked onCheckedChange={vi.fn()} />,
+    );
+    expect(container.querySelectorAll('svg.lucide-check:not(.hidden)')).toHaveLength(1);
+
+    rerender(<Checkbox label="All" mark="minus" checked onCheckedChange={vi.fn()} />);
+
+    expect(screen.getByRole('checkbox', { name: 'All' })).toBeChecked();
+    expect(container.querySelectorAll('svg.lucide-check:not(.hidden)')).toHaveLength(0);
+    expect(container.querySelectorAll('svg.lucide-minus:not(.hidden)')).toHaveLength(1);
+  });
+
   it('puts its className on the wrapper when it has no label', () => {
     render(<Checkbox aria-label="Italian Game" className="ml-2" />);
     const box = screen.getByRole('checkbox', { name: 'Italian Game' });
