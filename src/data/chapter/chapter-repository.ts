@@ -22,9 +22,12 @@ export class ChapterRepository {
     return { ...row, nameKey: ChapterRepository.toNameKey(row.name) };
   }
 
-  /** Builds the key two checked names are compared by: "Najdorf  Line" and "najdorf line" match. */
+  /**
+   * Builds the key two checked names are compared by: "Najdorf  Line" and "najdorf line" match.
+   * Lowercased without a locale, so the stored key doesn't change with the browser's language.
+   */
   private static toNameKey(name: string) {
-    return name.replaceAll(/\s+/g, ' ').toLocaleLowerCase();
+    return name.normalize('NFC').trim().replaceAll(/\s+/g, ' ').toLowerCase();
   }
 
   /** Reads rows, leaving out the ones that fail validation. */
@@ -35,7 +38,7 @@ export class ChapterRepository {
   constructor(private readonly db: MainlineDatabase) {}
 
   /** Lists every readable chapter, and counts the rows that could not be read. */
-  list(): Promise<IChapterList> {
+  async list(): Promise<IChapterList> {
     return this.db.run(async () => {
       const rows = await this.db.chapters.toArray();
       const chapters = ChapterRepository.readRecords(rows);
@@ -43,13 +46,27 @@ export class ChapterRepository {
     });
   }
 
+  /**
+   * Tells whether a chapter other than the one with `exceptId` already has this name, compared as
+   * the unique name index compares it. Looks the name up by that index, so it needs no chapter
+   * list. A row that cannot be read counts too: it still holds its name in the index.
+   */
+  async isNameTaken(name: string, exceptId?: string): Promise<boolean> {
+    const key = ChapterRepository.toNameKey(name);
+
+    return this.db.run(async () => {
+      const row = await this.db.chapters.where('nameKey').equals(key).first();
+      return row !== undefined && row.id !== exceptId;
+    });
+  }
+
   /** Gets a chapter by id; undefined if there is none, or its row cannot be read. */
-  get(id: string): Promise<IChapterRecord | undefined> {
+  async get(id: string): Promise<IChapterRecord | undefined> {
     return this.db.run(async () => readRow(chapterRecordSchema, await this.db.chapters.get(id)));
   }
 
   /** Finds the readable chapters that share at least one line key with `keys`, each once. */
-  findByLineKeys(keys: readonly string[]): Promise<IChapterRecord[]> {
+  async findByLineKeys(keys: readonly string[]): Promise<IChapterRecord[]> {
     return this.db.run(async () => {
       if (keys.length === 0) return [];
       const rows = await this.db.chapters.where('lineKeys').anyOf(keys).distinct().toArray();
@@ -101,14 +118,14 @@ export class ChapterRepository {
   }
 
   /** Deletes a chapter for good. */
-  remove(id: string): Promise<void> {
+  async remove(id: string): Promise<void> {
     return this.db.run(() => this.db.chapters.delete(id));
   }
 
   /**
    * Replaces every chapter with these, keeping their ids and times.
    */
-  replaceAll(chapters: readonly TChapterRestore[]): Promise<void> {
+  async replaceAll(chapters: readonly TChapterRestore[]): Promise<void> {
     return this.db.run(async () => {
       const records = chapters.map((chapter) => ChapterRepository.buildRecord(chapter));
 

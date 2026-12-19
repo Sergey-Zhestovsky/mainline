@@ -32,8 +32,13 @@ export interface ISessionStateRecordMeta {
   v: 1;
   /** Epoch ms when the session started. */
   startedAt: number;
-  /** Epoch ms of the last write; tells this tab whether another one wrote since. */
+  /** Epoch ms of the last write. */
   updatedAt: number;
+  /**
+   * A new random id on every write. Tells a tab whether another tab wrote since, which a
+   * timestamp can't: two tabs can write in the same millisecond.
+   */
+  writeId: string;
 }
 
 /**
@@ -51,6 +56,20 @@ export interface ISessionStateRecord extends ISessionStateRecordMeta {
 
 /** A session's state as the caller saves it: the row without what the repository adds to it. */
 export type TSessionState = Omit<ISessionStateRecord, keyof ISessionStateRecordMeta>;
+
+/** How far the saved session got. */
+export interface ISavedSessionProgress {
+  /** Tasks done. */
+  done: number;
+  /** Tasks in the session. */
+  total: number;
+}
+
+/**
+ * What a progress read gives: the progress, `'unreadable'` when the saved row fails its schema
+ * (the next load discards it), or null when no session is saved.
+ */
+export type TSavedSessionProgress = ISavedSessionProgress | 'unreadable' | null;
 
 export interface ISessionLoadResult {
   /** The saved session; null if there is none, or it was discarded. */

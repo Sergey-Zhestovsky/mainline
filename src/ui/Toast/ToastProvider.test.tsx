@@ -1,6 +1,6 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Button } from '@/ui/Button/Button';
 
@@ -17,6 +17,10 @@ function Raise({ title, timeout }: { title: string; timeout?: number }) {
 }
 
 describe('Toast', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   // Base UI hides the close button from assistive tech until the toast is focused or hovered.
   it('shows the title and body, and closes with its close button', async () => {
     render(
@@ -33,15 +37,25 @@ describe('Toast', () => {
     );
   });
 
+  // Fake timers keep the toast open until the test moves the clock, however loaded the machine is.
   it('closes by itself after its timeout', async () => {
+    vi.useFakeTimers();
     render(
-      <ToastProvider timeout={50}>
+      <ToastProvider timeout={5000}>
         <Raise title="Saved" />
       </ToastProvider>,
     );
-    await userEvent.click(screen.getByRole('button', { name: 'Raise Saved' }));
-    expect(await screen.findByText('Saved')).toBeInTheDocument();
-    await act(() => new Promise((resolve) => setTimeout(resolve, 200)));
-    await waitFor(() => expect(screen.queryByText('Saved')).not.toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: 'Raise Saved' }));
+    expect(screen.getByText('Saved')).toBeInTheDocument();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(4900);
+    });
+    expect(screen.getByText('Saved')).toBeInTheDocument();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1000);
+    });
+    expect(screen.queryByText('Saved')).not.toBeInTheDocument();
   });
 });

@@ -29,11 +29,6 @@ once.} Qe7 {Guards f7 and keeps b7 covered.}) 4. d3 {A quiet line: White keeps t
 center closed and develops.} Bc5 (4... Bc5 5. O-O d6 {Both sides finish their
 development before the middlegame plans begin.}) *`;
 
-/**
- * The chapter a new database starts with, so there is something to train before the first
- * import. A finished row, minus its id and times: the name as it is saved, its key, and the drill
- * count and line keys the PGN pipeline gives for SEED_PGN. Tests check all of them still match.
- */
 export const SEED_CHAPTER: Omit<IChapterRecord, 'id' | 'createdAt' | 'updatedAt'> = {
   name: 'Italian Game: Evans Gambit',
   nameKey: 'italian game: evans gambit',

@@ -77,6 +77,16 @@ describe('ChapterRepository', () => {
     });
   });
 
+  describe('isNameTaken', () => {
+    it('matches a name ignoring case, spacing and Unicode form, but not the chapter being edited', async () => {
+      const created = await chapters.create({ ...NAJDORF, name: 'R\u00e9ti Opening' });
+
+      expect(await chapters.isNameTaken('  re\u0301ti   OPENING ')).toBe(true);
+      expect(await chapters.isNameTaken('R\u00e9ti Opening', created.id)).toBe(false);
+      expect(await chapters.isNameTaken('R\u00e9ti')).toBe(false);
+    });
+  });
+
   describe('create', () => {
     it('saves a chapter that get and list return', async () => {
       const created = await chapters.create({ ...NAJDORF, name: '  Sicilian Najdorf ' });

@@ -9,8 +9,6 @@ import { ChapterRepository } from './chapter/chapter-repository';
 import { MainlineDatabase } from './database';
 import { ERepositoryErrorCode } from './errors';
 import { SEED_CHAPTER } from './seed';
-import { SettingsRepository } from './settings/settings-repository';
-import { DEFAULT_SETTINGS } from './settings/settings.schema';
 
 let db: MainlineDatabase | undefined;
 
@@ -88,37 +86,6 @@ describe('database', () => {
       await expect(db.run(() => db!.chapters.add(twin))).rejects.toMatchObject({
         code: ERepositoryErrorCode.DuplicateName,
       });
-    });
-  });
-
-  describe('runAtomic', () => {
-    // A restore: every chapter replaced and the settings rewritten, both or neither.
-    const restore = async (database: MainlineDatabase, settings = DEFAULT_SETTINGS) => {
-      const [seed] = await database.chapters.toArray();
-      const restored = { ...seed!, id: crypto.randomUUID(), name: 'Restored' };
-
-      await database.runAtomic(async () => {
-        await new ChapterRepository(database).replaceAll([restored]);
-        await new SettingsRepository(database).set(settings);
-      });
-    };
-
-    it('commits every repository call made inside it', async () => {
-      db = new MainlineDatabase(`test-${crypto.randomUUID()}`);
-      await restore(db, { ...DEFAULT_SETTINGS, sound: false });
-
-      expect((await db.chapters.toArray()).map((chapter) => chapter.name)).toEqual(['Restored']);
-      expect(await new SettingsRepository(db).get()).toMatchObject({ sound: false });
-    });
-
-    it('commits none of them when one fails', async () => {
-      db = new MainlineDatabase(`test-${crypto.randomUUID()}`);
-      const before = await db.chapters.toArray();
-
-      await expect(restore(db, { ...DEFAULT_SETTINGS, replyDelayMs: -1 })).rejects.toMatchObject({
-        code: ERepositoryErrorCode.InvalidData,
-      });
-      expect(await db.chapters.toArray()).toEqual(before);
     });
   });
 });

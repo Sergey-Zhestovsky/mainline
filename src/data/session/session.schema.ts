@@ -75,6 +75,7 @@ export const sessionStateRecordSchema: v.GenericSchema<ISessionStateRecord> = v.
     order: v.enum(ESessionOrder),
     startedAt: timestampSchema,
     updatedAt: timestampSchema,
+    writeId: v.pipe(v.string(), v.nonEmpty()),
     tasks: v.array(taskRecordSchema),
     current: v.nullable(attemptSchema),
   }),

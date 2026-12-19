@@ -34,7 +34,7 @@ export class SettingsRepository {
    * Reads the settings, with defaults for missing or invalid fields. A stored row that needed
    * repair is written back right after, without the read waiting for it.
    */
-  get(): Promise<ISettings> {
+  async get(): Promise<ISettings> {
     return this.db.run(async () => {
       const row = await this.db.meta.get(SettingsRepository.META_KEY);
       const settings = SettingsRepository.readSettings(row?.value);
@@ -53,7 +53,7 @@ export class SettingsRepository {
   }
 
   /** Changes some settings. Throws RepositoryError: InvalidData, StorageFull. */
-  set(patch: TSettingsPatch): Promise<ISettings> {
+  async set(patch: TSettingsPatch): Promise<ISettings> {
     return this.db.run(() => {
       return this.db.transaction('rw', this.db.meta, async () => {
         const row = await this.db.meta.get(SettingsRepository.META_KEY);

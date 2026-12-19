@@ -59,11 +59,4 @@ export class MainlineDatabase extends Dexie {
       throw toRepositoryError(error);
     }
   }
-
-  /**
-   * Runs work in one read-write transaction over every table: the.
-   */
-  runAtomic<T>(work: () => Promise<T>): Promise<T> {
-    return this.run(() => this.transaction('rw', this.tables, work));
-  }
 }

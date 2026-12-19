@@ -1,65 +1,50 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useNavigate, useRouter } from '@tanstack/react-router';
 
-import { reduceSession, startSession } from '@/core/training/session';
-import {
-  EAttemptPhase,
-  type ISession,
-  type ISessionStartInput,
-  type TSessionAction,
-  type TSessionEvent,
-} from '@/core/training/types';
+import { startSession } from '@/core/training/session';
+import type { ISessionStartInput } from '@/core/training/types';
+import { sessionRepository } from '@/data/repositories';
 
-/** How long the app waits before it plays its move, unless told otherwise. */
-export const DEFAULT_REPLY_DELAY_MS = 500;
-
-interface ISessionHolder {
-  input: ISessionStartInput;
-  session: ISession;
+/** The actions that start and end the saved session. */
+export interface IUseTrainingSessionResult {
+  /**
+   * Starts a new session, replacing any saved one, and opens Training. End and Finish will come
+   * back to the current page. Throws a RepositoryError if the session can't be saved.
+   */
+  start: (input: ISessionStartInput) => Promise<void>;
+  /** Deletes the saved session and goes back to the page it was started from, or Home. */
+  end: () => Promise<void>;
 }
 
-/** Turns an action into an engine event, adding the random number the engine may need. */
-const createEvent = (action: TSessionAction): TSessionEvent => {
-  if (action.type === 'reply' || action.type === 'nextDrill' || action.type === 'skip') {
-    return { ...action, random: Math.random() };
-  }
+/** TODO: replace with "/". */
+const HOME_PATH = '/chapters-test';
 
-  return action;
+/** Checks that a path stays inside the app: it starts with one slash, not "//other-site". */
+const isAppPath = (path: unknown): path is string => {
+  return typeof path === 'string' && path.startsWith('/') && !path.startsWith('//');
 };
 
 /**
- * Runs a training session: keeps its state, and plays the app's moves after the reply delay.
- * A new input starts a new session, so keep it the same between renders (memoize it).
+ * Gives the actions that start and end a session. Its progress is useSessionProgress's job, and
+ * playing it is usePlayTrainingSession's job.
  */
-export function useTrainingSession(
-  input: ISessionStartInput,
-  replyDelayMs = DEFAULT_REPLY_DELAY_MS,
-) {
-  const [holder, setHolder] = useState<ISessionHolder>(() => {
-    return { input, session: startSession(input, Math.random) };
-  });
+export function useTrainingSession(): IUseTrainingSessionResult {
+  const navigate = useNavigate();
+  const router = useRouter();
 
-  let { session } = holder;
+  const start = async (input: ISessionStartInput) => {
+    await sessionRepository.start(startSession(input, Math.random));
+    // Read here rather than subscribed to, so the hook doesn't re-render on every navigation.
+    const returnTo = router.state.location.href;
+    // The board test page stands in for the Training page until that page is built.
+    await navigate({ to: '/board-test', state: { returnTo } });
+  };
 
-  // Starts over during render rather than in an effect, so the old session is never shown.
-  if (holder.input !== input) {
-    session = startSession(input, Math.random);
-    setHolder({ input, session });
-  }
+  const end = async () => {
+    await sessionRepository.clear();
+    // Missing when the session was opened from a link or in a new tab.
+    const returnTo = router.state.location.state.returnTo;
+    await navigate({ href: isAppPath(returnTo) ? returnTo : HOME_PATH });
+  };
 
-  const dispatch = useCallback((action: TSessionAction) => {
-    // The random number is drawn here, not in the updater, which React may call twice.
-    const event = createEvent(action);
-    setHolder((current) => ({ ...current, session: reduceSession(current.session, event) }));
-  }, []);
-
-  const attempt = session.currentAttempt;
-
-  useEffect(() => {
-    if (attempt?.phase !== EAttemptPhase.AppToMove) return;
-
-    const timer = setTimeout(() => dispatch({ type: 'reply' }), replyDelayMs);
-    return () => clearTimeout(timer);
-  }, [attempt, replyDelayMs, dispatch]);
-
-  return { session, dispatch };
+  return { start, end };
 }

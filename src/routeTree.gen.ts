@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BoardTestRouteImport } from './routes/board-test'
+import { Route as ChaptersTestRouteImport } from './routes/chapters-test'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +23,40 @@ const BoardTestRoute = BoardTestRouteImport.update({
   path: '/board-test',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ChaptersTestRoute = ChaptersTestRouteImport.update({
+  id: '/chapters-test',
+  path: '/chapters-test',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/board-test': typeof BoardTestRoute
+  '/chapters-test': typeof ChaptersTestRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/board-test': typeof BoardTestRoute
+  '/chapters-test': typeof ChaptersTestRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/board-test': typeof BoardTestRoute
+  '/chapters-test': typeof ChaptersTestRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/board-test'
+  fullPaths: '/' | '/board-test' | '/chapters-test'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/board-test'
-  id: '__root__' | '/' | '/board-test'
+  to: '/' | '/board-test' | '/chapters-test'
+  id: '__root__' | '/' | '/board-test' | '/chapters-test'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BoardTestRoute: typeof BoardTestRoute
+  ChaptersTestRoute: typeof ChaptersTestRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +75,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BoardTestRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/chapters-test': {
+      id: '/chapters-test'
+      path: '/chapters-test'
+      fullPath: '/chapters-test'
+      preLoaderRoute: typeof ChaptersTestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BoardTestRoute: BoardTestRoute,
+  ChaptersTestRoute: ChaptersTestRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

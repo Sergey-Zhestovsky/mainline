@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import 'fake-indexeddb/auto';
 
@@ -41,6 +41,7 @@ describe('SessionRepository', () => {
   });
 
   afterEach(async () => {
+    vi.restoreAllMocks();
     await db.delete();
   });
 
@@ -116,7 +117,8 @@ describe('SessionRepository', () => {
 
       const after = await db.session.get('current');
       expect(after!.startedAt).toBe(before!.startedAt);
-      expect(after!.updatedAt).toBeGreaterThan(before!.updatedAt);
+      expect(after!.updatedAt).toBeGreaterThanOrEqual(before!.updatedAt);
+      expect(after!.writeId).not.toBe(before!.writeId);
     });
 
     it('writes quick saves one after another, the last one winning', async () => {
@@ -152,6 +154,33 @@ describe('SessionRepository', () => {
       // Loading again takes the session back.
       await sessions.load();
       await expect(sessions.save(session)).resolves.toBeUndefined();
+    });
+
+    it('refuses to write once another tab started a session in the same millisecond', async () => {
+      vi.spyOn(Date, 'now').mockReturnValue(1_000_000);
+      const session = startTestSession();
+      const otherTab = new SessionRepository(db);
+
+      await sessions.start(session);
+      await otherTab.start(session);
+
+      await expect(sessions.save(session)).rejects.toMatchObject({
+        code: ERepositoryErrorCode.SessionConflict,
+      });
+    });
+
+    it('refuses to write once another tab ended the session and started a new one', async () => {
+      vi.spyOn(Date, 'now').mockReturnValue(1_000_000);
+      const session = startTestSession();
+      const otherTab = new SessionRepository(db);
+
+      await sessions.start(session);
+      await otherTab.clear();
+      await otherTab.start(session);
+
+      await expect(sessions.save(session)).rejects.toMatchObject({
+        code: ERepositoryErrorCode.SessionConflict,
+      });
     });
 
     it('refuses to write after another tab ended the session', async () => {
@@ -205,6 +234,73 @@ describe('SessionRepository', () => {
       await db.sessionDrills.delete(1);
 
       expect(await sessions.load()).toEqual({ session: null, discarded: true });
+    });
+  });
+
+  describe('onDiscard', () => {
+    it('calls the listeners when load discards a session, and not after they stop', async () => {
+      const listener = vi.fn();
+      const stop = sessions.onDiscard(listener);
+      await sessions.start(startTestSession());
+      await db.sessionDrills.delete(1);
+
+      await sessions.load();
+      expect(listener).toHaveBeenCalledOnce();
+
+      stop();
+      await sessions.start(startTestSession());
+      await db.sessionDrills.delete(1);
+      await sessions.load();
+      expect(listener).toHaveBeenCalledOnce();
+    });
+
+    it('does not call the listeners when load finds a readable session or none', async () => {
+      const listener = vi.fn();
+      sessions.onDiscard(listener);
+
+      await sessions.load();
+      await sessions.start(startTestSession());
+      await sessions.load();
+
+      expect(listener).not.toHaveBeenCalled();
+    });
+
+    it('tells the first listener about a discard that happened before anyone listened', async () => {
+      await sessions.start(startTestSession());
+      await db.sessionDrills.delete(1);
+      await sessions.load();
+
+      const first = vi.fn();
+      const second = vi.fn();
+      sessions.onDiscard(first);
+      sessions.onDiscard(second);
+
+      expect(first).toHaveBeenCalledOnce();
+      expect(second).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('readProgress', () => {
+    it('reads null when no session is saved', async () => {
+      expect(await sessions.readProgress()).toBeNull();
+    });
+
+    it('counts the done tasks of the saved session', async () => {
+      const session = startTestSession();
+      await sessions.start(session);
+      expect(await sessions.readProgress()).toEqual({ done: 0, total: session.tasks.length });
+
+      const tasks = session.tasks.map((task, index) => ({ ...task, done: index === 0 }));
+      await sessions.save({ ...session, tasks });
+      expect(await sessions.readProgress()).toEqual({ done: 1, total: session.tasks.length });
+    });
+
+    it('reads an invalid state row as unreadable, and leaves it for load to discard', async () => {
+      await sessions.start(startTestSession());
+      await db.session.update('current', { tasks: 'broken' as never });
+
+      expect(await sessions.readProgress()).toBe('unreadable');
+      expect(await db.session.count()).toBe(1);
     });
   });
 
