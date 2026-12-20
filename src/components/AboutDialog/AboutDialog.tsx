@@ -4,6 +4,7 @@ import { Button } from '@/ui/Button/Button';
 import { ExternalLinkIcon } from '@/ui/icons/icons';
 import { Logo } from '@/ui/Logo/Logo';
 import { Modal, ModalClose } from '@/ui/Modal/Modal';
+import { SOURCE_URL } from '@/utils/source-links';
 
 export interface IAboutDialogProps {
   /** Whether it is open. */
@@ -11,8 +12,6 @@ export interface IAboutDialogProps {
   /** Called when it opens or closes. */
   onOpenChange: (open: boolean) => void;
 }
-
-const SOURCE_URL = 'https://github.com/Sergey-Zhestovsky/mainline';
 
 interface IExternalLinkItemProps {
   /** Where the link goes; it opens in a new tab. */

@@ -1,12 +1,14 @@
 import {
   Archive,
   ArrowDownUp,
+  ArrowLeft,
   ArrowRight,
   BookOpen,
   Check,
   ChevronDown,
   ChevronLeft,
   CircleQuestionMark,
+  Copy,
   Download,
   Ellipsis,
   ExternalLink,
@@ -53,12 +55,14 @@ const makeIcon = (name: string, Glyph: LucideIcon) => {
 };
 
 export const ArchiveIcon = makeIcon('ArchiveIcon', Archive);
+export const ArrowLeftIcon = makeIcon('ArrowLeftIcon', ArrowLeft);
 export const ArrowRightIcon = makeIcon('ArrowRightIcon', ArrowRight);
 export const BookOpenIcon = makeIcon('BookOpenIcon', BookOpen);
 export const CheckIcon = makeIcon('CheckIcon', Check);
 export const ChevronDownIcon = makeIcon('ChevronDownIcon', ChevronDown);
 export const ChevronLeftIcon = makeIcon('ChevronLeftIcon', ChevronLeft);
 export const CloseIcon = makeIcon('CloseIcon', X);
+export const CopyIcon = makeIcon('CopyIcon', Copy);
 export const DownloadIcon = makeIcon('DownloadIcon', Download);
 export const ExternalLinkIcon = makeIcon('ExternalLinkIcon', ExternalLink);
 export const EyeIcon = makeIcon('EyeIcon', Eye);

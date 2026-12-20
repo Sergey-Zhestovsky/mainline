@@ -24,7 +24,7 @@ export const Route = createFileRoute('/training')({
 /** Will play the saved session. For now it only marks where the board goes. */
 function TrainingPage() {
   return (
-    <div className="mx-auto flex max-w-300 flex-col gap-2 px-6 py-12 md:px-12">
+    <div className="mx-auto flex w-full max-w-300 flex-col gap-2 px-6 py-12 md:px-12">
       <h1 className="font-serif text-h1">Training</h1>
       <p className="text-body-lg text-muted">The board for your session will be here.</p>
     </div>

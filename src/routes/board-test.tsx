@@ -252,7 +252,7 @@ function BoardTestPage() {
 
   if (isTakenOver) {
     return (
-      <div className="mx-auto flex max-w-300 flex-col gap-4 p-4">
+      <div className="mx-auto flex w-full max-w-300 flex-col gap-4 p-4">
         <Alert tone="warning" title="Session open in another tab">
           <p>This session continues in another tab.</p>
           <Button className="mt-3" size="small" onClick={() => window.location.reload()}>
@@ -265,7 +265,7 @@ function BoardTestPage() {
 
   if (isComplete) {
     return (
-      <div className="mx-auto flex max-w-300 flex-col items-start gap-3 p-4">
+      <div className="mx-auto flex w-full max-w-300 flex-col items-start gap-3 p-4">
         <p role="status" className="text-body">
           Session complete: {session.tasks.length} drills played.
         </p>
@@ -275,7 +275,7 @@ function BoardTestPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-300 flex-col gap-4 p-4">
+    <div className="mx-auto flex w-full max-w-300 flex-col gap-4 p-4">
       {saveError && <Alert tone="error" title="The session could not be saved." />}
       <div className="flex flex-col gap-4 md:flex-row">
         <div className="w-full max-w-240">

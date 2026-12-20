@@ -161,3 +161,25 @@ export const clearFaults = async (page: Page) => {
     window.__pgnWorkerDelayMs = 0;
   });
 };
+
+/**
+ * Makes a store call throw on the next page load only, as from the start of the app. Later loads
+ * work again, as when a user reloads after a passing failure. Call it before the load.
+ */
+export const failIdbOnNextLoad = async (page: Page, fault: IIdbFault) => {
+  await page.addInitScript((item) => {
+    // Kept in sessionStorage, which outlives a reload, so only the first load fails.
+    const key = '__idbFaultUsed';
+    if (sessionStorage.getItem(key)) return;
+
+    sessionStorage.setItem(key, 'true');
+    window.__idbFaults.push(item);
+  }, fault);
+};
+
+/** Takes IndexedDB away from the page from the next load on, as a browser that blocks it does. */
+export const removeIndexedDb = async (page: Page) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'indexedDB', { value: undefined, configurable: true });
+  });
+};
