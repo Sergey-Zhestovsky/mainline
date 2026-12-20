@@ -16,7 +16,7 @@ export interface IStatusCardProps extends Omit<
   icon: ComponentType<IIconProps>;
   /** Colors the circle. Use `'error'` for a failure. Defaults to `'neutral'`. */
   tone?: TStatusCardTone;
-  /** Sets the size of the icon and the title. Defaults to `'regular'`. */
+  /** Sets the size of the icon, the title and the card's spacing. Defaults to `'regular'`. */
   size?: TStatusCardSize;
   /** The heading under the icon. */
   title: ReactNode;
@@ -29,6 +29,11 @@ export interface IStatusCardProps extends Omit<
 const toneClasses: Record<TStatusCardTone, string> = {
   neutral: `bg-chip text-muted`,
   error: `bg-bad-tint text-bad-text`,
+};
+
+const spacingClasses: Record<TStatusCardSize, string> = {
+  regular: `gap-5 py-16`,
+  small: `gap-4 py-14`,
 };
 
 const circleClasses: Record<TStatusCardSize, string> = {
@@ -64,7 +69,11 @@ export function StatusCard({
 
   return (
     <Card
-      className={cn('flex flex-col items-center gap-5 px-12 py-16 text-center', className)}
+      className={cn(
+        'flex flex-col items-center px-12 text-center',
+        spacingClasses[size],
+        className,
+      )}
       {...props}
     >
       <span

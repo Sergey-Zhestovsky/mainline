@@ -17,6 +17,7 @@ describe('ErrorPage', () => {
 
       expect(screen.getByRole('heading', { name: 'Something went wrong' })).toBeInTheDocument();
       expect(screen.getByRole('alert')).toHaveTextContent('so reloading is safe');
+      expect(screen.getByRole('alert')).not.toHaveTextContent('Disk on fire');
       expect(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument();
     });
 

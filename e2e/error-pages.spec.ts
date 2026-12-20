@@ -44,8 +44,12 @@ test.describe('Error pages', () => {
       await expect(page.getByRole('button', { name: 'Backup', exact: true })).toBeHidden();
 
       const alert = page.getByRole('alert');
-      await expect(alert).toContainText('RepositoryError');
-      await expect(alert).toContainText(`Mainline ${APP_VERSION}`);
+      await expect(alert).toContainText('so reloading is safe');
+      await expect(alert).not.toContainText('RepositoryError');
+
+      const details = page.locator('pre');
+      await expect(details).toContainText('RepositoryError');
+      await expect(details).toContainText(`Mainline ${APP_VERSION}`);
       await expect(
         page.getByRole('link', { name: 'report the problem on GitHub' }),
       ).toHaveAttribute('href', /github\.com\/.+\/issues\/new$/);

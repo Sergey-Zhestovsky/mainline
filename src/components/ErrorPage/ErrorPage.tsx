@@ -89,14 +89,13 @@ export function ErrorPage({ error }: IErrorPageProps) {
 
       <main className="mx-auto flex w-full max-w-300 flex-1 flex-col px-6 pt-12 pb-16 md:px-12">
         <StatusCard
-          role="alert"
           icon={WarningIcon}
           tone="error"
           title={isBlocked ? 'Site storage is blocked' : 'Something went wrong'}
           headingLevel={1}
           className="my-auto"
         >
-          <p className="max-w-140 text-body-lg text-muted">
+          <p role="alert" className="max-w-140 text-body-lg text-muted">
             {isBlocked
               ? 'Mainline needs site storage to keep your chapters. Allow it in your browser settings and reload.'
               : 'Mainline hit an unexpected error and stopped. Your chapters and drills are saved on this device, so reloading is safe.'}
