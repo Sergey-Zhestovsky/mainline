@@ -7,7 +7,10 @@ test.describe('Storage and data integrity', () => {
     await home.goto();
   });
 
-  test('leaves out a chapter that cannot be read and lists the rest', async ({ home, page }) => {
+  test('leaves out a chapter that cannot be read, lists the rest, and says so', async ({
+    home,
+    page,
+  }) => {
     await restoreBackup(home, {
       chapters: [
         {
@@ -40,6 +43,10 @@ test.describe('Storage and data integrity', () => {
 
     await expect(home.rowNames).toHaveText(['Readable two', 'Readable one']);
     await expect(home.countLine).toHaveText('2 chapters · 2 drills');
+
+    const toast = home.toast('Corrupt data');
+    await expect(toast).toContainText('One chapter could not be read.');
+    await expect(home.toastsOfTone('error')).toHaveCount(1);
   });
 
   test('discards a saved session that cannot be read, and says so', async ({ home, page }) => {

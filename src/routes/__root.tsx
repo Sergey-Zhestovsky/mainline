@@ -4,6 +4,7 @@ import { AppHeader } from '@/components/AppHeader/AppHeader';
 import { SettingsProvider } from '@/components/SettingsProvider/SettingsProvider';
 import { StorageGate } from '@/components/StorageGate/StorageGate';
 import { useSessionDiscardNotice } from '@/hooks/useSessionDiscardNotice';
+import { useUnreadableChaptersNotice } from '@/hooks/useUnreadableChaptersNotice';
 import { ToastProvider } from '@/ui/Toast/ToastProvider';
 
 export const Route = createRootRoute({
@@ -24,6 +25,7 @@ function RootLayout() {
 
 function AppShell() {
   useSessionDiscardNotice();
+  useUnreadableChaptersNotice();
 
   return (
     <div className="flex min-h-dvh flex-col">
