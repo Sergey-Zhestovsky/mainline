@@ -18,11 +18,21 @@ import { Button } from '@/ui/Button/Button';
 import { Card } from '@/ui/Card/Card';
 import { Checkbox } from '@/ui/Checkbox/Checkbox';
 import { ConfirmDialog } from '@/ui/ConfirmDialog/ConfirmDialog';
-import { CheckIcon, FileIcon, PlayIcon, PlusIcon, SortIcon, TrashIcon } from '@/ui/icons/icons';
+import {
+  CheckIcon,
+  CloseIcon,
+  FileIcon,
+  PlayIcon,
+  PlusIcon,
+  SearchOffIcon,
+  SortIcon,
+  TrashIcon,
+} from '@/ui/icons/icons';
 import { Menu, MenuItem } from '@/ui/Menu/Menu';
 import { SearchInput } from '@/ui/SearchInput/SearchInput';
 import { SegmentedControl } from '@/ui/SegmentedControl/SegmentedControl';
 import { useToast } from '@/ui/Toast/useToast';
+import { cn } from '@/utils/cn';
 import { downloadFile, toFileName } from '@/utils/download-file';
 
 const SIDE_FILTERS = ['all', ETargetSide.White, ETargetSide.Black, ETargetSide.Both] as const;
@@ -83,6 +93,43 @@ function EmptyChapters() {
           <strong className="text-text">3.</strong> Train over the board
         </li>
       </ol>
+    </Card>
+  );
+}
+
+/** Explains why the search and side filter hide every chapter. */
+const describeNoMatch = (q: string, side: IChapterListQuery['side']) => {
+  const name = q.trim();
+  const sideLabel = SIDE_FILTER_OPTIONS.find((option) => option.value === side)?.label;
+  const tip = 'Clear the search or pick another side.';
+
+  if (name && side !== 'all') {
+    return `None of your ${sideLabel} chapters has “${name}” in its name. ${tip}`;
+  }
+
+  if (name) return `No chapter name contains “${name}”. ${tip}`;
+  return `You have no ${sideLabel} chapters yet. ${tip}`;
+};
+
+interface INoMatchingChaptersProps {
+  /** The search and side filter that hide every chapter. */
+  query: IChapterListQuery;
+  /** Empties the search and shows every side again. */
+  onClearFilters: () => void;
+}
+
+/** Says that no chapter fits the search and side filter, and offers to clear both. */
+function NoMatchingChapters({ query, onClearFilters }: INoMatchingChaptersProps) {
+  return (
+    <Card role="status" className="flex flex-col items-center gap-4 px-12 py-14 text-center">
+      <span className="flex size-16 items-center justify-center rounded-full bg-chip text-muted">
+        <SearchOffIcon size={30} />
+      </span>
+      <h2 className="font-serif text-h3">No chapters match</h2>
+      <p className="max-w-120 text-body text-muted">{describeNoMatch(query.q, query.side)}</p>
+      <Button variant="secondary" icon={CloseIcon} onClick={onClearFilters} className="mt-1">
+        Clear search
+      </Button>
     </Card>
   );
 }
@@ -208,20 +255,22 @@ function HomePage() {
                 </Menu>
               </div>
 
-              {shownChapters.length > 0 && (
-                <Checkbox
-                  label={`${isAllShownSelected ? 'Deselect all' : 'Select all'} ${shownChapters.length}`}
-                  checked={isAllShownSelected}
-                  mark="minus"
-                  onCheckedChange={() => {
-                    setSelected(
-                      shownChapters.map((chapter) => chapter.id),
-                      !isAllShownSelected,
-                    );
-                  }}
-                  className="min-h-11 self-start px-1 font-semibold"
-                />
-              )}
+              <Checkbox
+                label={`${isAllShownSelected ? 'Deselect all' : 'Select all'} ${shownChapters.length}`}
+                checked={isAllShownSelected}
+                mark="minus"
+                onCheckedChange={() => {
+                  setSelected(
+                    shownChapters.map((chapter) => chapter.id),
+                    !isAllShownSelected,
+                  );
+                }}
+                className={cn(
+                  'min-h-11 self-start px-1 font-semibold',
+                  // Hidden, not removed, so the results below keep their place when nothing matches.
+                  shownChapters.length === 0 && 'invisible',
+                )}
+              />
             </div>
 
             {shownChapters.length > 0 ? (
@@ -236,9 +285,10 @@ function HomePage() {
                 }}
               />
             ) : (
-              <p className="text-body text-muted">
-                No chapters match. Clear the search or pick another side.
-              </p>
+              <NoMatchingChapters
+                query={query}
+                onClearFilters={() => updateQuery({ q: DEFAULT_QUERY.q, side: DEFAULT_QUERY.side })}
+              />
             )}
           </div>
         </>
