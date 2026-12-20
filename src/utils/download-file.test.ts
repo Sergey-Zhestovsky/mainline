@@ -4,12 +4,16 @@ import { downloadFile, toFileName } from './download-file';
 
 describe('download-file', () => {
   describe('toFileName', () => {
-    it('replaces the characters file systems refuse', () => {
-      expect(toFileName('Sicilian: 6.Be3 / 6.Bg5?')).toBe('Sicilian_ 6.Be3 _ 6.Bg5_');
+    it('drops the characters file systems refuse and collapses the spaces left', () => {
+      expect(toFileName('Sicilian: 6.Be3 / 6.Bg5?')).toBe('Sicilian 6.Be3 6.Bg5');
     });
 
-    it('names an empty result "untitled"', () => {
-      expect(toFileName('  ')).toBe('untitled');
+    it('drops every character file systems refuse', () => {
+      expect(toFileName('a<b>c:d"e/f\\g|h?i*j')).toBe('abcdefghij');
+    });
+
+    it('names an empty result "chapter"', () => {
+      expect(toFileName('?/*')).toBe('chapter');
     });
   });
 

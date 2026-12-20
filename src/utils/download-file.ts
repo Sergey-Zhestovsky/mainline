@@ -1,9 +1,12 @@
 /** Characters that Windows, macOS or Linux refuse in a file name. Names hold no control characters. */
 const UNSAFE_FILE_NAME_CHARS = /[\\/:*?"<>|]/g;
 
-/** Turns text, such as a chapter name, into a safe file name without the extension. */
+/**
+ * Turns a chapter name into a safe file name without the extension. Drops the characters file
+ * systems refuse and collapses the spaces left behind. An empty result becomes "chapter".
+ */
 export const toFileName = (text: string) => {
-  return text.replace(UNSAFE_FILE_NAME_CHARS, '_').trim() || 'untitled';
+  return text.replace(UNSAFE_FILE_NAME_CHARS, '').replace(/\s+/g, ' ').trim() || 'chapter';
 };
 
 /** Saves text as a file through the browser's download. */

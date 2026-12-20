@@ -79,5 +79,15 @@ test.describe('Delete and export a chapter', () => {
       expect(file.suggestedFilename()).toBe('Italian Game.pgn');
       expect(fs.readFileSync(await file.path(), 'utf8')).toBe(ITALIAN_PGN);
     });
+
+    test('drops the characters file names cannot hold', async ({ home, page }) => {
+      const name = 'Sicilian: 6.Be3 / 6.Bg5?';
+      await restoreBackup(home, { chapters: [{ name, side: 'black', pgn: PGN.oneLine }] });
+      const download = page.waitForEvent('download');
+
+      await home.clickChapterMenuItem(name, 'Export PGN');
+
+      expect((await download).suggestedFilename()).toBe('Sicilian 6.Be3 6.Bg5.pgn');
+    });
   });
 });
