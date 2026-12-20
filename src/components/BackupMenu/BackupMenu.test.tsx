@@ -1,9 +1,10 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import 'fake-indexeddb/auto';
 
+import { pgnParser } from '@/core/pgn/pgn-parser';
 import { ETargetSide } from '@/core/training/types';
 import { chapterRepository, database } from '@/data/repositories';
 import { ToastProvider } from '@/ui/Toast/ToastProvider';
@@ -42,6 +43,10 @@ const listNames = async () => {
 describe('BackupMenu', () => {
   beforeEach(async () => {
     await database.chapters.clear();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it('asks before it replaces saved chapters, then restores the backup', async () => {
@@ -85,6 +90,16 @@ describe('BackupMenu', () => {
 
     expect(await screen.findByText('The backup can’t be restored')).toBeInTheDocument();
     expect(screen.getByText('This file is not a Mainline backup.')).toBeInTheDocument();
+    expect(await listNames()).toEqual([]);
+  });
+
+  it('shows a toast and changes nothing when the PGN parser fails', async () => {
+    vi.spyOn(pgnParser, 'processPgn').mockRejectedValue(new Error('The PGN worker stopped.'));
+    const { input } = renderMenu();
+
+    await userEvent.upload(input, new File([BACKUP_TEXT], 'backup.json'));
+
+    expect(await screen.findByText('The backup could not be read')).toBeInTheDocument();
     expect(await listNames()).toEqual([]);
   });
 });

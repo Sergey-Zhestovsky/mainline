@@ -1,6 +1,7 @@
 import { useId, useState, type ReactNode } from 'react';
 
-import { EAnimationSpeed } from '@/data/settings/settings.types';
+import { ERepositoryErrorCode, RepositoryError } from '@/data/errors';
+import { EAnimationSpeed, type TSettingsPatch } from '@/data/settings/settings.types';
 import { useSettings } from '@/hooks/useSettings';
 import { Button } from '@/ui/Button/Button';
 import { SlidersIcon } from '@/ui/icons/icons';
@@ -8,6 +9,7 @@ import { Popover } from '@/ui/Popover/Popover';
 import { SegmentedControl } from '@/ui/SegmentedControl/SegmentedControl';
 import { Slider } from '@/ui/Slider/Slider';
 import { Switch } from '@/ui/Switch/Switch';
+import { useToast } from '@/ui/Toast/useToast';
 
 const ANIMATION_OPTIONS = [
   { value: EAnimationSpeed.Off, label: 'Off' },
@@ -17,6 +19,15 @@ const ANIMATION_OPTIONS = [
 
 /** Formats a delay in ms as seconds, such as "0.5 s". */
 const formatDelay = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
+
+/** Explains why a setting could not be saved, for the toast. */
+const describeSaveError = (error: unknown) => {
+  if (error instanceof RepositoryError && error.code === ERepositoryErrorCode.StorageFull) {
+    return 'Site storage is full.';
+  }
+
+  return 'Something went wrong. Try again.';
+};
 
 interface ISettingRowProps {
   /** The id the control points to with `aria-labelledby`. */
@@ -50,6 +61,7 @@ function SettingRow({ labelId, label, help, children }: ISettingRowProps) {
  */
 export function SettingsMenu() {
   const { settings, setSettings } = useSettings();
+  const toast = useToast();
   const ids = useId();
 
   // The slider shows its own value while dragged and saves it on release, so a drag doesn't write
@@ -62,6 +74,20 @@ export function SettingsMenu() {
     setSyncedDelayMs(settings.replyDelayMs);
     setDelayMs(settings.replyDelayMs);
   }
+
+  // A failed save keeps the saved value, so each control shows it again.
+  const saveSettings = async (patch: TSettingsPatch) => {
+    try {
+      await setSettings(patch);
+    } catch (error) {
+      setDelayMs(settings.replyDelayMs);
+      toast.show({
+        tone: 'error',
+        title: 'The setting could not be saved',
+        description: describeSaveError(error),
+      });
+    }
+  };
 
   return (
     <Popover
@@ -87,7 +113,7 @@ export function SettingsMenu() {
           <Switch
             aria-labelledby={`${ids}-sound`}
             checked={settings.sound}
-            onCheckedChange={(sound) => void setSettings({ sound })}
+            onCheckedChange={(sound) => void saveSettings({ sound })}
           />
         </SettingRow>
 
@@ -103,7 +129,7 @@ export function SettingsMenu() {
             step={100}
             value={delayMs}
             onValueChange={(ms) => setDelayMs(ms)}
-            onValueCommitted={(ms) => void setSettings({ replyDelayMs: ms })}
+            onValueCommitted={(ms) => void saveSettings({ replyDelayMs: ms })}
             formatValue={formatDelay}
           />
         </SettingRow>
@@ -117,7 +143,7 @@ export function SettingsMenu() {
             aria-labelledby={`${ids}-animation`}
             options={ANIMATION_OPTIONS}
             value={settings.animation}
-            onValueChange={(animation) => void setSettings({ animation })}
+            onValueChange={(animation) => void saveSettings({ animation })}
           />
         </SettingRow>
 
@@ -129,7 +155,7 @@ export function SettingsMenu() {
           <Switch
             aria-labelledby={`${ids}-hints`}
             checked={settings.moveHints}
-            onCheckedChange={(moveHints) => void setSettings({ moveHints })}
+            onCheckedChange={(moveHints) => void saveSettings({ moveHints })}
           />
         </SettingRow>
 
@@ -141,7 +167,7 @@ export function SettingsMenu() {
           <Switch
             aria-labelledby={`${ids}-comments`}
             checked={settings.comments}
-            onCheckedChange={(comments) => void setSettings({ comments })}
+            onCheckedChange={(comments) => void saveSettings({ comments })}
           />
         </SettingRow>
       </div>

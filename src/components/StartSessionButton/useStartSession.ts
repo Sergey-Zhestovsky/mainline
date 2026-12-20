@@ -8,8 +8,9 @@ import type {
   ISessionChapter,
 } from '@/core/training/types';
 import type { IChapterRecord } from '@/data/chapter/chapter.types';
+import { ERepositoryErrorCode, RepositoryError } from '@/data/errors';
 import { sessionRepository } from '@/data/repositories';
-import type { ISavedSessionProgress } from '@/data/session/session.types';
+import type { ISavedSessionProgress, TSavedSessionProgress } from '@/data/session/session.types';
 import { useTrainingSession } from '@/hooks/useTrainingSession';
 import { useToast } from '@/ui/Toast/useToast';
 
@@ -67,27 +68,55 @@ const readSessionChapters = async (chapters: IChapterRecord[]): Promise<TChapter
   return { ok: true, chapters: read };
 };
 
+/** Explains why a session could not be started, for the toast. */
+const describeStartError = (error: unknown) => {
+  if (error instanceof RepositoryError && error.code === ERepositoryErrorCode.StorageFull) {
+    return 'Site storage is full.';
+  }
+
+  return 'Something went wrong. Try again.';
+};
+
 /**
  * Starts training sessions from whole chapters. Parses their PGN first and warns before a saved
- * session is replaced. A chapter that can't be read shows a toast; so does a failed save, from
- * useTrainingSession.
+ * session is replaced. A chapter that can't be read, or a start that fails, shows a toast.
  */
 export function useStartSession(): IUseStartSessionResult {
   const training = useTrainingSession();
   const toast = useToast();
   const [pendingStart, setPendingStart] = useState<IPendingStart | null>(null);
 
-  const start = (request: IStartSessionRequest, chapters: ISessionChapter[]) => {
-    return training.start({
-      type: request.type,
-      chapters,
-      order: request.order,
-      sidePick: request.sidePick,
+  // The worker or the storage failed, not the chapter itself.
+  const showStartFailed = (error: unknown) => {
+    toast.show({
+      tone: 'error',
+      title: 'The session could not be started',
+      description: describeStartError(error),
     });
   };
 
+  const start = async (request: IStartSessionRequest, chapters: ISessionChapter[]) => {
+    try {
+      await training.start({
+        type: request.type,
+        chapters,
+        order: request.order,
+        sidePick: request.sidePick,
+      });
+    } catch (error) {
+      showStartFailed(error);
+    }
+  };
+
   const requestStart = async (request: IStartSessionRequest) => {
-    const read = await readSessionChapters(request.chapters);
+    let read: TChaptersReadResult;
+
+    try {
+      read = await readSessionChapters(request.chapters);
+    } catch (error) {
+      showStartFailed(error);
+      return;
+    }
 
     if (!read.ok) {
       toast.show({
@@ -99,8 +128,15 @@ export function useStartSession(): IUseStartSessionResult {
       return;
     }
 
-    // Read now rather than from a live query, so a session saved a moment ago is never missed.
-    const savedProgress = await sessionRepository.readProgress();
+    let savedProgress: TSavedSessionProgress;
+
+    try {
+      // Read now rather than from a live query, so a session saved a moment ago is never missed.
+      savedProgress = await sessionRepository.readProgress();
+    } catch (error) {
+      showStartFailed(error);
+      return;
+    }
 
     // An unreadable session is deleted anyway, so it needs no warning.
     if (savedProgress === null || savedProgress === 'unreadable') {

@@ -1,12 +1,14 @@
 import { act, renderHook } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import 'fake-indexeddb/auto';
 
 import { parsePgn } from '@/core/pgn/pgn';
+import { pgnParser } from '@/core/pgn/pgn-parser';
 import { startSession } from '@/core/training/session';
 import { ESessionOrder, ESessionType, ETargetSide } from '@/core/training/types';
 import type { IChapterRecord } from '@/data/chapter/chapter.types';
+import { ERepositoryErrorCode, RepositoryError } from '@/data/errors';
 import { sessionRepository } from '@/data/repositories';
 
 import { useStartSession } from './useStartSession';
@@ -66,6 +68,10 @@ describe('useStartSession', () => {
     await sessionRepository.clear();
   });
 
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('starts at once with the chapters parsed into drills when no session is saved', async () => {
     const { result } = renderHook(() => useStartSession());
 
@@ -121,6 +127,45 @@ describe('useStartSession', () => {
     expect(startTraining).not.toHaveBeenCalled();
     expect(showToast).toHaveBeenCalledWith(
       expect.objectContaining({ tone: 'error', title: '"Open games" could not be read.' }),
+    );
+  });
+
+  it('shows a toast when the session cannot be saved', async () => {
+    startTraining.mockRejectedValue(
+      new RepositoryError(ERepositoryErrorCode.StorageFull, 'Quota exceeded'),
+    );
+    const { result } = renderHook(() => useStartSession());
+
+    await act(() => result.current.requestStart(createRequest()));
+
+    expect(showToast).toHaveBeenCalledWith({
+      tone: 'error',
+      title: 'The session could not be started',
+      description: 'Site storage is full.',
+    });
+  });
+
+  it('shows a toast and starts nothing when the PGN parser fails', async () => {
+    vi.spyOn(pgnParser, 'processPgn').mockRejectedValue(new Error('The PGN worker stopped.'));
+    const { result } = renderHook(() => useStartSession());
+
+    await act(() => result.current.requestStart(createRequest()));
+
+    expect(startTraining).not.toHaveBeenCalled();
+    expect(showToast).toHaveBeenCalledWith(
+      expect.objectContaining({ tone: 'error', title: 'The session could not be started' }),
+    );
+  });
+
+  it('shows a toast and starts nothing when the saved session cannot be checked', async () => {
+    vi.spyOn(sessionRepository, 'readProgress').mockRejectedValue(new Error('Storage failed'));
+    const { result } = renderHook(() => useStartSession());
+
+    await act(() => result.current.requestStart(createRequest()));
+
+    expect(startTraining).not.toHaveBeenCalled();
+    expect(showToast).toHaveBeenCalledWith(
+      expect.objectContaining({ tone: 'error', title: 'The session could not be started' }),
     );
   });
 });

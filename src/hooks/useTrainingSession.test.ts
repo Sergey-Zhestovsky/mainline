@@ -16,15 +16,9 @@ const location: { href: string; state: { returnTo?: string } } = {
   state: {},
 };
 
-const showToast = vi.fn();
-
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => navigate,
   useRouter: () => ({ state: { location } }),
-}));
-
-vi.mock('@/ui/Toast/useToast', () => ({
-  useToast: () => ({ show: showToast, close: vi.fn() }),
 }));
 
 /** Builds a session start input from a chapter with two drills. */
@@ -44,7 +38,6 @@ const createStartInput = () => {
 describe('useTrainingSession', () => {
   beforeEach(async () => {
     navigate.mockReset();
-    showToast.mockReset();
     vi.restoreAllMocks();
     location.state = {};
     await sessionRepository.clear();
@@ -62,20 +55,13 @@ describe('useTrainingSession', () => {
     });
   });
 
-  it('shows a toast and stays on the page when the session cannot be saved', async () => {
-    vi.spyOn(sessionRepository, 'start').mockRejectedValue(
-      new RepositoryError(ERepositoryErrorCode.StorageFull, 'Quota exceeded'),
-    );
+  it('rejects and stays on the page when the session cannot be saved', async () => {
+    const error = new RepositoryError(ERepositoryErrorCode.StorageFull, 'Quota exceeded');
+    vi.spyOn(sessionRepository, 'start').mockRejectedValue(error);
     const { result } = renderHook(() => useTrainingSession());
 
-    await act(() => result.current.start(createStartInput()));
-
+    await expect(act(() => result.current.start(createStartInput()))).rejects.toBe(error);
     expect(navigate).not.toHaveBeenCalled();
-    expect(showToast).toHaveBeenCalledWith({
-      tone: 'error',
-      title: 'The session could not be started',
-      description: 'Site storage is full.',
-    });
   });
 
   it('ends the session and returns to the page it started from', async () => {

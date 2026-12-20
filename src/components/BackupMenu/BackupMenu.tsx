@@ -10,7 +10,12 @@ import { Menu, MenuItem } from '@/ui/Menu/Menu';
 import { useToast } from '@/ui/Toast/useToast';
 
 import { useBackup } from './useBackup';
-import { EBackupErrorCode, type IBackupContent, type IBackupError } from './useBackup.types';
+import {
+  EBackupErrorCode,
+  type IBackupContent,
+  type IBackupError,
+  type TBackupReadResult,
+} from './useBackup.types';
 
 /** The file types the file picker offers for a backup. */
 const BACKUP_FILE_TYPES = '.json,application/json';
@@ -105,7 +110,19 @@ export function BackupMenu() {
       return;
     }
 
-    const result = await readBackup(text);
+    let result: TBackupReadResult;
+
+    try {
+      result = await readBackup(text);
+    } catch {
+      // The PGN parser failed, not the backup itself.
+      toast.show({
+        tone: 'error',
+        title: 'The backup could not be read',
+        description: SOMETHING_WENT_WRONG,
+      });
+      return;
+    }
 
     if (!result.ok) {
       toast.show({
