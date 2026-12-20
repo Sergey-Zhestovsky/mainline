@@ -1,13 +1,12 @@
 import { createRouter } from '@tanstack/react-router';
 
-import { ErrorPage } from '@/components/ErrorPage/ErrorPage';
+import { PassErrorUp } from '@/components/ErrorPage/PassErrorUp';
 
 import { routeTree } from './routeTree.gen';
 
 export const router = createRouter({
   routeTree,
-  // Routes don't inherit their parent's errorComponent, so every route gets this one.
-  defaultErrorComponent: ErrorPage,
+  defaultErrorComponent: PassErrorUp,
   defaultPreload: 'intent',
   scrollRestoration: true,
 });

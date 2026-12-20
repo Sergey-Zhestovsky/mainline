@@ -15,7 +15,6 @@ import type { IChapterRecord } from '@/data/chapter/chapter.types';
 import { useChapters } from '@/hooks/useChapters';
 import { Alert } from '@/ui/Alert/Alert';
 import { Button } from '@/ui/Button/Button';
-import { Card } from '@/ui/Card/Card';
 import { Checkbox } from '@/ui/Checkbox/Checkbox';
 import { ConfirmDialog } from '@/ui/ConfirmDialog/ConfirmDialog';
 import {
@@ -31,6 +30,7 @@ import {
 import { Menu, MenuItem } from '@/ui/Menu/Menu';
 import { SearchInput } from '@/ui/SearchInput/SearchInput';
 import { SegmentedControl } from '@/ui/SegmentedControl/SegmentedControl';
+import { StatusCard } from '@/ui/StatusCard/StatusCard';
 import { useToast } from '@/ui/Toast/useToast';
 import { cn } from '@/utils/cn';
 import { downloadFile, toFileName } from '@/utils/download-file';
@@ -70,11 +70,7 @@ const SORT_LABELS: Record<EChapterSort, string> = {
 /** Prompts the user to import a first PGN, while there are no chapters. */
 function EmptyChapters() {
   return (
-    <Card className="flex flex-col items-center gap-5 px-12 py-16 text-center">
-      <span className="flex size-18 items-center justify-center rounded-full bg-chip text-muted">
-        <FileIcon size={34} />
-      </span>
-      <h2 className="font-serif text-h2">Import Your First Chapter</h2>
+    <StatusCard icon={FileIcon} title="Import Your First Chapter">
       <p className="max-w-130 text-body-lg text-muted">
         Paste or drop a PGN with your repertoire. Every line becomes a drill you replay from memory,
         move by move.
@@ -91,7 +87,7 @@ function EmptyChapters() {
           <strong className="text-text">3.</strong> Train over the board
         </li>
       </ol>
-    </Card>
+    </StatusCard>
   );
 }
 
@@ -119,16 +115,12 @@ interface INoMatchingChaptersProps {
 /** Says that no chapter fits the search and side filter, and offers to clear both. */
 function NoMatchingChapters({ query, onClearFilters }: INoMatchingChaptersProps) {
   return (
-    <Card role="status" className="flex flex-col items-center gap-4 px-12 py-14 text-center">
-      <span className="flex size-16 items-center justify-center rounded-full bg-chip text-muted">
-        <SearchOffIcon size={30} />
-      </span>
-      <h2 className="font-serif text-h3">No chapters match</h2>
+    <StatusCard role="status" icon={SearchOffIcon} size="small" title="No chapters match">
       <p className="max-w-120 text-body text-muted">{describeNoMatch(query.q, query.side)}</p>
       <Button variant="secondary" icon={CloseIcon} onClick={onClearFilters} className="mt-1">
         Clear search
       </Button>
-    </Card>
+    </StatusCard>
   );
 }
 
@@ -185,7 +177,7 @@ function HomePage() {
   if (isLoading) return null;
 
   return (
-    <div className="mx-auto flex max-w-300 flex-col gap-7 px-6 pt-12 pb-16 md:px-12">
+    <div className="mx-auto flex w-full max-w-300 flex-col gap-7 px-6 pt-12 pb-16 md:px-12">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
         <h1 className="font-serif text-h1">Chapters</h1>
         {chapters.length > 0 && (
