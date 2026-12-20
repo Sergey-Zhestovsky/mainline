@@ -1,5 +1,6 @@
 import type { MainlineDatabase } from '../database';
 import { RepositoryError, ERepositoryErrorCode } from '../errors';
+import { requestPersistentStorage } from '../persistent-storage';
 import { readRow, validateRow } from '../validate';
 import { toChapterNameKey } from './chapter-name';
 import { chapterRecordSchema, chapterWriteSchema } from './chapter.schema';
@@ -68,7 +69,8 @@ export class ChapterRepository {
   }
 
   /**
-   * Saves a new chapter. Throws RepositoryError: InvalidData, DuplicateName, StorageFull.
+   * Saves a new chapter, then asks the browser to keep the site's storage. Throws RepositoryError:
+   * InvalidData, DuplicateName, StorageFull.
    */
   async create(write: TChapterWrite): Promise<IChapterRecord> {
     const now = Date.now();
@@ -80,6 +82,9 @@ export class ChapterRepository {
     });
 
     await this.db.run(() => this.db.chapters.add(record));
+
+    // Not awaited: the browser's answer changes nothing for the caller.
+    void requestPersistentStorage();
     return record;
   }
 
