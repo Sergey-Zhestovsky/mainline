@@ -5,6 +5,7 @@ import 'fake-indexeddb/auto';
 
 import { parsePgn } from '@/core/pgn/pgn';
 import { ESessionOrder, ESessionType, ETargetSide } from '@/core/training/types';
+import { ERepositoryErrorCode, RepositoryError } from '@/data/errors';
 import { database, sessionRepository } from '@/data/repositories';
 
 import { useTrainingSession } from './useTrainingSession';
@@ -37,6 +38,7 @@ const createStartInput = () => {
 describe('useTrainingSession', () => {
   beforeEach(async () => {
     navigate.mockReset();
+    vi.restoreAllMocks();
     location.state = {};
     await sessionRepository.clear();
   });
@@ -48,9 +50,18 @@ describe('useTrainingSession', () => {
 
     expect(await sessionRepository.readProgress()).toEqual({ done: 0, total: 2 });
     expect(navigate).toHaveBeenCalledWith({
-      to: '/board-test',
+      to: '/training',
       state: { returnTo: location.href },
     });
+  });
+
+  it('rejects and stays on the page when the session cannot be saved', async () => {
+    const error = new RepositoryError(ERepositoryErrorCode.StorageFull, 'Quota exceeded');
+    vi.spyOn(sessionRepository, 'start').mockRejectedValue(error);
+    const { result } = renderHook(() => useTrainingSession());
+
+    await expect(act(() => result.current.start(createStartInput()))).rejects.toBe(error);
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it('ends the session and returns to the page it started from', async () => {
@@ -73,6 +84,6 @@ describe('useTrainingSession', () => {
 
     await act(() => result.current.end());
 
-    expect(navigate).toHaveBeenCalledWith({ href: '/chapters-test' });
+    expect(navigate).toHaveBeenCalledWith({ href: '/' });
   });
 });

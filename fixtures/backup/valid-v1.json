@@ -1,0 +1,31 @@
+{
+  "format": "chess-drill-backup",
+  "version": 1,
+  "exportedAt": "2026-11-01T10:00:00.000Z",
+  "appVersion": "0.0.0",
+  "settings": {
+    "sound": false,
+    "replyDelayMs": 1500,
+    "animation": "fast",
+    "moveHints": false,
+    "comments": false
+  },
+  "chapters": [
+    {
+      "id": "b7a4c1de-0001-4000-8000-000000000001",
+      "name": "Backup Italian",
+      "side": "white",
+      "pgn": "[Event \"Backup Italian\"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 *",
+      "createdAt": "2026-10-01T09:00:00.000Z",
+      "updatedAt": "2026-10-02T09:00:00.000Z"
+    },
+    {
+      "id": "b7a4c1de-0001-4000-8000-000000000002",
+      "name": "Backup Caro-Kann",
+      "side": "black",
+      "pgn": "[Event \"Backup Caro-Kann\"]\n\n1. e4 c6 2. d4 d5 (2... g6) *",
+      "createdAt": "2026-10-03T09:00:00.000Z",
+      "updatedAt": "2026-10-03T09:00:00.000Z"
+    }
+  ]
+}

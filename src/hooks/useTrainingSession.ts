@@ -8,15 +8,15 @@ import { sessionRepository } from '@/data/repositories';
 export interface IUseTrainingSessionResult {
   /**
    * Starts a new session, replacing any saved one, and opens Training. End and Finish will come
-   * back to the current page. Throws a RepositoryError if the session can't be saved.
+   * back to the current page. Rejects, and stays on the page, if the session can't be saved.
    */
   start: (input: ISessionStartInput) => Promise<void>;
   /** Deletes the saved session and goes back to the page it was started from, or Home. */
   end: () => Promise<void>;
 }
 
-/** TODO: replace with "/". */
-const HOME_PATH = '/chapters-test';
+/** Where End and Finish go when the page the session started from is unknown. */
+const HOME_PATH = '/';
 
 /** Checks that a path stays inside the app: it starts with one slash, not "//other-site". */
 const isAppPath = (path: unknown): path is string => {
@@ -35,8 +35,7 @@ export function useTrainingSession(): IUseTrainingSessionResult {
     await sessionRepository.start(startSession(input, Math.random));
     // Read here rather than subscribed to, so the hook doesn't re-render on every navigation.
     const returnTo = router.state.location.href;
-    // The board test page stands in for the Training page until that page is built.
-    await navigate({ to: '/board-test', state: { returnTo } });
+    await navigate({ to: '/training', state: { returnTo } });
   };
 
   const end = async () => {

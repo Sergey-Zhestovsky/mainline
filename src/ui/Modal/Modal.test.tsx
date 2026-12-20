@@ -6,10 +6,11 @@ import { Button } from '@/ui/Button/Button';
 
 import { Modal, ModalClose } from './Modal';
 
-const renderModal = () => {
+const renderModal = (disablePointerDismissal?: boolean) => {
   return render(
     <Modal
       title="Modal title"
+      disablePointerDismissal={disablePointerDismissal}
       trigger={<Button>Open</Button>}
       footer={
         <ModalClose>
@@ -54,5 +55,22 @@ describe('Modal', () => {
       await close();
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     }
+  });
+
+  it('closes on a click outside unless pointer dismissal is off', async () => {
+    const { unmount } = renderModal();
+    await userEvent.click(screen.getByRole('button', { name: 'Open' }));
+    await screen.findByRole('dialog');
+    await userEvent.click(document.body);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    unmount();
+
+    renderModal(true);
+    await userEvent.click(screen.getByRole('button', { name: 'Open' }));
+    await screen.findByRole('dialog');
+    await userEvent.click(document.body);
+    // Long enough for the close above to have finished, had this one closed too.
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(screen.getByRole('dialog')).not.toHaveAttribute('data-closed');
   });
 });

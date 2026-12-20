@@ -10,6 +10,8 @@ type TMessageListener = (event: { data: IPgnWorkerRequest }) => void;
 describe('pgn.worker', () => {
   const posted: unknown[] = [];
   let send: TMessageListener | undefined;
+  /** What the worker posted while it loaded, before any request. */
+  let postedOnLoad: unknown[] = [];
 
   beforeAll(async () => {
     vi.stubGlobal('self', {
@@ -20,6 +22,7 @@ describe('pgn.worker', () => {
     });
 
     await import('./pgn.worker');
+    postedOnLoad = [...posted];
   });
 
   beforeEach(() => {
@@ -32,6 +35,10 @@ describe('pgn.worker', () => {
 
   it('listens for messages', () => {
     expect(send).toBeTypeOf('function');
+  });
+
+  it('says it is ready once it has loaded', () => {
+    expect(postedOnLoad).toEqual([{ ready: true }]);
   });
 
   it('answers a request with its id and the drills', () => {

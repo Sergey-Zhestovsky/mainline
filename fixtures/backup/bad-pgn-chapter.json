@@ -1,0 +1,8 @@
+{
+  "format": "chess-drill-backup",
+  "version": 1,
+  "settings": {},
+  "chapters": [
+    { "name": "Illegal chapter", "side": "white", "pgn": "1. e4 e5 2. Ke3 *" }
+  ]
+}

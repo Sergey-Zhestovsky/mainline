@@ -26,6 +26,7 @@ import {
   Plus,
   RotateCcw,
   Search,
+  SearchX,
   SkipForward,
   SlidersHorizontal,
   Sun,
@@ -78,6 +79,7 @@ export const PlayIcon = makeIcon('PlayIcon', Play);
 export const PlusIcon = makeIcon('PlusIcon', Plus);
 export const RetryIcon = makeIcon('RetryIcon', RotateCcw);
 export const SearchIcon = makeIcon('SearchIcon', Search);
+export const SearchOffIcon = makeIcon('SearchOffIcon', SearchX);
 export const SkipForwardIcon = makeIcon('SkipForwardIcon', SkipForward);
 export const SlidersIcon = makeIcon('SlidersIcon', SlidersHorizontal);
 export const SortIcon = makeIcon('SortIcon', ArrowDownUp);

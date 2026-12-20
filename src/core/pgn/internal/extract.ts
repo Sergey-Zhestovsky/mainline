@@ -58,6 +58,19 @@ const formatMoveLabel = (position: Position, san: string) => {
   return `${position.fullmoves}${position.turn === 'white' ? '.' : '...'}${san}`;
 };
 
+/**
+ * Reads the chapter name the headers suggest: [Opening], else [Event]. A "?" or an empty value,
+ * which PGN tools write for an unknown one, counts as missing.
+ */
+const readSuggestedName = (headers: Map<string, string>) => {
+  for (const header of ['Opening', 'Event']) {
+    const value = headers.get(header)?.trim();
+    if (value && value !== '?') return value;
+  }
+
+  return null;
+};
+
 const createTrieNode = (): ITrieNode => ({ next: new Map(), ended: false });
 
 /**
@@ -145,5 +158,9 @@ export const extractDrills = (game: Game<PgnNodeData>): TPgnResult => {
   }
 
   // A line that is only the start of another line came from a move repeated as its own variation.
-  return { ok: true, drills: drills.filter((_, index) => drillEnds[index]!.next.size === 0) };
+  return {
+    ok: true,
+    drills: drills.filter((_, index) => drillEnds[index]!.next.size === 0),
+    name: readSuggestedName(game.headers),
+  };
 };

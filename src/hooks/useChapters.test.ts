@@ -77,4 +77,14 @@ describe('useChapters', () => {
     await act(() => result.current.removeChapter(imported.chapter.id));
     await waitFor(() => expect(result.current.chapters).toHaveLength(0));
   });
+
+  it('finds the chapters that hold any of the given lines', async () => {
+    const { result } = await renderChapters();
+    const imported = await result.current.importChapter(NAJDORF);
+    if (!imported.ok) throw new Error('Import failed.');
+
+    const found = await result.current.findChaptersWithLines([...imported.chapter.lineKeys, 'x']);
+    expect(found.map((chapter) => chapter.id)).toEqual([imported.chapter.id]);
+    expect(await result.current.findChaptersWithLines(['x'])).toEqual([]);
+  });
 });

@@ -1,5 +1,6 @@
 /// <reference types="vitest/config" />
 
+import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
@@ -63,7 +64,14 @@ function preloadFonts(): Plugin {
   };
 }
 
+const packageJson = JSON.parse(
+  fs.readFileSync(new URL('./package.json', import.meta.url), 'utf8'),
+) as { version: string };
+
 export default defineConfig({
+  define: {
+    __APP_VERSION__: JSON.stringify(packageJson.version),
+  },
   plugins: [
     // Must come before the React plugin.
     tanstackRouter({ target: 'react', autoCodeSplitting: true }),

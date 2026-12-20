@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import 'fake-indexeddb/auto';
 
@@ -6,8 +6,11 @@ import { ETargetSide } from '@/core/training/types';
 
 import { MainlineDatabase } from '../database';
 import { ERepositoryErrorCode } from '../errors';
+import { requestPersistentStorage } from '../persistent-storage';
 import { ChapterRepository } from './chapter-repository';
 import type { TChapterWrite, TChapterRestore } from './chapter.types';
+
+vi.mock('../persistent-storage', () => ({ requestPersistentStorage: vi.fn() }));
 
 const NAJDORF: TChapterWrite = {
   name: 'Sicilian Najdorf',
@@ -30,14 +33,14 @@ let chapters: ChapterRepository;
 
 describe('ChapterRepository', () => {
   beforeEach(async () => {
-    // A unique name per test; the seed chapter is removed so each test starts from empty tables.
+    // A unique name per test, so each test starts from empty tables.
     db = new MainlineDatabase(`test-${crypto.randomUUID()}`);
-    await db.chapters.clear();
     chapters = new ChapterRepository(db);
   });
 
   afterEach(async () => {
     await db.delete();
+    vi.mocked(requestPersistentStorage).mockClear();
   });
 
   describe('name rules', () => {
@@ -95,6 +98,20 @@ describe('ChapterRepository', () => {
       expect(created.createdAt).toBe(created.updatedAt);
       expect(await chapters.get(created.id)).toEqual(created);
       expect(await chapters.list()).toEqual({ chapters: [created], unreadableCount: 0 });
+    });
+
+    it('asks the browser to keep the site’s storage once the chapter is saved', async () => {
+      await chapters.create(NAJDORF);
+
+      expect(requestPersistentStorage).toHaveBeenCalledOnce();
+    });
+
+    it('does not ask when the chapter is not saved', async () => {
+      await chapters.create(NAJDORF);
+      vi.mocked(requestPersistentStorage).mockClear();
+
+      await expect(chapters.create(NAJDORF)).rejects.toThrow();
+      expect(requestPersistentStorage).not.toHaveBeenCalled();
     });
 
     it('refuses a name another chapter has, in any case', async () => {

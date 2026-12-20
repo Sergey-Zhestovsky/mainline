@@ -60,7 +60,7 @@ export function SegmentedControl<TValue extends string>({
       onValueChange={handleChange}
       disabled={disabled}
       className={cn(
-        'inline-flex gap-1.5 rounded-full bg-seg-bg p-1.5 data-disabled:opacity-40',
+        'inline-flex gap-1.5 rounded-full bg-seg-bg p-1.5 transition-opacity duration-150 data-disabled:opacity-40',
         className,
       )}
       {...aria}
@@ -69,7 +69,7 @@ export function SegmentedControl<TValue extends string>({
         <Toggle
           key={option.value}
           value={option.value}
-          className="cursor-pointer rounded-full px-4 py-1.5 text-body/[1.5] font-semibold whitespace-nowrap text-text transition-colors duration-150 not-data-disabled:not-data-pressed:hover:bg-wash focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link data-disabled:cursor-default data-pressed:bg-accent data-pressed:text-on-accent"
+          className="cursor-pointer rounded-full px-4 py-1.5 text-body/[1.5] font-semibold whitespace-nowrap text-text transition-colors duration-150 select-none not-data-disabled:not-data-pressed:hover:bg-wash focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link data-disabled:cursor-default data-pressed:bg-accent data-pressed:text-on-accent"
         >
           {option.label}
         </Toggle>

@@ -2,7 +2,6 @@ import { Dexie, type EntityTable } from 'dexie';
 
 import type { IChapterRecord } from './chapter/chapter.types';
 import { toRepositoryError } from './errors';
-import { SEED_CHAPTER } from './seed';
 import type { ISessionDrillRecord, ISessionStateRecord } from './session/session.types';
 import type { TMetaRow } from './settings/settings.types';
 
@@ -31,21 +30,6 @@ export class MainlineDatabase extends Dexie {
       session: 'id',
       sessionDrills: 'id',
       meta: 'key',
-    });
-
-    // Runs only when the database is first created, so a deleted seed chapter stays deleted.
-    // The add joins the upgrade transaction, which commits only once it is done.
-    // TODO: remove
-    this.on('populate', (transaction) => {
-      const now = Date.now();
-      const record: IChapterRecord = {
-        ...SEED_CHAPTER,
-        id: crypto.randomUUID(),
-        createdAt: now,
-        updatedAt: now,
-      };
-
-      void transaction.table<IChapterRecord, string>('chapters').add(record);
     });
   }
 

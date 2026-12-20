@@ -4,12 +4,20 @@ import type { ComponentProps, ReactNode } from 'react';
 import { CheckIcon, MinusIcon } from '@/ui/icons/icons';
 import { cn } from '@/utils/cn';
 
+/** The sign in a checked box: a tick, or a minus for an action that clears, like "Deselect all". */
+export type TCheckboxMark = 'check' | 'minus';
+
 export interface ICheckboxProps extends Omit<
   ComponentProps<typeof BaseCheckbox.Root>,
   'children' | 'className'
 > {
   /** Text beside the box. Without it, give the checkbox an `aria-label`. */
   label?: ReactNode;
+  /**
+   * The sign shown while checked. Defaults to `'check'`. A partly checked box (`indeterminate`)
+   * always shows a minus.
+   */
+  mark?: TCheckboxMark;
   /** Classes for the outer element: the `<label>`, or a `<span>` when there is no label. */
   className?: string;
 }
@@ -19,24 +27,44 @@ const boxClasses = `group relative inline-flex size-4.5 flex-none cursor-pointer
 /**
  * A checkbox with an optional label. Pass `indeterminate` for a partly checked state.
  */
-export function Checkbox({ label, className, disabled, ...props }: ICheckboxProps) {
+export function Checkbox({ label, mark = 'check', className, disabled, ...props }: ICheckboxProps) {
+  const isMinus = mark === 'minus';
+
   const box = (
     <BaseCheckbox.Root className={boxClasses} disabled={disabled} {...props}>
       <BaseCheckbox.Indicator className="flex">
-        <CheckIcon size={12} strokeWidth={4} className="group-data-indeterminate:hidden" />
-        <MinusIcon size={12} strokeWidth={4} className="hidden group-data-indeterminate:block" />
+        <CheckIcon
+          size={12}
+          strokeWidth={4}
+          className={cn(isMinus ? 'hidden' : 'group-data-indeterminate:hidden')}
+        />
+        <MinusIcon
+          size={12}
+          strokeWidth={4}
+          className={cn(!isMinus && 'hidden group-data-indeterminate:block')}
+        />
       </BaseCheckbox.Indicator>
     </BaseCheckbox.Root>
   );
 
   if (label === undefined) {
-    return <span className={cn('inline-flex', disabled && 'opacity-40', className)}>{box}</span>;
+    return (
+      <span
+        className={cn(
+          'inline-flex transition-opacity duration-150',
+          disabled && 'opacity-40',
+          className,
+        )}
+      >
+        {box}
+      </span>
+    );
   }
 
   return (
     <label
       className={cn(
-        'inline-flex items-center gap-2.5 text-body',
+        'inline-flex items-center gap-2.5 text-body transition-opacity duration-150',
         disabled ? 'opacity-40' : 'cursor-pointer',
         className,
       )}
