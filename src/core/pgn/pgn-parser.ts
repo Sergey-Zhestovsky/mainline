@@ -1,20 +1,37 @@
-import type { IPgnWorkerRequest, IPgnWorkerResponse, TPgnResult } from './types';
+import type { IPgnWorkerRequest, TPgnResult, TPgnWorkerMessage } from './types';
 
 /** A parse waiting for the worker's answer. */
 interface IPendingParse {
+  /** The PGN sent, kept so the parse can run on the main thread if the worker fails to load. */
+  pgn: string;
   resolve: (result: TPgnResult) => void;
   reject: (error: unknown) => void;
 }
 
 /**
  * Parses PGN in a web worker, so even a huge file never blocks the page. Where the browser has no
- * workers or won't start one, it parses on the main thread instead.
+ * workers, won't start one, or the worker fails to load, it parses on the main thread instead.
  */
 export class PgnParser {
-  /** Undefined until started; null when no worker could be started. */
+  /** Undefined until started; null when parsing runs on the main thread. */
   private worker: Worker | null | undefined;
   private nextParseId = 0;
   private readonly pendingParses = new Map<number, IPendingParse>();
+
+  /** Parses a PGN on the main thread, loading the parser on first use. */
+  private async parseOnMainThread(pgn: string): Promise<TPgnResult> {
+    const { parsePgn } = await import('./pgn');
+    return parsePgn(pgn);
+  }
+
+  /** Parses the PGNs still waiting for the worker on the main thread instead. */
+  private parsePendingOnMainThread() {
+    for (const parse of this.pendingParses.values()) {
+      this.parseOnMainThread(parse.pgn).then(parse.resolve, parse.reject);
+    }
+
+    this.pendingParses.clear();
+  }
 
   /** Creates the worker. Returns null if the browser has no workers or won't start one. */
   private createWorker(): Worker | null {
@@ -25,17 +42,33 @@ export class PgnParser {
         type: 'module',
       });
 
-      worker.addEventListener('message', (event: MessageEvent<IPgnWorkerResponse>) => {
+      // Set by the worker's first message: from then on it is known to load.
+      let isLoaded = false;
+
+      worker.addEventListener('message', (event: MessageEvent<TPgnWorkerMessage>) => {
+        isLoaded = true;
+        if ('ready' in event.data) return;
+
         this.pendingParses.get(event.data.id)?.resolve(event.data.result);
         this.pendingParses.delete(event.data.id);
       });
 
-      // The worker failed to load or crashed. Drop it, so the next parse starts a new one
-      // instead of waiting forever.
       worker.addEventListener('error', () => {
         worker.terminate();
-        this.worker = undefined;
-        this.rejectPending(new Error('The PGN worker stopped.'));
+        // A worker already replaced or stopped has nothing waiting on it.
+        if (this.worker !== worker) return;
+
+        // It crashed while parsing, perhaps on the PGN itself, which would block the page if
+        // parsed there. Fail the waiting parses; the next one starts a new worker.
+        if (isLoaded) {
+          this.worker = undefined;
+          this.rejectPending(new Error('The PGN worker stopped.'));
+          return;
+        }
+
+        // It never loaded, so a new one would fail too: parse on the main thread from now on.
+        this.worker = null;
+        this.parsePendingOnMainThread();
       });
 
       return worker;
@@ -68,13 +101,12 @@ export class PgnParser {
     this.start();
 
     if (!this.worker) {
-      const { parsePgn } = await import('./pgn');
-      return parsePgn(pgn);
+      return this.parseOnMainThread(pgn);
     }
 
     const request: IPgnWorkerRequest = { id: this.nextParseId++, pgn };
     const result = new Promise<TPgnResult>((resolve, reject) => {
-      this.pendingParses.set(request.id, { resolve, reject });
+      this.pendingParses.set(request.id, { pgn, resolve, reject });
     });
 
     this.worker.postMessage(request);

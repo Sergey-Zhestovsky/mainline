@@ -3,6 +3,12 @@ import type { Page } from '@playwright/test';
 /** The object store calls a fault can break. */
 export type TIdbOperation = 'add' | 'put' | 'delete' | 'clear' | 'get' | 'getAll';
 
+/**
+ * How the PGN worker fails: `load` as when its script can't be fetched (an error, never a
+ * message), `crash` as when it dies while parsing (after it has loaded).
+ */
+export type TPgnWorkerFault = 'none' | 'load' | 'crash';
+
 /** A store call that throws until the fault is cleared. */
 export interface IIdbFault {
   /** The object store, such as `chapters` or `meta`. */
@@ -19,8 +25,8 @@ declare global {
   interface Window {
     /** The store calls that fail right now. */
     __idbFaults: IIdbFault[];
-    /** While true, every message to the PGN worker ends in the worker's error event. */
-    __isPgnWorkerBroken: boolean;
+    /** How PGN workers fail; a worker created while it is `load` never loads. */
+    __pgnWorkerFault: TPgnWorkerFault;
     /** Holds each message to the PGN worker back for this many ms. */
     __pgnWorkerDelayMs: number;
   }
@@ -39,7 +45,7 @@ const IDB_OPERATIONS: TIdbOperation[] = ['add', 'put', 'delete', 'clear', 'get',
 export const installFaultHooks = async (page: Page) => {
   await page.addInitScript((operations: TIdbOperation[]) => {
     window.__idbFaults = [];
-    window.__isPgnWorkerBroken = false;
+    window.__pgnWorkerFault = 'none';
     window.__pgnWorkerDelayMs = 0;
 
     const prototype = IDBObjectStore.prototype as unknown as Record<
@@ -63,28 +69,54 @@ export const installFaultHooks = async (page: Page) => {
     const NativeWorker = window.Worker;
 
     class FaultyWorker extends EventTarget {
-      private readonly worker: Worker;
+      private readonly worker: Worker | null = null;
+      /** Settles when the real worker sends its first message. */
+      private readonly loaded: Promise<void>;
+      private hasFailed = false;
 
       constructor(url: string | URL, options?: WorkerOptions) {
         super();
-        this.worker = new NativeWorker(url, options);
-        this.worker.addEventListener('message', (event) => {
-          this.dispatchEvent(new MessageEvent('message', { data: event.data as unknown }));
-        });
-        this.worker.addEventListener('error', () => this.dispatchEvent(new Event('error')));
-      }
 
-      postMessage(message: unknown) {
-        if (window.__isPgnWorkerBroken) {
-          setTimeout(() => this.dispatchEvent(new Event('error')), 0);
+        if (window.__pgnWorkerFault === 'load') {
+          this.loaded = new Promise(() => undefined);
+          this.fail();
           return;
         }
 
-        setTimeout(() => this.worker.postMessage(message), window.__pgnWorkerDelayMs);
+        const worker = new NativeWorker(url, options);
+        let markLoaded: () => void = () => undefined;
+        this.loaded = new Promise((resolve) => (markLoaded = resolve));
+        this.worker = worker;
+
+        worker.addEventListener('message', (event) => {
+          markLoaded();
+          this.dispatchEvent(new MessageEvent('message', { data: event.data as unknown }));
+        });
+        worker.addEventListener('error', () => this.fail());
+      }
+
+      /** Fires the error event once, as a dead worker does. */
+      private fail() {
+        if (this.hasFailed) return;
+
+        this.hasFailed = true;
+        setTimeout(() => this.dispatchEvent(new Event('error')), 0);
+      }
+
+      postMessage(message: unknown) {
+        const worker = this.worker;
+        if (!worker) return;
+
+        if (window.__pgnWorkerFault === 'crash') {
+          void this.loaded.then(() => this.fail());
+          return;
+        }
+
+        setTimeout(() => worker.postMessage(message), window.__pgnWorkerDelayMs);
       }
 
       terminate() {
-        this.worker.terminate();
+        this.worker?.terminate();
       }
     }
 
@@ -104,11 +136,14 @@ export const fillStorage = async (page: Page, store: string) => {
   }
 };
 
-/** Breaks or mends the PGN worker: while broken, each parse ends in the worker's error event. */
-export const breakPgnWorker = async (page: Page, isBroken = true) => {
+/**
+ * Makes the PGN worker fail. `load` affects workers created from now on, so set it before the
+ * first parse; `crash` affects the running worker too, once it has loaded.
+ */
+export const failPgnWorker = async (page: Page, fault: Exclude<TPgnWorkerFault, 'none'>) => {
   await page.evaluate((value) => {
-    window.__isPgnWorkerBroken = value;
-  }, isBroken);
+    window.__pgnWorkerFault = value;
+  }, fault);
 };
 
 /** Holds each message to the PGN worker back, so a parse is still running when the test acts. */
@@ -122,7 +157,7 @@ export const delayPgnWorker = async (page: Page, ms: number) => {
 export const clearFaults = async (page: Page) => {
   await page.evaluate(() => {
     window.__idbFaults = [];
-    window.__isPgnWorkerBroken = false;
+    window.__pgnWorkerFault = 'none';
     window.__pgnWorkerDelayMs = 0;
   });
 };

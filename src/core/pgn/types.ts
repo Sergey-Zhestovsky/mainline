@@ -92,3 +92,11 @@ export interface IPgnWorkerResponse {
   id: number;
   result: TPgnResult;
 }
+
+/** What the worker posts once, as soon as it has loaded, before any answer. */
+export interface IPgnWorkerReady {
+  ready: true;
+}
+
+/** Any message the worker posts. */
+export type TPgnWorkerMessage = IPgnWorkerReady | IPgnWorkerResponse;

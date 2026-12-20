@@ -1,4 +1,4 @@
-import { breakPgnWorker, fillStorage } from '../support/faults';
+import { failPgnWorker, fillStorage } from '../support/faults';
 import type { HomePage } from '../support/home-page';
 import { PGN, restoreBackup } from '../support/seed';
 import { expect, test } from '../support/test';
@@ -197,8 +197,8 @@ test.describe('Start a session from Home', () => {
       await expect(home.resumeButton).toBeHidden();
     });
 
-    test('stays Home with an error when the parser stops', async ({ home, page }) => {
-      await breakPgnWorker(page);
+    test('stays Home with an error when the parser crashes', async ({ home, page }) => {
+      await failPgnWorker(page, 'crash');
 
       await home.trainButton('White one').click();
 

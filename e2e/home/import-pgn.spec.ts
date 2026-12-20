@@ -1,7 +1,7 @@
 import type { Locator } from '@playwright/test';
 
 import {
-  breakPgnWorker,
+  failPgnWorker,
   clearFaults,
   delayPgnWorker,
   failIdb,
@@ -356,17 +356,30 @@ test.describe('Import a PGN', () => {
   });
 
   test.describe('failures outside the PGN', () => {
-    test('says reading failed when the parser stops, and reads again after', async ({
+    test('reads and saves on the page when the parser cannot load', async ({ home, page }) => {
+      const { dialog, nameField, saveButton } = getDialogParts(home);
+      await failPgnWorker(page, 'load');
+
+      await readPgnInDialog(home, readPgnFixture('prd-example'));
+      await expect(dialog.getByText('3 drills found')).toBeVisible();
+
+      await nameField.fill('Parsed on the page');
+      await saveButton.click();
+      await expect(home.rowNames).toHaveText(['Parsed on the page']);
+      await expect(home.countLine).toHaveText('1 chapter · 3 drills');
+    });
+
+    test('says reading failed when the parser crashes, and reads again after', async ({
       home,
       page,
     }) => {
       const { dialog, readError, tryAgainButton } = getDialogParts(home);
-      await breakPgnWorker(page);
+      await failPgnWorker(page, 'crash');
 
       await readPgnInDialog(home, readPgnFixture('prd-example'));
       await expect(readError).toContainText('Something went wrong while reading it. Try again.');
 
-      await breakPgnWorker(page, false);
+      await clearFaults(page);
       await tryAgainButton.click();
       await expect(dialog.getByText('3 drills found')).toBeVisible();
     });

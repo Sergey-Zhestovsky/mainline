@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 
-import { breakPgnWorker, clearFaults, failIdb, fillStorage } from '../support/faults';
+import { failPgnWorker, clearFaults, failIdb, fillStorage } from '../support/faults';
 import type { HomePage } from '../support/home-page';
 import {
   PGN,
@@ -235,6 +235,15 @@ test.describe('Backup', () => {
 
         await expect(home.rowNames).toHaveCount(2);
       });
+
+      test('restores on the page when the parser cannot load', async ({ home, page }) => {
+        await failPgnWorker(page, 'load');
+
+        await chooseBackupFile(home, readBackupFixture('valid-v1'));
+
+        await expect(home.rowNames).toHaveText(VALID_BACKUP_NAMES);
+        await expect(home.countLine).toHaveText('2 chapters · 3 drills');
+      });
     });
 
     test.describe('a file that cannot be restored', () => {
@@ -347,8 +356,8 @@ test.describe('Backup', () => {
         await expect(home.toast('The backup could not be restored')).toBeVisible();
       });
 
-      test('says the backup could not be read when the parser stops', async ({ home, page }) => {
-        await breakPgnWorker(page);
+      test('says the backup could not be read when the parser crashes', async ({ home, page }) => {
+        await failPgnWorker(page, 'crash');
 
         await chooseBackupFile(home, readBackupFixture('valid-v1'));
 
