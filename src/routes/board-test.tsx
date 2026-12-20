@@ -32,10 +32,10 @@ import { cn } from '@/utils/cn';
 // The board test page stands in for the Training page until that page is built.
 export const Route = createFileRoute('/board-test')({
   loader: {
-    // Without a saved session there is nothing to play, so go back to the chapters.
+    // Without a saved session there is nothing to play, so go back Home.
     handler: async () => {
       const { session } = await sessionRepository.load();
-      if (!session) throw redirect({ to: '/chapters-test' });
+      if (!session) throw redirect({ to: '/' });
       return session;
     },
     // Wait for the fresh session instead of showing a cached one first. The page reads the
