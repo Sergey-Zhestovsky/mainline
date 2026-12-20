@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -47,6 +47,31 @@ describe('BackupMenu', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it('turns Export backup off while there are no chapters', async () => {
+    renderMenu();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Backup' }));
+
+    const item = await screen.findByRole('menuitem', { name: 'Export backup' });
+    expect(item).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('turns Export backup on once there is a chapter', async () => {
+    await chapterRepository.create({
+      name: 'Old chapter',
+      side: ETargetSide.Black,
+      pgn: ITALIAN_PGN,
+      drillCount: 1,
+      lineKeys: [],
+    });
+    renderMenu();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Backup' }));
+
+    const item = await screen.findByRole('menuitem', { name: 'Export backup' });
+    await waitFor(() => expect(item).not.toHaveAttribute('aria-disabled', 'true'));
   });
 
   it('asks before it replaces saved chapters, then restores the backup', async () => {

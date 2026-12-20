@@ -106,10 +106,17 @@ test.describe('Backup', () => {
       expect(chapters).toEqual((source.chapters as { name: string }[]).toSorted(byName));
     });
 
-    test('saves a valid file with no chapters', async ({ home }) => {
-      const { text } = await exportBackup(home);
+    test('is off while there are no chapters, and on after the first one', async ({ home }) => {
+      const exportItem = home.page.getByRole('menuitem', { name: 'Export backup' });
 
-      expect(JSON.parse(text)).toMatchObject({ format: 'chess-drill-backup', chapters: [] });
+      await home.page.getByRole('button', { name: 'Backup', exact: true }).click();
+      await expect(exportItem).toHaveAttribute('aria-disabled', 'true');
+      await home.page.keyboard.press('Escape');
+
+      await restoreBackup(home, { chapters: [{ name: 'First', side: 'white', pgn: PGN.oneLine }] });
+
+      await home.page.getByRole('button', { name: 'Backup', exact: true }).click();
+      await expect(exportItem).not.toHaveAttribute('aria-disabled', 'true');
     });
 
     test('brings everything back after a round trip', async ({ home }) => {

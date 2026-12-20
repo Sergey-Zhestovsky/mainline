@@ -155,7 +155,11 @@ export function BackupMenu() {
         }
         className="w-60"
       >
-        <MenuItem icon={DownloadIcon} onClick={() => void saveBackup()}>
+        <MenuItem
+          icon={DownloadIcon}
+          disabled={chapters.length === 0}
+          onClick={() => void saveBackup()}
+        >
           Export backup
         </MenuItem>
         <MenuItem icon={UploadIcon} onClick={() => inputRef.current?.click()}>
