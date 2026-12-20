@@ -15,6 +15,7 @@ import { RetryIcon, WarningIcon } from '@/ui/icons/icons';
 import { Modal, ModalClose } from '@/ui/Modal/Modal';
 import { SegmentedControl } from '@/ui/SegmentedControl/SegmentedControl';
 import { TextField } from '@/ui/TextField/TextField';
+import { formatCount } from '@/utils/format-count';
 
 import { findDuplicateChapters, formatOverlap, type IDuplicateChapter } from './duplicates';
 import { PgnDropZone } from './PgnDropZone';
@@ -66,9 +67,6 @@ const FILE_FAILED_MESSAGE = 'The file could not be opened. Choose it again, or p
 const buildPgnErrorStep = (problem: string): TImportStep => {
   return { kind: 'error', message: `${problem} Fix the text and try again.` };
 };
-
-/** Writes a count with its noun, such as "1 drill" or "24 drills". */
-const formatCount = (count: number, noun: string) => `${count} ${noun}${count === 1 ? '' : 's'}`;
 
 /** Explains why a chapter name can't be saved; null when it can, or when it is only empty. */
 const describeNameIssue = (name: string, isTaken: boolean | undefined) => {

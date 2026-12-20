@@ -11,6 +11,7 @@ import { ConfirmDialog } from '@/ui/ConfirmDialog/ConfirmDialog';
 import { ArchiveIcon, DownloadIcon, UploadIcon, WarningIcon } from '@/ui/icons/icons';
 import { Menu, MenuItem } from '@/ui/Menu/Menu';
 import { useToast } from '@/ui/Toast/useToast';
+import { formatCount } from '@/utils/format-count';
 
 import { useBackup } from './useBackup';
 import {
@@ -40,9 +41,6 @@ interface IPendingRestore {
 const BACKUP_FILE_TYPES = '.json,application/json';
 
 const SOMETHING_WENT_WRONG = 'Something went wrong. Try again.';
-
-/** Writes a count with its noun, such as "1 chapter" or "12 chapters". */
-const formatCount = (count: number, noun: string) => `${count} ${noun}${count === 1 ? '' : 's'}`;
 
 /** Tells whether any setting differs from its default. */
 const hasChangedSettings = (settings: ISettings) => {

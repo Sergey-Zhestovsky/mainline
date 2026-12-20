@@ -34,6 +34,7 @@ import { SegmentedControl } from '@/ui/SegmentedControl/SegmentedControl';
 import { useToast } from '@/ui/Toast/useToast';
 import { cn } from '@/utils/cn';
 import { downloadFile, toFileName } from '@/utils/download-file';
+import { formatCount } from '@/utils/format-count';
 
 const SIDE_FILTERS = ['all', ETargetSide.White, ETargetSide.Black, ETargetSide.Both] as const;
 const DEFAULT_QUERY: IChapterListQuery = { q: '', side: 'all', sort: EChapterSort.Newest };
@@ -65,9 +66,6 @@ const SORT_LABELS: Record<EChapterSort, string> = {
   [EChapterSort.Newest]: 'Newest first',
   [EChapterSort.Oldest]: 'Oldest first',
 };
-
-/** Writes a count with its noun, such as "1 chapter" or "12 drills". */
-const formatCount = (count: number, noun: string) => `${count} ${noun}${count === 1 ? '' : 's'}`;
 
 /** Prompts the user to import a first PGN, while there are no chapters. */
 function EmptyChapters() {

@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import type { ISavedSessionProgress } from '@/data/session/session.types';
 import { Alert } from '@/ui/Alert/Alert';
 import { ConfirmDialog } from '@/ui/ConfirmDialog/ConfirmDialog';
@@ -19,6 +21,10 @@ export function DiscardSessionDialog({
   onConfirm,
   onCancel,
 }: IDiscardSessionDialogProps) {
+  // Kept after it closes, so the text doesn't change while the dialog fades out.
+  const [shownProgress, setShownProgress] = useState(savedProgress);
+  if (savedProgress && savedProgress !== shownProgress) setShownProgress(savedProgress);
+
   return (
     <ConfirmDialog
       open={savedProgress !== null}
@@ -29,9 +35,9 @@ export function DiscardSessionDialog({
       confirmLabel="Start new"
       onConfirm={onConfirm}
     >
-      {savedProgress && (
+      {shownProgress && (
         <p>
-          Your saved session: {savedProgress.done} of {savedProgress.total} drills done.
+          Your saved session: {shownProgress.done} of {shownProgress.total} drills done.
         </p>
       )}
       <Alert
