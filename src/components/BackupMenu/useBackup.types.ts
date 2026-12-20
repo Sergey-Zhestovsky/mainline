@@ -46,18 +46,18 @@ export enum EBackupErrorCode {
 /** Why a backup can't be restored. */
 export interface IBackupError {
   code: EBackupErrorCode;
-  /** Invalid chapter: its place in the backup, from 1. */
+  /** The invalid chapter's place in the backup, counting from 1. */
   position?: number;
-  /** Invalid chapter or duplicate name: the chapter's name, when it has one. */
+  /** The name of the invalid or duplicate chapter, when it has one. */
   chapterName?: string;
-  /** Invalid chapter: why its PGN can't be read, ready to show. */
+  /** Why the invalid chapter's PGN can't be read, ready to show. */
   problem?: string;
 }
 
 export type TBackupReadResult =
   { ok: true; content: IBackupContent } | { ok: false; error: IBackupError };
 
-/** What useBackup gives: the actions that save and restore a backup. */
+/** The actions useBackup gives to save and restore a backup. */
 export interface IUseBackupResult {
   /** Saves every chapter and the settings as a JSON file through the browser's download. */
   exportBackup: () => Promise<void>;
@@ -68,7 +68,7 @@ export interface IUseBackupResult {
   readBackup: (text: string) => Promise<TBackupReadResult>;
   /**
    * Replaces every chapter and the settings with a backup's, keeping the saved session. Throws
-   * RepositoryError: InvalidData, StorageFull.
+   * RepositoryError (InvalidData, StorageFull).
    */
   restoreBackup: (content: IBackupContent) => Promise<void>;
 }

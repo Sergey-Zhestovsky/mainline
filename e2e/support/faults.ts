@@ -4,8 +4,9 @@ import type { Page } from '@playwright/test';
 export type TIdbOperation = 'add' | 'put' | 'delete' | 'clear' | 'get' | 'getAll';
 
 /**
- * How the PGN worker fails: `load` as when its script can't be fetched (an error, never a
- * message), `crash` as when it dies while parsing (after it has loaded).
+ * How the PGN worker fails.
+ * - `load`: its script can't be fetched, so it sends an error and never a message.
+ * - `crash`: it dies while parsing, after it has loaded.
  */
 export type TPgnWorkerFault = 'none' | 'load' | 'crash';
 
@@ -25,7 +26,7 @@ declare global {
   interface Window {
     /** The store calls that fail right now. */
     __idbFaults: IIdbFault[];
-    /** How PGN workers fail; a worker created while it is `load` never loads. */
+    /** How PGN workers fail. A worker created while it is `load` never loads. */
     __pgnWorkerFault: TPgnWorkerFault;
     /** Holds each message to the PGN worker back for this many ms. */
     __pgnWorkerDelayMs: number;
@@ -35,7 +36,7 @@ declare global {
 const IDB_OPERATIONS: TIdbOperation[] = ['add', 'put', 'delete', 'clear', 'get', 'getAll'];
 
 /**
- * Installs, before the app's scripts run, the hooks that the faults below switch on and off. All
+ * Installs the hooks that the faults below switch on and off, before the app's scripts run. All
  * faults start off, so the app loads and seeds normally.
  *
  * - Object store calls throw a DOMException while a matching fault is set. IndexedDB reports a
@@ -138,7 +139,7 @@ export const fillStorage = async (page: Page, store: string) => {
 
 /**
  * Makes the PGN worker fail. `load` affects workers created from now on, so set it before the
- * first parse; `crash` affects the running worker too, once it has loaded.
+ * first parse. `crash` also affects the running worker, once it has loaded.
  */
 export const failPgnWorker = async (page: Page, fault: Exclude<TPgnWorkerFault, 'none'>) => {
   await page.evaluate((value) => {

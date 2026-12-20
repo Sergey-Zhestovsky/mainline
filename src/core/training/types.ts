@@ -10,7 +10,7 @@ export enum ETargetSide {
 export enum ESessionOrder {
   /** Tasks are played in list order. */
   Sequence = 'sequence',
-  /** Tasks are shuffled once at start; the moves played may match any undone task. */
+  /** Tasks are shuffled once at start. The moves played may match any undone task. */
   Shuffle = 'shuffle',
 }
 
@@ -50,8 +50,8 @@ export interface ITask {
   /** Index in `ISession.tasks`. */
   id: number;
   /**
-   * Shared, not copied: both tasks of a drill trained as Both hold the same one. Storage keeps
-   * its id instead.
+   * Shared, not copied. Both tasks of a drill trained as Both hold the same one. Storage keeps its
+   * id instead.
    */
   drill: ISessionDrill;
   side: ESide;
@@ -112,20 +112,20 @@ export interface IAttempt {
   startFen: string;
   /** Ids of the tasks still matching the moves played, sorted by id. */
   candidateTasks: number[];
-  /** In the Complete phase, the task whose line ended; otherwise null. */
+  /** The task whose line ended, in the Complete phase. Null otherwise. */
   completedTask: number | null;
   /** UCI moves played so far from the start position, both sides. */
   played: string[];
   /** What the board shows for the attempt. */
   phase: EAttemptPhase;
-  /** UCI of the wrong move in the Wrong phase; otherwise null. */
+  /** The UCI of the wrong move, in the Wrong phase. Null otherwise. */
   wrongMove: string | null;
   /**
-   * The hint on the user's next move; null until Hint is clicked. A move played clears it; a wrong
+   * The hint on the user's next move. Null until Hint is clicked. A move played clears it. A wrong
    * move keeps it, hidden until Retry.
    */
   hint: IHint | null;
-  /** Set while a drill is being learned; null in a normal drill. */
+  /** Set while a drill is being learned. Null in a normal drill. */
   learn: ILearnProgress | null;
 }
 
@@ -155,7 +155,7 @@ export type TSessionAction =
   | TAttemptAction
   /** Play the completed task again. */
   | { type: 'retryDrill' }
-  /** Learn the drill being played: one line is left, and this is a training session. */
+  /** Learn the drill being played. Allowed in a training session once one line is left. */
   | { type: 'learn' }
   /** Start the next run of a drill being learned. */
   | { type: 'continueLearning' }
@@ -182,5 +182,5 @@ export type TSessionEvent =
   | Exclude<TSessionAction, TAttemptAction | { type: 'nextDrill' | 'skip' }>
   | { type: 'nextDrill' | 'skip'; random: number };
 
-/** The plies of each candidate task's drill, by task id: what an attempt checks moves against. */
+/** The plies of each candidate task's drill, by task id. An attempt checks moves against them. */
 export type TCandidateLines = ReadonlyMap<number, readonly IPly[]>;

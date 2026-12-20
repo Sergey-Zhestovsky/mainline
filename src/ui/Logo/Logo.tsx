@@ -8,11 +8,11 @@ export interface ILogoProps extends Omit<ComponentProps<'svg'>, 'children' | 'vi
 }
 
 /**
- * The app's mark: two rounded squares cut from a rounded tile, in the accent color. Decorative:
- * the app name beside it carries the meaning.
+ * Draws the app's mark: two rounded squares cut from a rounded tile. It is decorative, since the
+ * app name beside it carries the meaning.
  *
- * The path is the one in public/mainline-icon.svg. It is drawn inline rather than loaded from
- * that file, so it takes the theme's accent color.
+ * The path matches public/mainline-icon.svg. It is drawn inline so it takes the theme's accent
+ * color.
  */
 export function Logo({ size = 28, className, ...props }: ILogoProps) {
   return (

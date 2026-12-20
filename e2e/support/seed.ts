@@ -37,7 +37,7 @@ export interface IBackupInput {
 /** What to fill in the Import PGN dialog. */
 export interface IImportInput {
   pgn: string;
-  /** The chapter name; the name the PGN suggests is kept when left out. */
+  /** The chapter name. When left out, the name the PGN suggests is kept. */
   name?: string;
   side?: 'White' | 'Black' | 'Both';
 }
@@ -155,7 +155,7 @@ export const importChapter = async (home: HomePage, { pgn, name, side }: IImport
 };
 
 /**
- * Writes a row straight into the app's IndexedDB, past the app's checks: the way to plant a
+ * Writes a row straight into the app's IndexedDB, skipping the app's checks. Use it to plant a
  * corrupt row. Reload the page afterwards, since the app doesn't see writes made outside it.
  */
 export const putRawRow = async (page: Page, store: string, row: unknown) => {

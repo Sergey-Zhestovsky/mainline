@@ -25,7 +25,7 @@ export interface IImportChapterDialogProps {
   trigger: ReactElement;
 }
 
-/** Where the import is: waiting for PGN, showing why it can't be read, or ready to save. */
+/** The import's step: waiting for PGN, showing why it can't be read, or ready to save. */
 type TImportStep =
   | { kind: 'paste' }
   | { kind: 'error'; message: string }
@@ -35,7 +35,7 @@ type TImportStep =
 interface IReadOutcome {
   step: TImportStep;
   name: string;
-  /** The text read from a file, to show in the PGN field; undefined for pasted text. */
+  /** The text read from a file, to show in the PGN field. Undefined for pasted text. */
   pgn?: string;
 }
 
@@ -68,7 +68,7 @@ const buildPgnErrorStep = (problem: string): TImportStep => {
   return { kind: 'error', message: `${problem} Fix the text and try again.` };
 };
 
-/** Explains why a chapter name can't be saved; null when it can, or when it is only empty. */
+/** Explains why a chapter name can't be saved. Returns null when it can, or when it is empty. */
 const describeNameIssue = (name: string, isTaken: boolean | undefined) => {
   if (isTaken) return 'Name already exists. Pick another name.';
 
@@ -166,9 +166,9 @@ function DrillList({ drills }: IDrillListProps) {
 }
 
 /**
- * Imports a chapter from PGN text or a .pgn file. The dialog reads the PGN first and shows what
- * failed, or the drills it found, any saved chapters that already hold most of its lines, and the
- * fields to name the chapter and pick its side.
+ * Shows the dialog that imports a chapter from PGN text or a .pgn file. It reads the PGN first.
+ * If that fails, it shows why. Otherwise it shows the drills found, saved chapters with mostly the
+ * same lines, and fields for the chapter's name and side.
  */
 export function ImportChapterDialog({ trigger }: IImportChapterDialogProps) {
   const ids = useId();
@@ -205,8 +205,8 @@ export function ImportChapterDialog({ trigger }: IImportChapterDialogProps) {
   };
 
   /**
-   * Parses the PGN and finds the saved chapters that hold the same lines. Sets no state, and never
-   * fails: a failure comes back as the error step.
+   * Parses the PGN and finds the saved chapters that hold the same lines. Sets no state and never
+   * throws. A failure comes back as the error step.
    */
   const loadPgn = async (text: string): Promise<IReadOutcome> => {
     try {

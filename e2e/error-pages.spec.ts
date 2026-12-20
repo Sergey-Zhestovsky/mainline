@@ -88,7 +88,7 @@ test.describe('Error pages', () => {
 
     await expect(page.getByRole('heading', { name: 'Something went wrong' })).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    // The dark background, so the page really draws in the dark theme.
+    // Checks the background too, so the page really draws in the dark theme.
     await expect(page.locator('body > #root > div').first()).toHaveCSS(
       'background-color',
       'rgb(19, 17, 15)',

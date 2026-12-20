@@ -26,8 +26,8 @@ const findNextPhase = (lines: TCandidateLines, taskId: number, side: ESide, plyC
 };
 
 /**
- * Gives the arrow on the user's next move in the learning step, where every move of theirs is
- * shown in advance. Null otherwise: outside the learning step a hint waits for a click.
+ * Gives the arrow for the user's next move in the learning step, which shows every user move in
+ * advance. Returns null outside the learning step, where a hint waits for a click.
  */
 const showLearningArrow = (
   lines: TCandidateLines,
@@ -43,8 +43,8 @@ const showLearningArrow = (
 };
 
 /**
- * Tells whether the attempt is done with learning: its drill was practiced often enough, or it
- * isn't being learned at all.
+ * Tells whether the attempt is done with learning. It is when its drill was practiced often enough,
+ * or when it isn't being learned at all.
  */
 export const isLearnDone = ({ learn }: IAttempt) => {
   return (
@@ -53,8 +53,8 @@ export const isLearnDone = ({ learn }: IAttempt) => {
 };
 
 /**
- * Plays a move that the given candidates share. When a candidate's line ends with it, the
- * attempt is complete with the first such candidate; the longer lines drop out.
+ * Plays a move that the given candidates share. When a candidate's line ends with it, the attempt
+ * completes with the first such candidate, and the longer lines drop out.
  */
 const playMove = (
   attempt: IAttempt,
@@ -91,7 +91,7 @@ const playMove = (
   };
 };
 
-/** Tells the events an attempt handles from those of the session. */
+/** Tells whether an event is one the attempt handles, not the session. */
 export const isAttemptEvent = (event: { type: string }): event is TAttemptEvent => {
   return (
     event.type === 'userMove' ||
@@ -128,8 +128,8 @@ export const startAttempt = (
 };
 
 /**
- * Applies an event to an attempt. A move is correct when it is the next move of any candidate;
- * the candidates that disagree drop out. An event that doesn't fit the phase leaves it unchanged.
+ * Applies an event to an attempt. A move is correct when it is the next move of any candidate.
+ * The candidates that disagree drop out. An event that doesn't fit the phase changes nothing.
  */
 export const reduceAttempt = (
   attempt: IAttempt,
@@ -146,8 +146,8 @@ export const reduceAttempt = (
         return getNextUci(lines, id, plyCount) === event.uci;
       });
 
-      // A wrong move keeps the hint: the board hides it while the move is on the board and shows
-      // it again after Retry.
+      // A wrong move keeps the hint. The board hides it while the wrong move is shown and shows it
+      // again after Retry.
       if (matchingTasks.length === 0) {
         return { ...attempt, phase: EAttemptPhase.Wrong, wrongMove: event.uci };
       }
@@ -176,7 +176,7 @@ export const reduceAttempt = (
       if (attempt.hint?.level === EHintLevel.Arrow) return attempt;
       if (attempt.hint) return { ...attempt, hint: { ...attempt.hint, level: EHintLevel.Arrow } };
 
-      // Candidates may differ on the user's move; the first one's is as good an answer as any.
+      // Candidates may differ on the user's move. The first one's is as good an answer as any.
       const uci = getNextUci(lines, attempt.candidateTasks[0]!, plyCount)!;
       return { ...attempt, hint: { level: EHintLevel.Piece, uci: uci } };
     }

@@ -19,7 +19,7 @@ declare module '@tanstack/react-router' {
 
   // eslint-disable-next-line @typescript-eslint/naming-convention
   interface HistoryState {
-    /** Set when a session starts: the page End and Finish go back to. */
+    /** The page End and Finish go back to. Set when a session starts. */
     returnTo?: string;
   }
 }

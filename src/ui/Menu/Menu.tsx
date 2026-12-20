@@ -25,7 +25,8 @@ export interface IMenuProps {
 }
 
 /**
- * A list of actions opened from a trigger, such as a row's ⋯ menu. Arrow keys move through it.
+ * Shows a list of actions opened from a trigger, such as a row's ⋯ menu. Arrow keys move
+ * through it.
  */
 export function Menu({
   trigger,
@@ -74,7 +75,7 @@ export interface IMenuItemProps extends Omit<ComponentProps<typeof BaseMenu.Item
 }
 
 /**
- * One action in a `Menu`.
+ * Renders one action in a `Menu`.
  */
 export function MenuItem({
   icon: Icon,

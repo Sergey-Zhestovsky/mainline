@@ -45,8 +45,10 @@ export interface IChessBoardPromotion {
 }
 
 export interface IChessBoardProps {
-  /** The position to show. Defaults to the standard start position. A new value replaces the
-   * pieces; moves made on the board since are dropped. */
+  /**
+   * The position to show. Defaults to the standard start position. A new value replaces the
+   * pieces and drops moves made on the board since.
+   */
   fen?: string;
   /** The side shown at the bottom. Defaults to `'white'`. */
   orientation?: Color;
@@ -54,7 +56,7 @@ export interface IChessBoardProps {
   lastMove?: [Key, Key];
   /** The square of a picked-up piece. */
   selected?: Key;
-  /** Where each piece may go. Given, pieces may only go there; left out, any piece goes anywhere. */
+  /** Where each piece may go. Left out, any piece goes anywhere. */
   destinations?: Map<Key, Key[]>;
   /** The side whose king is in check. */
   check?: Color;
@@ -68,10 +70,12 @@ export interface IChessBoardProps {
   movableColor?: Color | 'both' | 'none';
   /** Called after the user moves a piece, with its from and to squares. */
   onMove?: (from: Key, to: Key) => void;
-  /** A pawn waiting to be promoted: a picker of pieces opens over its square. */
+  /** A pawn waiting to be promoted. A piece picker opens over its square. */
   promotion?: IChessBoardPromotion;
-  /** Called with the piece picked for the promotion, or with null when the picker is closed
-   * without one; the board then puts the pawn back. */
+  /**
+   * Called with the piece picked for the promotion. Called with null when the picker closes
+   * without one, and the board puts the pawn back.
+   */
   onPromote?: (role: TPromotionRole | null) => void;
   /** The picker's accessible name. Defaults to `'Promote to'`. */
   promotionAriaLabel?: string;
@@ -104,7 +108,7 @@ const ROLE_NAMES: Record<TPromotionRole, string> = {
   knight: 'Knight',
 };
 
-/** The side to move, from the FEN's second field. */
+/** Reads the side to move from the FEN's second field. */
 const turnColor = (fen: string): Color => (fen.split(' ')[1] === 'b' ? 'black' : 'white');
 
 const overlayConfig = (props: IChessBoardProps) => {
@@ -131,8 +135,8 @@ const overlayConfig = (props: IChessBoardProps) => {
 };
 
 /**
- * Keeps a dragged piece on the board: moves the drag position chessground stored for it so the
- * piece's center stays within the board's edges. Up to half the piece may go past an edge.
+ * Keeps a dragged piece on the board. It moves the drag position chessground stored, so the
+ * piece's center stays within the board. Up to half the piece may go past an edge.
  */
 const clampToBoard = (api: Api) => {
   const drag = api.state.draggable.current;
@@ -170,8 +174,8 @@ interface IChessBoardPromotionPickerProps extends IChessBoardPromotion {
 }
 
 /**
- * The pieces a pawn may become, in a column that starts on its square and runs into the board.
- * Escape and a click outside close it without a piece.
+ * Shows the pieces a pawn may become, in a column that starts on its square and runs into the
+ * board. Escape and a click outside close it without a piece.
  */
 function ChessBoardPromotionPicker({
   square,
@@ -229,12 +233,11 @@ function ChessBoardPromotionPicker({
 }
 
 /**
- * The chessboard. It owns one chessground instance and keeps it in step with its props.
+ * Renders the chessboard. It owns one chessground instance and keeps it in step with its props.
  *
- * Keep the `lastMove`, `destinations`, `marks` and `arrows` values the same between renders
- * (store or memoise them) unless they really change. A new array or Map sends every overlay to
- * the board again, which drops a piece the user has picked up and the highlight of a move they
- * just made.
+ * Keep `lastMove`, `destinations`, `marks` and `arrows` stable between renders, for example with
+ * memoization. A new array or Map sends every overlay to the board again. That drops a picked-up
+ * piece and the highlight of the last move.
  */
 export function ChessBoard({
   fen = START_FEN,
@@ -256,7 +259,7 @@ export function ChessBoard({
   const areaRef = useRef<HTMLDivElement>(null);
   const elementRef = useRef<HTMLDivElement>(null);
   const apiRef = useRef<Api>(null);
-  // The first values go straight into the new instance; later changes go through api.set().
+  // The first values go into the new instance. Later changes go through api.set().
   const fenRef = useRef(fen);
   const orientationRef = useRef(orientation);
   // The overlays last sent, to put the board back when a promotion is called off.
@@ -285,9 +288,9 @@ export function ChessBoard({
     Object.assign(api.state.drawable.brushes, ARROW_BRUSHES);
     apiRef.current = api;
 
-    // chessground's own listeners on the document store the pointer as the drag position; these
-    // are added after them, so they run next and pull that position back onto the board.
-    // pointermove would run before mousemove and be overwritten.
+    // chessground's document listeners store the pointer as the drag position. These are added
+    // after them, so they run next and pull that position back onto the board. pointermove would
+    // run before mousemove and be overwritten.
     const handleDragMove = () => clampToBoard(api);
     document.addEventListener('mousemove', handleDragMove);
     document.addEventListener('touchmove', handleDragMove);
@@ -306,12 +309,11 @@ export function ChessBoard({
     apiRef.current?.set({ orientation });
   }, [orientation]);
 
-  // Also runs right after the instance is made, so it starts with these values too. A new
-  // position goes in the same update, so the overlays given with it aren't cleared.
-  // NOTE: every run sends all of these, so a change to one prop also resets `selected` and
-  // `lastMove`; chessground copies even undefined values onto its state. Fine while callers pass
-  // stable values. If one can't (for example, a wrapper that builds a new Map on every render),
-  // split this into one effect per prop, each setting only its own part of the config.
+  // Also runs right after the instance is made. A new position goes in the same update, so the
+  // overlays given with it aren't cleared.
+  // NOTE: every run sends all of these, and chessground copies even undefined values onto its
+  // state. So a change to one prop also resets `selected` and `lastMove`. That is fine while
+  // callers pass stable values. If one can't, split this into one effect per prop.
   useEffect(() => {
     const config: Config = overlayConfig({
       lastMove,
@@ -333,7 +335,7 @@ export function ChessBoard({
     apiRef.current?.set(config);
   }, [fen, lastMove, selected, destinations, check, marks, arrows, movableColor]);
 
-  // chessground has already moved the pawn; without a piece, it goes back to where it was.
+  // chessground has already moved the pawn. Without a piece, it goes back to where it was.
   const handlePromote = (role: TPromotionRole | null) => {
     if (!role) {
       const fen = fenRef.current;

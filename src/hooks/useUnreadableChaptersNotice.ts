@@ -11,8 +11,8 @@ const describeUnreadable = (count: number) => {
 
 /**
  * Shows a toast when stored chapters turn out to be unreadable. Such chapters are left out of
- * every list and stay in storage as they are. The toast shows when the app loads with any, and
- * again only when more appear, not each time the list is read again.
+ * every list and stay in storage as they are. The toast shows when the app loads with any. It
+ * shows again only when more appear, not each time the list is read again.
  *
  * Call it once, at the root, inside the ToastProvider.
  */

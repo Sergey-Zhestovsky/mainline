@@ -17,7 +17,7 @@ export interface ITextareaProps extends Omit<
 }
 
 /**
- * A multi-line text field. Inside a Base UI `Field` it is that field's control.
+ * Renders a multi-line text field. Inside a Base UI `Field` it is that field's control.
  */
 export function Textarea({ rows = 3, mono = false, className, ...props }: ITextareaProps) {
   return (

@@ -29,7 +29,7 @@ const dotClasses: Record<TSideChipSide, string> = {
 };
 
 /**
- * A chip naming a chapter's target side.
+ * Shows a chip naming a chapter's target side.
  */
 export function SideChip({ side, className, ...props }: ISideChipProps) {
   return (

@@ -36,7 +36,10 @@ const samples = [
   { variant: 'outline', label: 'Switch theme', Icon: MoonIcon },
 ] as const;
 
-/** Both variants at both sizes, and disabled. Small buttons draw a 16px icon. Hover and press them to see the states. */
+/**
+ * Both variants at both sizes, and disabled. Small buttons draw a 16px icon. Hover and press them
+ * to see the states.
+ */
 export const Matrix: Story = {
   render: () => {
     return (

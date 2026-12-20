@@ -39,7 +39,7 @@ const renderMenu = (settings: ISettings = DEFAULT_SETTINGS) => {
   return { ...rendered, input };
 };
 
-/** Writes a chapter row that fails its schema: it has no side. */
+/** Writes a chapter row with no side, so it fails its schema. */
 const writeCorruptChapter = async () => {
   await database.chapters.put({
     id: 'corrupt',

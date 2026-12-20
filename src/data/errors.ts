@@ -3,18 +3,18 @@ export enum ERepositoryErrorCode {
   DuplicateName = 'duplicateName',
   /** No chapter has this id. */
   NotFound = 'notFound',
-  /** A row failed its schema before it was written: a bug in the caller, not in stored data. */
+  /** A row failed its schema before it was written. This is a bug in the caller, not the data. */
   InvalidData = 'invalidData',
-  /** The browser refused the write: the site's storage is full. */
+  /** The browser refused the write because the site's storage is full. */
   StorageFull = 'storageFull',
   /** Another tab wrote the saved session since this tab last read or wrote it. */
   SessionConflict = 'sessionConflict',
   /**
-   * The database cannot be opened or was closed: site storage is blocked or missing, it was
-   * upgraded by a newer version of the app, or another tab deleted it.
+   * The database can't be opened or was closed. For example, site storage is blocked, a newer
+   * version of the app upgraded it, or another tab deleted it.
    */
   Unavailable = 'unavailable',
-  /** Anything else, such as a browser or database failure; the original error is its cause. */
+  /** Any other failure, such as a browser or database error. The original error is its cause. */
   Unknown = 'unknown',
 }
 
@@ -24,7 +24,7 @@ interface IErrorLike {
   failures?: unknown;
 }
 
-/** An error the storage layer reports on purpose; its code tells the caller what went wrong. */
+/** An error the storage layer throws on purpose. Its code tells the caller what went wrong. */
 export class RepositoryError extends Error {
   override name = 'RepositoryError';
   readonly code: ERepositoryErrorCode;
@@ -36,7 +36,7 @@ export class RepositoryError extends Error {
 }
 
 /**
- * Lists the names of an error and the errors it wraps: Dexie keeps the IndexedDB error in
+ * Lists the names of an error and of the errors it wraps. Dexie keeps the IndexedDB error in
  * `inner`, and a bulk write keeps one error per failed row in `failures`.
  */
 const listErrorNames = (error: unknown): string[] => {
@@ -49,7 +49,7 @@ const listErrorNames = (error: unknown): string[] => {
   return [...names, ...nested.flatMap((item) => listErrorNames(item))];
 };
 
-// Dexie's names for a database that cannot be opened or is no longer open.
+/** Dexie's error names for a database that can't be opened or is no longer open. */
 const UNAVAILABLE_ERROR_NAMES = new Set([
   'MissingAPIError',
   'OpenFailedError',
@@ -58,9 +58,8 @@ const UNAVAILABLE_ERROR_NAMES = new Set([
 ]);
 
 /**
- * Turns any error from the database into a RepositoryError: a full disk, a duplicate name and a
- * database that cannot be used get their own codes; anything else is Unknown, with the original
- * error as its cause.
+ * Converts any database error into a RepositoryError. A full disk, a duplicate name and an unusable
+ * database get their own codes. Anything else is Unknown, with the original error as its cause.
  */
 export const toRepositoryError = (error: unknown): RepositoryError => {
   if (error instanceof RepositoryError) return error;

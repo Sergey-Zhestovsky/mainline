@@ -13,9 +13,9 @@ import type {
 } from './session.types';
 
 /**
- * Stores the one saved session in the session and sessionDrills tables. Make one per tab: it
- * remembers the last write it saw, so it can tell when another tab wrote the session in between.
- * Its operations run one at a time, in call order, so callers need not await one before the next.
+ * Stores the one saved session in the session and sessionDrills tables. Make one per tab. It
+ * remembers its last write, so it can tell when another tab changed the session. Operations run
+ * one at a time in call order, so callers don't need to await each one.
  */
 export class SessionRepository {
   /** The id of the one session row. */
@@ -24,8 +24,8 @@ export class SessionRepository {
   private static readonly ROW_VERSION = 1 satisfies ISessionStateRecord['v'];
 
   /**
-   * Tells whether the two tables fit together: drills indexed from 0 in order, and every task
-   * pointing at one. What a single row must hold, its schema checks.
+   * Checks that the two tables fit together. Drills are numbered from 0 in order, and every task
+   * points to one of them. The schema checks each row on its own.
    */
   private static isConsistent(state: ISessionStateRecord, drills: readonly ISessionDrillRecord[]) {
     return (
@@ -35,8 +35,8 @@ export class SessionRepository {
   }
 
   /**
-   * Converts a session into the state row's fields: the part that changes as it is played, with
-   * each task keeping its drill's id.
+   * Converts a session into the state row's fields, the parts that change during play. Each task
+   * keeps its drill's id.
    */
   private static toState(session: ISession): TSessionState {
     return {
@@ -89,7 +89,7 @@ export class SessionRepository {
     };
   }
 
-  /** Reads both tables' rows; null if they are not a valid session. */
+  /** Reads both tables' rows, or returns null if they aren't a valid session. */
   private static readRecords(state: unknown, drillRows: readonly unknown[]) {
     const stateRow = readRow(sessionStateRecordSchema, state);
     if (!stateRow) return null;
@@ -113,23 +113,23 @@ export class SessionRepository {
     );
   }
 
-  /** The writeId of the last row this tab read or wrote; null when it knows of none. */
+  /** The writeId of the last row this tab read or wrote. Null when it knows of none. */
   private knownWriteId: string | null = null;
-  /** Set once another tab took the session over: this tab no longer writes it. */
+  /** Set once another tab took over the session. This tab then stops writing it. */
   private isBlocked = false;
   /** Settles when this tab's last operation has finished, whatever its outcome. */
   private queue: Promise<unknown> = Promise.resolve();
   /** Called each time load() deletes an unreadable session. */
   private readonly discardListeners = new Set<() => void>();
-  /** A discard happened while nobody listened; the next listener hears about it. */
+  /** Set when a discard happened while nobody listened. The next listener hears about it. */
   private hasUnheardDiscard = false;
 
   constructor(private readonly db: MainlineDatabase) {}
 
   /**
-   * Runs operations one at a time, in call order, each reporting failure as a RepositoryError: a
-   * move and the app's reply can be saved without awaiting each other, and each save must check
-   * the writeId the one before it wrote.
+   * Runs operations one at a time, in call order, and reports failures as RepositoryError. This
+   * lets a move and the app's reply be saved without awaiting each other. Each save must check the
+   * writeId that the save before it wrote.
    */
   private async enqueue<T>(operation: () => Promise<T>): Promise<T> {
     const result = this.queue.then(() => this.db.run(operation));
@@ -137,7 +137,7 @@ export class SessionRepository {
     return result;
   }
 
-  /** Tells the listeners that a session was discarded, or keeps it for the first one to come. */
+  /** Tells the listeners that a session was discarded, or saves the news for the first one. */
   private notifyDiscard() {
     if (this.discardListeners.size === 0) {
       this.hasUnheardDiscard = true;
@@ -152,7 +152,7 @@ export class SessionRepository {
   }
 
   /**
-   * Saves a new session, replacing any saved one. Throws RepositoryError: InvalidData,
+   * Saves a new session, replacing any saved one. Throws RepositoryError with InvalidData or
    * StorageFull.
    */
   async start(session: ISession): Promise<void> {
@@ -190,7 +190,7 @@ export class SessionRepository {
     });
   }
 
-  /** Reads the saved session; one that cannot be read is deleted and reported as discarded. */
+  /** Reads the saved session. An unreadable one is deleted and reported as discarded. */
   async load(): Promise<ISessionLoadResult> {
     return this.enqueue(async () => {
       const result = await this.db.transaction(
@@ -202,7 +202,7 @@ export class SessionRepository {
           const drillRows = await this.db.sessionDrills.orderBy('id').toArray();
 
           if (!state) {
-            // Drills without a state row are left over from nothing that can be resumed.
+            // Drills without a state row are leftovers with nothing to resume.
             if (drillRows.length > 0) await this.db.sessionDrills.clear();
             return { records: null, discarded: false };
           }
@@ -227,9 +227,9 @@ export class SessionRepository {
   }
 
   /**
-   * Calls the listener each time load() deletes an unreadable session. If that already happened
-   * before anyone listened, as when a route loader runs before the app mounts, the listener is
-   * called right away. Returns the function that stops listening.
+   * Calls the listener each time load() deletes an unreadable session. If that happened before
+   * anyone listened, such as when a route loader runs before the app mounts, it calls the listener
+   * right away. Returns the function that stops listening.
    */
   onDiscard(listener: () => void) {
     this.discardListeners.add(listener);
@@ -246,8 +246,7 @@ export class SessionRepository {
 
   /**
    * Reads how far the saved session got, from its state row alone. It can run inside a live query.
-   * `'unreadable'`: the row exists but fails its schema (corrupt, or saved in an older format);
-   * `load()` deletes it.
+   * Returns `'unreadable'` if the row is corrupt or in an older format. `load()` then deletes it.
    */
   async readProgress(): Promise<TSavedSessionProgress> {
     return this.db.run(async () => {
@@ -262,10 +261,10 @@ export class SessionRepository {
   }
 
   /**
-   * Saves the session's new state; its drills are taken to be the ones it started with. Throws
-   * RepositoryError SessionConflict if another tab wrote the session since this one last loaded,
-   * started or saved it; later saves from this tab then throw too, until it loads or starts
-   * again. Also throws InvalidData, StorageFull.
+   * Saves the session's new state. Its drills are assumed to be the ones it started with. Throws
+   * RepositoryError SessionConflict if another tab wrote the session since this tab last loaded,
+   * started or saved it. Later saves from this tab then throw too, until it loads or starts again.
+   * Also throws InvalidData or StorageFull.
    */
   async save(session: ISession): Promise<void> {
     return this.enqueue(async () => {
@@ -274,7 +273,7 @@ export class SessionRepository {
       const writeId = await this.db.transaction('rw', this.db.session, async () => {
         const current = await this.db.session.get(SessionRepository.ROW_ID);
 
-        // Another tab wrote or ended the session since this one last saw it: saving now would
+        // Another tab wrote or ended the session since this tab last saw it. Saving now would
         // overwrite that tab's progress with this tab's older copy.
         if (!current || current.writeId !== this.knownWriteId) {
           this.isBlocked = true;

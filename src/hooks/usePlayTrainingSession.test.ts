@@ -34,7 +34,7 @@ const createInput = (side: ETargetSide): ISessionStartInput => {
   };
 };
 
-// Started once: the hook takes a session that has already started.
+// The hook takes a session that has already started.
 const AS_WHITE = startSession(createInput(ETargetSide.White), Math.random);
 const AS_BLACK = startSession(createInput(ETargetSide.Black), Math.random);
 

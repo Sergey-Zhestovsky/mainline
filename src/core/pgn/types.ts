@@ -15,7 +15,7 @@ export enum EShapeColor {
 export interface IShape {
   /** The square it starts on, such as "e2". */
   readonly from: string;
-  /** The square an arrow points to; null for a square highlight. */
+  /** The square an arrow points to. Null for a square highlight. */
   readonly to: string | null;
   readonly color: EShapeColor;
 }
@@ -30,18 +30,18 @@ export interface IPly {
   readonly color: ESide;
   /** Its annotations (!, ?, !?, ?!, $n), all stored as NAG numbers. */
   readonly nags: readonly number[];
-  /** The comment after the move, with its [%...] commands removed; null if there is none. */
+  /** The comment after the move, with its [%...] commands removed. Null if there is none. */
   readonly comment: string | null;
   /** The arrows and square highlights from its comment. */
   readonly shapes: readonly IShape[];
 }
 
 /**
- * One root-to-leaf path through a chapter's move tree. Immutable: a training session shares one
- * drill between its tasks.
+ * One root-to-leaf path through a chapter's move tree. Immutable, since a training session shares
+ * one drill between its tasks.
  */
 export interface IDrill {
-  /** The line key; see internal/line-key.ts. */
+  /** The line key. See internal/line-key.ts. */
   readonly key: string;
   /** The standard start position, or the [FEN] header. */
   readonly startFen: string;
@@ -61,15 +61,15 @@ export interface IPgnError {
   code: EPgnErrorCode;
   /** Ready to show to the user. */
   message: string;
-  /** Syntax errors: the text line, from 1. */
+  /** The line of a syntax error, counted from 1. */
   line?: number;
-  /** Syntax errors: the column, from 1. */
+  /** The column of a syntax error, counted from 1. */
   column?: number;
-  /** Multiple games: how many there are. */
+  /** How many games the PGN holds, when it holds more than one. */
   gameCount?: number;
-  /** Illegal moves: which drill line, from 1, in walk order. */
+  /** The drill line with the illegal move, counted from 1 in walk order. */
   lineNumber?: number;
-  /** Illegal moves: the move as written, with its move number, such as "14...Nf6". */
+  /** The illegal move as written, with its move number, such as "14...Nf6". */
   move?: string;
 }
 
@@ -77,7 +77,7 @@ export interface IPgnError {
 export interface IPgnContent {
   ok: true;
   drills: IDrill[];
-  /** The name the headers suggest for the chapter: [Opening], else [Event]; null if neither. */
+  /** The chapter name the headers suggest: [Opening], else [Event]. Null if neither is set. */
   name: string | null;
 }
 

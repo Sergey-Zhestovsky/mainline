@@ -22,8 +22,8 @@ export default defineConfig([
   ]),
   {
     files: ['**/*.{ts,tsx}'],
-    // prettier turns off rules that fight Prettier; it comes before our own rules so that
-    // `curly` below stays on (add braces if Prettier wraps a brace-less statement).
+    // `prettier` turns off rules that fight Prettier. It comes before our own rules, so that
+    // `curly` below stays on. Add braces if Prettier wraps a brace-less statement.
     extends: [
       js.configs.recommended,
       tseslint.configs.recommended,
@@ -95,7 +95,7 @@ export default defineConfig([
       // Unused parameters are already reported by tsc (noUnusedParameters).
       '@typescript-eslint/no-unused-vars': ['error', { args: 'none', ignoreRestSiblings: true }],
 
-      // Imports. Which layer may import which isn't linted: see docs/coding-guidelines.md, "Layers".
+      // Imports. Layer rules aren't linted. See "Layers" in docs/coding-guidelines.md.
       // docs/coding-guidelines.md, "Exports": no barrel files.
       'import-x/avoid-barrel-files': ['error', { amountOfExportsToConsiderModuleAsBarrel: 0 }],
       // Catches import cycles.
@@ -125,7 +125,7 @@ export default defineConfig([
       'unicorn/no-useless-spread': 'error',
       'unicorn/prefer-array-find': 'error',
       'unicorn/prefer-code-point': 'error',
-      // Its fix turns import-then-export into `export … from`, i.e. a re-export; we don't re-export.
+      // Its fix turns import-then-export into `export … from`, a re-export. We don't re-export.
       'unicorn/prefer-export-from': 'off',
       'unicorn/prefer-node-protocol': 'error',
       'unicorn/prefer-number-properties': 'error',
@@ -136,8 +136,9 @@ export default defineConfig([
     files: ['**/*.{js,mjs,ts,tsx}'],
     plugins: { '@stylistic': stylistic },
     rules: {
-      // docs/coding-guidelines.md, "Blank lines around blocks". `block-like` covers statements that
-      // end in a braced block: if, for, while, do-while, try-catch, switch and function declarations.
+      // See "Blank lines around blocks" in docs/coding-guidelines.md. `block-like` covers
+      // statements that end in a braced block: if, for, while, do-while, try-catch, switch and
+      // function declarations.
       '@stylistic/padding-line-between-statements': [
         'error',
         { blankLine: 'always', prev: '*', next: 'block-like' },

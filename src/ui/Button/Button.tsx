@@ -67,7 +67,7 @@ const paddingClasses = (variant: TButtonVariant, size: TButtonSize, hasIcon: boo
 };
 
 /**
- * A button for an action. It doesn't submit a form unless given `type="submit"`.
+ * Renders a button for an action. It doesn't submit a form unless given `type="submit"`.
  */
 export function Button({
   variant = 'primary',

@@ -1,7 +1,7 @@
 /**
- * Asks the browser to keep the site's storage when the disk runs low, so saved chapters are not
- * deleted without the user knowing. Chrome answers on its own, Firefox asks the user, and an
- * older browser has no such API. The answer is not shown anywhere, and this never throws.
+ * Asks the browser to keep the site's storage when the disk runs low, so saved chapters aren't
+ * deleted silently. Chrome decides on its own, Firefox asks the user, and older browsers lack the
+ * API. The answer isn't shown anywhere, and this never throws.
  */
 export const requestPersistentStorage = async (): Promise<void> => {
   const storage = globalThis.navigator?.storage;

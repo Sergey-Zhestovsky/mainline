@@ -39,8 +39,8 @@ export interface IModalProps {
 }
 
 /**
- * A modal dialog with a title, a close button, a body and an optional footer. Escape, the close
- * button and a click outside close it; focus stays inside while it is open.
+ * Shows a modal dialog with a title, a close button, a body and an optional footer. Escape, the
+ * close button and a click outside close it. Focus stays inside while it is open.
  */
 export function Modal({
   open,

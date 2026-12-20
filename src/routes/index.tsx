@@ -136,7 +136,7 @@ function HomePage() {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
   const shownChapters = useMemo(() => listChapters(chapters, query), [chapters, query]);
-  // Checked chapters, also those the filter hides; a deleted one drops out.
+  // Checked chapters, including those the filter hides. A deleted chapter drops out.
   const selectedChapters = chapters.filter((chapter) => selectedIds.has(chapter.id));
   const shownSelectedCount = shownChapters.filter((chapter) => selectedIds.has(chapter.id)).length;
   const isAllShownSelected =
@@ -257,7 +257,7 @@ function HomePage() {
                 }}
                 className={cn(
                   'min-h-11 self-start px-1 font-semibold',
-                  // Hidden, not removed, so the results below keep their place when nothing matches.
+                  // Hidden, not removed, so the results below keep their place.
                   shownChapters.length === 0 && 'invisible',
                 )}
               />

@@ -64,8 +64,8 @@ const taskRecordSchema = v.object({
 });
 
 /**
- * The session row as read back from storage. A row of another shape version fails, and so does
- * one whose tasks are not indexed from 0 in order or whose attempt points at a missing task.
+ * The session row as read back from storage. It fails a row of another shape version. It also
+ * fails tasks not numbered from 0 in order, and an attempt that points to a missing task.
  */
 export const sessionStateRecordSchema: v.GenericSchema<ISessionStateRecord> = v.pipe(
   v.object({

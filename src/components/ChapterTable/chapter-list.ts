@@ -15,7 +15,7 @@ export type TSideFilter = 'all' | ETargetSide;
 
 /** What Home shows of the chapter list: the search, side filter and sort, kept in the URL. */
 export interface IChapterListQuery {
-  /** Text the chapter name must contain, compared as names are: case and extra spaces ignored. */
+  /** Text the chapter name must contain. Case and extra spaces are ignored. */
   q: string;
   side: TSideFilter;
   sort: EChapterSort;
@@ -43,9 +43,8 @@ const comparers: Record<EChapterSort, (a: IChapterRecord, b: IChapterRecord) => 
 };
 
 /**
- * Picks the chapters that match the search and side filter, in the chosen order. The search is
- * matched against each chapter's stored name key, so it ignores case and extra spaces the way the
- * name check does.
+ * Picks the chapters that match the search and side filter, in the chosen order. The search uses
+ * each chapter's stored name key, so it ignores case and extra spaces like the name check does.
  */
 export const listChapters = (chapters: IChapterRecord[], query: IChapterListQuery) => {
   const needle = toChapterNameKey(query.q);

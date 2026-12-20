@@ -56,8 +56,8 @@ function SettingRow({ labelId, label, help, children }: ISettingRowProps) {
 }
 
 /**
- * The header's Settings button and the dropdown it opens. Every change is saved at once and
- * applies everywhere, also during training.
+ * Renders the header's Settings button and its dropdown. Every change is saved at once and
+ * applies everywhere, even during training.
  */
 export function SettingsMenu() {
   const { settings, setSettings } = useSettings();

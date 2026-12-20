@@ -9,7 +9,7 @@ export enum EAnimationSpeed {
 export interface ISettings {
   /** Play move sounds. */
   sound: boolean;
-  /** How long the app waits before it plays its move, in ms: 0 to 2000. */
+  /** How long the app waits before it plays its move, in ms. From 0 to 2000. */
   replyDelayMs: number;
   /** How fast pieces move on the board. */
   animation: EAnimationSpeed;
@@ -30,7 +30,7 @@ export interface IMetaValues {
 export type TMetaKey = keyof IMetaValues;
 
 /**
- * One row of the meta table. The value is typed by its key, but it is read back as unknown
- * data: always validate it before use.
+ * One row of the meta table. The value is typed by its key, but it's read back as unknown data,
+ * so always validate it before use.
  */
 export type TMetaRow = { [K in TMetaKey]: { key: K; value: IMetaValues[K] } }[TMetaKey];

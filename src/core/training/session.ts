@@ -47,7 +47,7 @@ const buildCandidateLines = (session: ISession, taskIds: readonly number[]): TCa
   return new Map(taskIds.map((id) => [id, session.tasks[id]!.drill.plies]));
 };
 
-/** Where learning a drill starts: the learning step, with no practice run played. */
+/** Creates a drill's starting progress. It begins at the learning step with no practice runs. */
 const createLearnProgress = (): ILearnProgress => ({
   step: ELearnStep.Learning,
   completedRuns: 0,
@@ -74,9 +74,9 @@ const markTaskDone = (tasks: readonly ITask[], taskId: number) => {
 
 /**
  * Starts an attempt on the next undone task, or ends the session when none is left. In shuffle
- * mode a random undone task sets the side, and every undone task with that side and start
- * position is a candidate. A learn session plays each drill on its own, in list order: shuffle
- * only changed that order.
+ * mode, a random undone task sets the side. Every undone task with that side and start position is
+ * a candidate. A learn session plays each drill on its own, in list order. Shuffle only changed
+ * that order.
  */
 const startNextAttempt = (session: ISession, random: number): ISession => {
   const undoneTasks = session.tasks.filter((task) => !task.done);
@@ -103,8 +103,8 @@ const startNextAttempt = (session: ISession, random: number): ISession => {
 };
 
 /**
- * Tells whether Learn can start on the drill being played: in a training session, while the
- * drill is played and only one line is left.
+ * Tells whether Learn can start on the drill being played. It can in a training session, while
+ * the drill is played and only one line is left.
  */
 export const canStartLearning = (session: ISession) => {
   const attempt = session.currentAttempt;
@@ -152,9 +152,9 @@ export const startSession = (input: ISessionStartInput, random: () => number): I
 };
 
 /**
- * Applies an event to a session. Attempt events go to the current attempt; when it completes,
- * its task is marked done, or, for a drill being learned, once its last practice run is
- * complete. An event that doesn't fit the phase leaves the session unchanged.
+ * Applies an event to a session. Attempt events go to the current attempt. When it completes, its
+ * task is marked done. A drill being learned is done only after its last practice run. An event
+ * that doesn't fit the phase leaves the session unchanged.
  */
 export const reduceSession = (session: ISession, event: TSessionEvent): ISession => {
   const attempt = session.currentAttempt;

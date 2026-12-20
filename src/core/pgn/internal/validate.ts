@@ -23,7 +23,7 @@ const describeFound = (found: string | null) => {
 /**
  * Checks the PGN's syntax and that it holds one game. Move legality is checked later, when the
  * lines are replayed. The parser's own messages list every token it expected, so they are never
- * shown; the message is built from the error's position instead.
+ * shown. The message is built from the error's position instead.
  */
 export const checkSyntax = (text: string): IPgnError | null => {
   try {

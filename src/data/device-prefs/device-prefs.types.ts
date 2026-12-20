@@ -12,9 +12,9 @@ export enum EHomeView {
   Cards = 'cards',
 }
 
-/** Preferences kept on this device only; unlike the settings, they are not in the backup. */
+/** Preferences kept on this device only. Unlike the settings, they aren't in the backup. */
 export interface IDevicePrefs {
-  /** The theme the user picked; null follows the system theme. */
+  /** The theme the user picked. Null follows the system theme. */
   theme: ETheme | null;
   /** How Home lists the chapters. */
   homeView: EHomeView;

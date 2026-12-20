@@ -22,12 +22,12 @@ const FIELDS = {
   comments: v.boolean(),
 };
 
-/** Settings that must be valid as they are: what a write is checked against. */
+/** The schema a write is checked against. Every field must be valid as it is. */
 export const settingsSchema: v.GenericSchema<ISettings> = v.object(FIELDS);
 
 /**
- * Settings as read back: each missing or invalid field gets its default and the valid ones are
- * kept, so a setting added later needs no migration. Unknown fields are dropped.
+ * Settings as read back. Each missing or invalid field gets its default and valid ones are kept,
+ * so a setting added later needs no migration. Unknown fields are dropped.
  */
 export const storedSettingsSchema: v.GenericSchema<unknown, ISettings> = v.fallback(
   v.object({

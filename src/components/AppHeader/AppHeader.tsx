@@ -17,8 +17,8 @@ import { Logo } from '@/ui/Logo/Logo';
 type TOpenDialog = 'help' | 'about' | null;
 
 /**
- * The bar on top of every page: the app name, which leads Home, Resume session while a session is
- * saved, Settings, Help, About and the theme switch.
+ * Renders the bar on top of every page. It holds the app name, which leads Home, Resume session
+ * while a session is saved, Settings, Help, About and the theme switch.
  */
 export function AppHeader() {
   const { theme, toggleTheme } = useTheme();

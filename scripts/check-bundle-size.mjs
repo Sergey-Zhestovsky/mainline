@@ -1,4 +1,4 @@
-// Fails when the initial JS (what index.html loads up front) exceeds the budget: 250 KB gzipped.
+// Fails when the initial JS, which index.html loads up front, is over 250 KB gzipped.
 // Run after `pnpm build`. Use `pnpm analyze` to find what grew.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

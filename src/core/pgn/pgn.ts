@@ -4,9 +4,7 @@ import { extractDrills } from './internal/extract';
 import { checkSyntax } from './internal/validate';
 import { EPgnErrorCode, type TPgnResult } from './types';
 
-/**
- * Builds the error result for a PGN without moves.
- */
+/** Builds the error result for a PGN without moves. */
 const buildNoMovesResponse = (): TPgnResult => {
   return {
     ok: false,
@@ -25,9 +23,7 @@ const normalizePgn = (text: string) => {
     .trim();
 };
 
-/**
- * Parses PGN text into a list of drills. The first error found stops it.
- */
+/** Parses PGN text into a list of drills. The first error found stops it. */
 export const parsePgn = (text: string): TPgnResult => {
   const pgn = normalizePgn(text);
   if (!pgn) return buildNoMovesResponse();
@@ -36,7 +32,7 @@ export const parsePgn = (text: string): TPgnResult => {
   const syntaxError = checkSyntax(text);
   if (syntaxError) return { ok: false, error: syntaxError };
 
-  // pgn-parser reports where an error is; chessops builds the tree, as it keeps comments raw.
+  // pgn-parser reports where an error is. Chessops builds the tree, because it keeps comments raw.
   const games = buildGames(pgn, emptyHeaders);
   if (games.length > 1) throw new Error(`PGN parsers disagree: ${games.length} games`);
 

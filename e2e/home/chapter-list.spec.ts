@@ -1,7 +1,7 @@
 import { PGN, restoreBackup, type IBackupChapter } from '../support/seed';
 import { expect, test } from '../support/test';
 
-/** Five chapters with every side, numbered names and known dates: 7 drills in all. */
+/** Five chapters with every side, numbered names and known dates. They hold 7 drills in all. */
 const CHAPTERS: IBackupChapter[] = [
   { name: 'Line 2', side: 'white', pgn: PGN.oneLine, createdAt: '2026-01-02T10:00:00.000Z' },
   { name: 'Line 10', side: 'black', pgn: PGN.twoLines, createdAt: '2026-01-10T10:00:00.000Z' },

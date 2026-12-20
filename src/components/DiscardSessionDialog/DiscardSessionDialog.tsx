@@ -5,7 +5,7 @@ import { Alert } from '@/ui/Alert/Alert';
 import { ConfirmDialog } from '@/ui/ConfirmDialog/ConfirmDialog';
 
 export interface IDiscardSessionDialogProps {
-  /** How far the saved session got; null keeps the dialog closed. */
+  /** How far the saved session got. Null keeps the dialog closed. */
   savedProgress: ISavedSessionProgress | null;
   /** Called when the user agrees to discard it and start the new session. */
   onConfirm: () => void;

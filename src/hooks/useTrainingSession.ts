@@ -18,14 +18,14 @@ export interface IUseTrainingSessionResult {
 /** Where End and Finish go when the page the session started from is unknown. */
 const HOME_PATH = '/';
 
-/** Checks that a path stays inside the app: it starts with one slash, not "//other-site". */
+/** Checks that a path stays inside the app. It must start with one slash, not "//other-site". */
 const isAppPath = (path: unknown): path is string => {
   return typeof path === 'string' && path.startsWith('/') && !path.startsWith('//');
 };
 
 /**
- * Gives the actions that start and end a session. Its progress is useSessionProgress's job, and
- * playing it is usePlayTrainingSession's job.
+ * Gives the actions that start and end a session. useSessionProgress tracks its progress, and
+ * usePlayTrainingSession plays it.
  */
 export function useTrainingSession(): IUseTrainingSessionResult {
   const navigate = useNavigate();

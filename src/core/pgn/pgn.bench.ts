@@ -21,9 +21,8 @@ const VARIATION_PLIES = 10;
 const LONG_GAME = fs.readFileSync(path.resolve('fixtures/pgn/269-moves.pgn'), 'utf8');
 
 /**
- * Builds a large PGN, starting from the 538-ply game in 269-moves.pgn. The function turns it into
- * a branching repertoire of about 530 lines and 5,800 plies, by adding a ten-ply variation at
- * every move of the main line.
+ * Builds a large PGN from the 538-ply game in 269-moves.pgn. It adds a ten-ply variation at every
+ * move of the main line, which gives about 530 lines and 5,800 plies.
  */
 const buildLargePgn = (): { pgn: string; plyCount: number; lineCount: number } => {
   const isPromotion = (position: Position, move: NormalMove) => {
@@ -31,7 +30,7 @@ const buildLargePgn = (): { pgn: string; plyCount: number; lineCount: number } =
     return position.board.pawn.has(move.from) && (rank === 0 || rank === 7);
   };
 
-  /** The first legal move found, other than `skipUci`. Promotions are skipped to keep SAN simple. */
+  /** Finds the first legal move other than `skipUci`. Skips promotions to keep SAN simple. */
   const pickMove = (position: Position, skipUci?: string): NormalMove | undefined => {
     for (const [from, dests] of position.allDests()) {
       for (const to of dests) {
@@ -89,8 +88,8 @@ test(`parsing a large PGN stays under ${BUDGET_MS} ms`, async ({ bench }) => {
 });
 
 /**
- * A single long line, a tenth of the budget: the cost of replaying and keying one line, without
- * the branching.
+ * A single long line gets a tenth of the budget. It measures replaying and keying one line,
+ * without the branching.
  */
 test(`parsing 269-moves.pgn stays under ${BUDGET_MS / 10} ms`, async ({ bench }) => {
   const parsed = parsePgn(LONG_GAME);

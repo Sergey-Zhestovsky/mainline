@@ -1,4 +1,4 @@
-/** Browsers to look for, in order: Edge and Opera also name Chrome, and Chrome also names Safari. */
+/** Browsers to check in order. Edge and Opera also name Chrome, and Chrome also names Safari. */
 const BROWSERS = [
   { name: 'Edge', pattern: /Edg\/(\d+)/ },
   { name: 'Opera', pattern: /OPR\/(\d+)/ },
@@ -7,7 +7,7 @@ const BROWSERS = [
   { name: 'Safari', pattern: /Version\/(\d+).*Safari/ },
 ];
 
-/** Systems to look for, in order: Android also names Linux, and iOS also names Mac OS. */
+/** Systems to look for, in order. Android also names Linux, and iOS also names Mac OS. */
 const SYSTEMS = [
   { name: 'Windows', pattern: /Windows/ },
   { name: 'Android', pattern: /Android/ },

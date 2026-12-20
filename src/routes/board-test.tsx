@@ -42,7 +42,7 @@ export const Route = createFileRoute('/board-test')({
     // session only once, so a cached copy would stay on screen and could overwrite newer moves.
     staleReloadMode: 'blocking',
   },
-  // Every visit reads the session again: it may have been played or ended in another tab.
+  // Every visit reads the session again, since it may have changed in another tab.
   shouldReload: true,
   // load() deletes a corrupt session, so it must not run just because a link was hovered.
   preload: false,
@@ -61,7 +61,7 @@ const getCurrentDrill = (session: ISession): IDrill => {
   return session.tasks[session.currentAttempt!.candidateTasks[0]!]!.drill;
 };
 
-/** Lists the drill's moves with their numbers: played ones in green, the next one highlighted. */
+/** Lists the drill's numbered moves. Played moves are green, and the next one is highlighted. */
 function DrillMoves({ drill, played }: { drill: IDrill; played: number }) {
   // The FEN's last field is the number of the first move. A drill that starts with Black's move
   // counts as if White's move came before it.
@@ -117,7 +117,7 @@ function MoveCommentNote({ comment }: { comment: IMoveComment }) {
   );
 }
 
-/** Words the hint: the piece first, then the whole move. */
+/** Words the hint, naming the piece first and then the whole move. */
 const describeHint = (hint: IHintView) => {
   if (hint.level === EHintLevel.Piece) {
     return `Move the ${hint.piece}. Click Hint again to see the full move.`;

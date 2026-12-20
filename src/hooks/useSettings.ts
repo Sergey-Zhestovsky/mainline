@@ -2,11 +2,11 @@ import { createContext, useContext } from 'react';
 
 import type { ISettings, TSettingsPatch } from '@/data/settings/settings.types';
 
-/** What the settings context holds: the loaded settings and the way to change them. */
+/** The loaded settings and the way to change them. */
 export interface ISettingsContextValue {
   /** The user's settings, already loaded. */
   settings: ISettings;
-  /** Saves a change to some settings; every reader then gets the new value. */
+  /** Saves a change to some settings. Every reader then gets the new value. */
   setSettings: (patch: TSettingsPatch) => Promise<ISettings>;
 }
 

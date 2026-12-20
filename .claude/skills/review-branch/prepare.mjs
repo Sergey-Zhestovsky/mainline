@@ -3,9 +3,9 @@
 // Usage: node .claude/skills/review-branch/prepare.mjs [base]
 //
 // Works out what to review and against what:
-//   - with a base: the current checkout against that branch or commit;
-//   - without one: against the nearest ancestor branch, so a part branch is reviewed against its
-//     host branch rather than main. On main itself, only the uncommitted changes are reviewed.
+//   - With a base, the current checkout is reviewed against that branch or commit.
+//   - Without one, it is reviewed against the nearest ancestor branch, so a part branch is
+//     reviewed against its host rather than main. On main itself, only uncommitted changes are.
 // "The current checkout" means commits plus staged, unstaged and untracked changes.
 // Prints a short summary, then a ---JSON--- block for the skill to parse.
 import { execFileSync } from 'node:child_process';
@@ -137,7 +137,8 @@ if (!mergeBase) fail(`"${base}" shares no history with HEAD.`);
 
 // ----- Changes -----
 
-// Working tree against the merge-base: committed, staged and unstaged changes in one list.
+// Diffs the working tree against the merge-base. Committed, staged and unstaged changes come
+// in one list.
 const tracked = (git(['diff', '--name-status', '--no-renames', '-z', mergeBase]) ?? '')
   .split('\0')
   .filter(Boolean);

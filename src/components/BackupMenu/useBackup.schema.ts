@@ -10,7 +10,10 @@ export const BACKUP_FORMAT = 'chess-drill-backup';
 /** The newest backup format version this app reads and the one it writes. */
 export const BACKUP_VERSION = 1;
 
-/** What tells a backup file apart: read first, so a newer version is refused before anything else. */
+/**
+ * The fields that mark a backup file. They are read first, so a newer version is refused before
+ * anything else.
+ */
 export const backupHeaderSchema = v.object({
   format: v.literal(BACKUP_FORMAT),
   version: v.pipe(v.number(), v.integer(), v.minValue(1)),

@@ -43,8 +43,8 @@ const defaultIcons: Record<TAlertTone, ComponentType<IIconProps>> = {
 };
 
 /**
- * A message inside the page, with a title and optional body text. Screen readers announce it as a
- * status; pass `role="alert"` for an urgent one.
+ * Shows a message inside the page, with a title and optional body text. Screen readers announce
+ * it as a status. Pass `role="alert"` for an urgent one.
  */
 export function Alert({
   tone = 'info',

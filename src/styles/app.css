@@ -4,12 +4,12 @@
 @import '@fontsource-variable/source-code-pro';
 @import '@lichess-org/chessground/assets/chessground.base.css';
 
-/* Colors from the UI design's "Color palette, dark and light" sheet, with the dark overrides
-   from its components.css (field-bg, bad-tint, learn-tint). Token names match the design's.
-   Theme switching: an inline script in index.html sets data-theme on <html> before the first paint. */
+/* Colors and token names come from the UI design's "Color palette" sheet. The dark overrides for
+   field-bg, bad-tint and learn-tint come from its components.css. An inline script in index.html
+   sets data-theme on <html> before the first paint. */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
-/* Pressed: held down, or holding its menu or popover open. A menu opens on press and takes the
-   focus, so the browser drops :active before the press shows. */
+/* Pressed means held down, or holding its menu or popover open. A menu opens on press and takes
+   the focus, so the browser drops :active before the press shows. */
 @custom-variant pressed (&:is(:active, [data-popup-open]));
 
 :root,
@@ -54,9 +54,9 @@
   --mn-learn-text: #fcb22b;
   --mn-neutral: #e1dcc9;
   --mn-on-neutral: #13110f;
-  /* Interaction states (design components.css). Washes tint outlined, text and icon buttons and
-     menu items: the text color with 40% accent mixed in. Icon buttons have no outline, so in
-     light their wash is stronger. Field borders move toward the text color on hover and focus. */
+  /* Interaction states. Washes tint outlined, text and icon buttons and menu items with the text
+     color mixed with 40% accent. Icon buttons have no outline, so their wash is stronger in light.
+     Field borders move toward the text color on hover and focus. */
   --mn-wash: color-mix(
     in srgb,
     color-mix(in srgb, var(--mn-text) 60%, var(--mn-accent)) 10%,
@@ -202,7 +202,7 @@
   --shadow-toast: var(--mn-shadow-toast);
 }
 
-/* Board and side colors: the same in both themes (design components.css). */
+/* Board and side colors. They are the same in both themes. */
 @theme {
   --color-square-light: #f0dab7;
   --color-square-dark: #b68863;
@@ -223,7 +223,7 @@
   --color-nag-mistake: #ff9b50;
   --color-nag-blunder: #e5484d;
   --color-nag-only: #e1dcc9;
-  /* Side chips: White and Black read the same in both themes */
+  /* Side chips. White and Black read the same in both themes. */
   --color-piece-white: #faf7f0;
   --color-piece-black: #171c22;
 }
@@ -275,7 +275,7 @@
 }
 
 @layer base {
-  /* The body text size goes on body, not html: Tailwind's spacing scale is in rem, so a 14px root
+  /* The body text size goes on body, not html. Tailwind's spacing scale is in rem, so a 14px root
      would shrink every padding, gap and size to 87.5%. */
   html {
     @apply bg-bg font-sans text-text antialiased;

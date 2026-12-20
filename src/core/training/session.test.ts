@@ -30,8 +30,8 @@ const createChapter = (id: string, pgn: string, side = ETargetSide.Both): ISessi
 // Two drills: 1.e4 e5 2.Nf3 Nc6 ends on Black's move, 1.e4 c5 2.Nf3 ends on White's.
 const TREE = createChapter('tree', '1. e4 e5 (1... c5 2. Nf3) 2. Nf3 Nc6 *');
 
-// A random source that always returns the same number. 0.999 never swaps in the shuffle and
-// picks the last item; 0 picks the first.
+// Makes a random source that always returns the same number. 0.999 never swaps in the shuffle
+// and picks the last item. 0 picks the first.
 const fixedRandom = (value: number) => () => value;
 
 const start = (

@@ -80,7 +80,7 @@ export interface IToastProviderProps {
   children: ReactNode;
   /** Milliseconds before a toast closes by itself. Defaults to 6000. */
   timeout?: number;
-  /** How many toasts show at once; older ones wait. Defaults to 3. */
+  /** How many toasts show at once. Older ones wait. Defaults to 3. */
   limit?: number;
 }
 

@@ -11,7 +11,10 @@ export interface IShowToastOptions {
   title: ReactNode;
   /** Text under the title. */
   description?: ReactNode;
-  /** Milliseconds before it closes by itself. Defaults to the provider's `timeout`; 0 keeps it open. */
+  /**
+   * Milliseconds before it closes by itself. Defaults to the provider's `timeout`. 0 keeps it
+   * open.
+   */
   timeout?: number;
 }
 

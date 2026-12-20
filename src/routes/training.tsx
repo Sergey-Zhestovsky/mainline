@@ -4,7 +4,7 @@ import { sessionRepository } from '@/data/repositories';
 
 export const Route = createFileRoute('/training')({
   loader: {
-    // The page has one URL, for the saved session; without one there is nothing to play.
+    // Without a saved session there is nothing to play, so go back Home.
     handler: async () => {
       const { session } = await sessionRepository.load();
       if (!session) throw redirect({ to: '/' });
@@ -14,14 +14,14 @@ export const Route = createFileRoute('/training')({
     // session only once, so a cached copy would stay on screen and could overwrite newer moves.
     staleReloadMode: 'blocking',
   },
-  // Every visit reads the session again: it may have been played or ended in another tab.
+  // Every visit reads the session again, since it may have changed in another tab.
   shouldReload: true,
   // load() deletes a corrupt session, so it must not run just because a link was hovered.
   preload: false,
   component: TrainingPage,
 });
 
-/** Will play the saved session. For now it only marks where the board goes. */
+/** Marks where the board goes. Later it will play the saved session. */
 function TrainingPage() {
   return (
     <div className="mx-auto flex w-full max-w-300 flex-col gap-2 px-6 py-12 md:px-12">

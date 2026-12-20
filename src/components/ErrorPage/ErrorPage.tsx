@@ -67,10 +67,9 @@ function ErrorDetails({ details }: IErrorDetailsProps) {
 }
 
 /**
- * A full page for an error the app cannot go on after, with Reload. It has only the app name on
- * top, since the rest of the header may be what failed. A crash shows the error's details to
- * copy into a bug report. Blocked site storage gets its own message: Mainline cannot work without
- * it, and it is not a bug.
+ * Shows a full page with Reload for an error the app can't recover from. Only the app name is on
+ * top, since the rest of the header may be what failed. A crash shows the error's details to copy
+ * into a bug report. Blocked site storage gets its own message, since it is not a bug.
  */
 export function ErrorPage({ error }: IErrorPageProps) {
   const isBlocked = isStorageBlocked(error);

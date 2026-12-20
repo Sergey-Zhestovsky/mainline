@@ -15,9 +15,8 @@ import {
 /** Stores chapters in the database's chapters table. */
 export class ChapterRepository {
   /**
-   * Builds a chapters row: checked against the schema its reads use, which also normalizes the
-   * name, then given the name's key. Every row written is built here. Throws RepositoryError
-   * InvalidData.
+   * Builds a chapters row. Checks it against the read schema, which also normalizes the name, then
+   * adds the name key. Every written row is built here. Throws RepositoryError InvalidData.
    */
   private static buildRecord(fields: Omit<IChapterRecord, 'nameKey'>): IChapterRecord {
     const row = validateRow(chapterWriteSchema, fields);
@@ -41,9 +40,9 @@ export class ChapterRepository {
   }
 
   /**
-   * Tells whether a chapter other than the one with `exceptId` already has this name, compared as
-   * the unique name index compares it. Looks the name up by that index, so it needs no chapter
-   * list. A row that cannot be read counts too: it still holds its name in the index.
+   * Tells whether a chapter other than `exceptId` already has this name. Looks the name up in the
+   * unique name index, so it needs no chapter list. An unreadable row counts too, since its name
+   * is still in the index.
    */
   async isNameTaken(name: string, exceptId?: string): Promise<boolean> {
     const key = toChapterNameKey(name);
@@ -54,7 +53,7 @@ export class ChapterRepository {
     });
   }
 
-  /** Gets a chapter by id; undefined if there is none, or its row cannot be read. */
+  /** Gets a chapter by id, or undefined if there is none or its row can't be read. */
   async get(id: string): Promise<IChapterRecord | undefined> {
     return this.db.run(async () => readRow(chapterRecordSchema, await this.db.chapters.get(id)));
   }
@@ -69,8 +68,8 @@ export class ChapterRepository {
   }
 
   /**
-   * Saves a new chapter, then asks the browser to keep the site's storage. Throws RepositoryError:
-   * InvalidData, DuplicateName, StorageFull.
+   * Saves a new chapter, then asks the browser to keep the site's storage. Throws RepositoryError
+   * with InvalidData, DuplicateName or StorageFull.
    */
   async create(write: TChapterWrite): Promise<IChapterRecord> {
     const now = Date.now();
@@ -83,13 +82,13 @@ export class ChapterRepository {
 
     await this.db.run(() => this.db.chapters.add(record));
 
-    // Not awaited: the browser's answer changes nothing for the caller.
+    // Not awaited, since the answer changes nothing for the caller.
     void requestPersistentStorage();
     return record;
   }
 
   /**
-   * Changes a chapter. Throws RepositoryError: NotFound, InvalidData, DuplicateName,
+   * Changes a chapter. Throws RepositoryError with NotFound, InvalidData, DuplicateName or
    * StorageFull.
    */
   async update(id: string, patch: TChapterPatch): Promise<IChapterRecord> {
@@ -120,9 +119,7 @@ export class ChapterRepository {
     return this.db.run(() => this.db.chapters.delete(id));
   }
 
-  /**
-   * Replaces every chapter with these, keeping their ids and times.
-   */
+  /** Replaces every chapter with these, keeping their ids and times. */
   async replaceAll(chapters: readonly TChapterRestore[]): Promise<void> {
     return this.db.run(async () => {
       const records = chapters.map((chapter) => ChapterRepository.buildRecord(chapter));

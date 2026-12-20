@@ -33,10 +33,10 @@
 }
 
 /* Chessground shows a pointer over the whole board while pieces may move. Here an open hand shows
-   only over the pieces of the side that may move, and a pointer over a square the picked-up piece
-   may go to. Pieces don't catch the pointer, so those take it; chessground still gets the press on
-   the board. A dragged piece is left out, so the squares under it still catch the pointer. While
-   no piece may move, the board takes the frame's cursor instead. */
+   only over pieces of the side that may move, and a pointer over squares the picked-up piece may
+   go to. Pieces don't catch the pointer by default, so these rules turn it on. Chessground still
+   gets the press on the board. A dragged piece is left out, so the squares under it still catch
+   the pointer. While no piece may move, the board takes the frame's cursor. */
 .mn-board .cg-wrap.manipulable cg-board {
   cursor: default;
 }
@@ -105,8 +105,8 @@
   background-color: var(--color-square-hint);
 }
 
-/* While a move animates, chessground keeps a piece it removes (a capture, or the pawn a promotion
-   replaces) at half opacity under the new one. */
+/* While a move animates, chessground keeps a removed piece at half opacity under the new one,
+   such as a captured piece or a promoted pawn. This rule hides it. */
 .mn-board cg-board piece.fading {
   display: none;
 }

@@ -21,7 +21,7 @@ export interface IChapterTableProps {
   onSelectChange: (chapter: IChapterRecord, isSelected: boolean) => void;
   /** Called by Export PGN in a chapter's menu. */
   onExport: (chapter: IChapterRecord) => void;
-  /** Called by Delete in a chapter's menu; the page asks to confirm. */
+  /** Called by Delete in a chapter's menu. The page asks to confirm. */
   onDelete: (chapter: IChapterRecord) => void;
 }
 
@@ -29,8 +29,8 @@ const cellClasses = `border-b border-border px-4 py-3 text-left align-middle fir
 const headerClasses = `text-caption text-muted`;
 
 /**
- * Lists the chapters in a table: a checkbox, name, target side, drill count and date added, with
- * Train, Learn and a menu of more actions on each row.
+ * Lists the chapters in a table. Each row shows a checkbox, name, target side, drill count and
+ * date added, with Train, Learn and a menu of more actions.
  */
 export function ChapterTable({
   chapters,

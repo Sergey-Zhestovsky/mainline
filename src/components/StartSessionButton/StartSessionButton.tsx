@@ -36,9 +36,8 @@ const SIDE_OPTIONS = [
 
 /**
  * Starts a session on the chapters and opens Training. When there is something to choose, a click
- * opens a dropdown first: the order when there are several drills, the side when a chapter is
- * trained as Both. Otherwise a click starts at once. When a session is saved, it first asks
- * whether to discard it.
+ * opens a dropdown first. It offers the order for several drills and the side for a Both chapter.
+ * Otherwise a click starts at once. When a session is saved, it first asks whether to discard it.
  */
 export function StartSessionButton({ type, chapters, trigger }: IStartSessionButtonProps) {
   const ids = useId();

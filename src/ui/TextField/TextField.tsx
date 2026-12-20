@@ -15,7 +15,7 @@ export interface ITextFieldProps extends Omit<
   label: ReactNode;
   /** Help text under the field. */
   description?: ReactNode;
-  /** An error message. When set, the field is marked invalid and the message replaces the help text. */
+  /** An error message. It marks the field invalid and replaces the help text. */
   error?: ReactNode;
   /** A multi-line field. */
   multiline?: boolean;
@@ -34,8 +34,8 @@ export interface ITextFieldProps extends Omit<
 }
 
 /**
- * A text field with a label, help text and an error message, all linked to the field for screen
- * readers. Other props go to the `<input>` or `<textarea>`.
+ * Renders a text field with a label, help text and an error message, all linked to the field for
+ * screen readers. Other props go to the `<input>` or `<textarea>`.
  */
 export function TextField({
   label,

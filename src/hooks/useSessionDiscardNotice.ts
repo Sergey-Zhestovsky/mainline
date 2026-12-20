@@ -13,8 +13,8 @@ const DISCARDED_TOAST = {
 } as const;
 
 /**
- * Shows a toast whenever the saved session turns out to be corrupt and gets deleted, wherever
- * that happens. Also deletes it as soon as any page sees it is unreadable.
+ * Shows a toast whenever a corrupt saved session gets deleted, wherever that happens. Also
+ * deletes it as soon as any page sees it is unreadable.
  *
  * Call it once, at the root, inside the ToastProvider.
  */

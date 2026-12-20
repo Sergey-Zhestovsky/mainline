@@ -1,5 +1,5 @@
-// The line key identifies a line across the whole app and is stored by later features, so how it
-// is computed must never change. Golden tests in line-key.test.ts pin it.
+// The line key identifies a line across the whole app and is stored by later features. How it is
+// computed must never change. Golden tests in line-key.test.ts pin it.
 //
 // key = FNV-1a 64(extractFen4(startFen) + '|' + uci.join(' ')), as 16 lowercase hex characters.
 
@@ -28,12 +28,12 @@ const updateHash = (state: TLineKeyState, text: string) => {
 
 const formatHex = (state: TLineKeyState) => state.toString(16).padStart(16, '0');
 
-/** FNV-1a 64-bit over the UTF-8 bytes of `text`, as 16 lowercase hex characters. */
+/** Hashes the UTF-8 bytes of `text` with 64-bit FNV-1a, as 16 lowercase hex characters. */
 export const hashFnv1a64 = (text: string) => formatHex(updateHash(FNV_OFFSET, text));
 
 /**
- * The first four FEN fields: pieces, side to move, castling, en passant. Move counters are left
- * out, so they never make two identical lines differ.
+ * Keeps the first four FEN fields: pieces, side to move, castling and en passant. Move counters are
+ * left out, so they never make two identical lines differ.
  */
 export const extractFen4 = (fen: string) => fen.trim().split(/\s+/).slice(0, 4).join(' ');
 
@@ -42,8 +42,8 @@ export const startLineKey = (startFen: string) =>
   updateHash(FNV_OFFSET, `${extractFen4(startFen)}|`);
 
 /**
- * Adds one move. `uci` is lowercase, castling as the king's two-square move (e1g1), promotion piece
- * lowercase (e7e8q); moves are separated by one space.
+ * Adds one move to a line's key. `uci` is lowercase, with castling as the king's two-square move
+ * (e1g1) and a lowercase promotion piece (e7e8q). Moves are separated by one space.
  */
 export const extendLineKey = (state: TLineKeyState, uci: string, isFirstMove: boolean) => {
   return updateHash(state, isFirstMove ? uci : ` ${uci}`);

@@ -13,7 +13,7 @@ export interface IInputProps extends Omit<ComponentProps<typeof BaseInput>, 'cla
 }
 
 /**
- * A single-line text field. Inside a Base UI `Field` it is that field's control.
+ * Renders a single-line text field. Inside a Base UI `Field` it is that field's control.
  */
 export function Input({ mono = false, className, ...props }: IInputProps) {
   return <BaseInput className={cn(fieldClasses(mono), className)} {...props} />;

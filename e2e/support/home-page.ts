@@ -8,7 +8,7 @@ export type TSideFilterLabel = 'All' | 'White' | 'Black' | 'Both';
 
 const SORT_LABEL = /^(Name A–Z|Name Z–A|Newest first|Oldest first)$/;
 
-/** Finds Home's parts the way a user names them: by role and accessible name. */
+/** Home's page object. It finds parts by role and accessible name, as a user would. */
 export class HomePage {
   readonly heading: Locator;
   readonly notifications: Locator;

@@ -18,8 +18,8 @@ const PRELOAD_FONTS = [
 ];
 
 // Adds <link rel="preload"> for PRELOAD_FONTS, so the browser fetches them alongside the JS
-// instead of after the CSS is applied. The href must equal the URL the CSS requests, or the font
-// downloads twice: the hashed file in a build, the real (pnpm .pnpm/…) path in dev.
+// instead of after the CSS is applied. The href must match the URL the CSS requests, or the font
+// downloads twice. That URL is the hashed file in a build and the real .pnpm/… path in dev.
 function preloadFonts(): Plugin {
   const require = createRequire(import.meta.url);
   let root = '';

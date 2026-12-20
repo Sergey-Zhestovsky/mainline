@@ -54,7 +54,7 @@ type TChaptersReadResult =
   | { ok: true; chapters: ISessionChapter[] }
   | { ok: false; chapter: IChapterRecord; message: string };
 
-/** Parses each chapter's PGN into its drills; stops at the first one that fails. */
+/** Parses each chapter's PGN into its drills. Stops at the first one that fails. */
 const readSessionChapters = async (chapters: IChapterRecord[]): Promise<TChaptersReadResult> => {
   const results = await Promise.all(chapters.map((chapter) => pgnParser.processPgn(chapter.pgn)));
   const read: ISessionChapter[] = [];

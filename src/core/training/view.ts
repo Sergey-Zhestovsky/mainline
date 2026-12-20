@@ -27,9 +27,9 @@ export interface IBoardView {
   fen: string;
   /** The user's side is at the bottom. */
   orientation: ESide;
-  /** The side whose pieces may move; null locks the board. */
+  /** The side whose pieces may move. Null locks the board. */
   movable: ESide | null;
-  /** Where each piece may go; empty when locked. */
+  /** Where each piece may go. Empty when the board is locked. */
   destinations: Map<SquareName, SquareName[]>;
   lastMove: [SquareName, SquareName] | null;
   /** How the last move went, when the user played it. */
@@ -45,7 +45,7 @@ export interface IHintView {
   level: EHintLevel;
   /** The square of the piece to move. Castling moves the king. */
   from: SquareName;
-  /** Where the piece goes; the king's square for castling. */
+  /** Where the piece goes. For castling, the king's square. */
   to: SquareName;
   /** The piece's name, such as "knight", for "Move the knight". */
   piece: Role;
@@ -65,7 +65,7 @@ export interface ISessionProgress {
   chapterName: string | null;
   /** The side the user plays. */
   side: ESide;
-  /** The number of the move being played, as in the move list; the last one once complete. */
+  /** The number of the move being played, as in the move list. The last one once complete. */
   moveNumber: number;
   /** The number of the last move of the shortest candidate line. */
   minMoveCount: number;
@@ -91,9 +91,9 @@ const splitUci = (uci: string): [SquareName, SquareName] => {
 };
 
 /**
- * Numbers a ply as the move list does, counting on from the start position's move number. A
- * line that starts with Black's move counts as if White's move came before it. Pass the start
- * position when it is already set up; a FEN is set up on every call.
+ * Numbers a ply as the move list does, counting on from the start position's move number. A line
+ * that starts with Black's move counts as if White's move came before it. Pass the start position
+ * when it is already set up, since a FEN is set up again on every call.
  */
 const getMoveNumber = (start: Position | string, plyIndex: number) => {
   const { turn, fullmoves } = typeof start === 'string' ? createPosition(start) : start;
@@ -102,8 +102,8 @@ const getMoveNumber = (start: Position | string, plyIndex: number) => {
 };
 
 /**
- * Works out what the attempt's hint shows, while the user is to move. Pass the position after the
- * moves played when it is already known; otherwise they are played again.
+ * Works out what the attempt's hint shows while the user is to move. Pass the position after the
+ * moves played if it is already known. Otherwise the moves are played again.
  */
 export const buildHintView = (attempt: IAttempt, current?: Position): IHintView | null => {
   const { hint } = attempt;
@@ -152,9 +152,8 @@ export const buildBoardView = (attempt: IAttempt): IBoardView => {
 };
 
 /**
- * Turns a move made on the board into the drill's UCI form, with castling as the king's
- * two-square move. A pawn reaching the last rank needs the piece it becomes. Null when the move
- * is not legal.
+ * Turns a move made on the board into the drill's UCI form, with castling as the king's two-square
+ * move. A pawn reaching the last rank needs the piece it becomes. Returns null for an illegal move.
  */
 export const parseBoardMove = (
   attempt: IAttempt,
@@ -167,20 +166,18 @@ export const parseBoardMove = (
 
   const position = playUcis(createPosition(attempt.startFen), attempt.played);
 
-  // The piece goes on after normalizing: normalizing rewrites castling as a new move without it,
-  // and a castling move would then pass as a promotion.
+  // Add the piece after normalizing. Normalizing rewrites castling as a new move without it, and a
+  // castling move would then pass as a promotion.
   const normalized = { ...normalizeMove(position, move), promotion: promotion };
   return position.isLegal(normalized) ? formatUci(position, normalized) : null;
 };
 
-/** Whether a move made on the board is a pawn reaching the last rank, which needs a piece picked. */
+/** Checks whether a board move takes a pawn to the last rank, so a piece must be picked. */
 export const isPromotionMove = (attempt: IAttempt, from: string, to: string) => {
   return parseBoardMove(attempt, from, to, 'queen') !== null;
 };
 
-/**
- * Works out where the session stands, or null once it is over.
- */
+/** Works out where the session stands, or null once it is over. */
 export const buildSessionProgress = (session: ISession): ISessionProgress | null => {
   const attempt = session.currentAttempt;
   if (!attempt) return null;
@@ -207,8 +204,8 @@ export const buildSessionProgress = (session: ISession): ISessionProgress | null
 };
 
 /**
- * Reads the author's comment on one move played. Candidates from different chapters may comment
- * on the same move differently; then it isn't known which one applies, and none shows.
+ * Reads the author's comment on one move played. Candidates from different chapters may comment on
+ * the same move differently. Then it isn't known which one applies, so none shows.
  */
 const readMoveComment = (
   session: ISession,
@@ -231,9 +228,9 @@ const readMoveComment = (
 };
 
 /**
- * Finds the author's comments to show, oldest first. In a drill, the comment on the app's move
- * just played: one on the user's own move is left out, because the app's reply replaces it at
- * once. In the learning step, the comments on the last two moves, from both sides.
+ * Finds the author's comments to show, oldest first. In a drill, it shows the comment on the app's
+ * move just played. A comment on the user's own move is left out, because the app's reply replaces
+ * it at once. In the learning step, it shows the comments on the last two moves.
  */
 export const findMoveComments = (session: ISession): IMoveComment[] => {
   const attempt = session.currentAttempt;

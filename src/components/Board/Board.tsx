@@ -29,21 +29,21 @@ export interface IBoardProps {
 
 /** A pawn move to the last rank, waiting for the piece it becomes. */
 interface IPendingPromotion {
-  /** The attempt it was made in; a new attempt drops it. */
+  /** The attempt it was made in. A new attempt drops it. */
   attempt: IAttempt;
   from: Key;
   to: Key;
 }
 
-// The color of the last move's squares and the badge on its to-square.
+/** The color of the last move's squares and the badge on its to-square. */
 const RESULT_KINDS = {
   [EMoveResult.Correct]: 'ok',
   [EMoveResult.Wrong]: 'bad',
 } as const satisfies Record<EMoveResult, TSquareMark & IChessBoardBadge['kind']>;
 
 /**
- * The training board: shows an attempt and turns the user's moves into its actions. After a wrong
- * move, a click anywhere on the board undoes it.
+ * Renders the training board. It shows an attempt and turns the user's moves into its actions.
+ * After a wrong move, a click anywhere on the board undoes it.
  */
 export function Board({ attempt, onAction, className }: IBoardProps) {
   const view = useMemo(() => buildBoardView(attempt), [attempt]);

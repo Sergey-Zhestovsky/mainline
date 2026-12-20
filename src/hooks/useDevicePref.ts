@@ -3,12 +3,13 @@ import { useCallback, useSyncExternalStore } from 'react';
 import type { IDevicePrefs } from '@/data/device-prefs/device-prefs.types';
 import { devicePrefsRepository } from '@/data/repositories';
 
-/** Subscribes to preference changes; one function for every render, so React keeps the subscription. */
+/** Subscribes to preference changes. It lives outside the hook, so React keeps the subscription. */
 const subscribe = (listener: () => void) => devicePrefsRepository.subscribe(listener);
 
 /**
  * Reads one device preference, such as the theme or Home's view, and gives the function that
- * changes it. Synchronous, with no loading state; follows changes from other tabs.
+ * changes it. It reads synchronously, so there is no loading state. It follows changes from
+ * other tabs.
  */
 export function useDevicePref<K extends keyof IDevicePrefs>(
   key: K,

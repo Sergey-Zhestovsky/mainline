@@ -14,9 +14,7 @@ export interface IPgnDropZoneProps {
 /** The file types the file picker offers: PGN files, and plain text files that may hold PGN. */
 const PGN_FILE_TYPES = '.pgn,application/x-chess-pgn,application/vnd.chess-pgn,text/plain';
 
-/**
- * An area to drop a .pgn file on, with a button that opens the file picker instead.
- */
+/** Renders an area to drop a .pgn file on, with a button that opens the file picker instead. */
 export function PgnDropZone({ onFile, disabled = false }: IPgnDropZoneProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragOver, setIsDragOver] = useState(false);

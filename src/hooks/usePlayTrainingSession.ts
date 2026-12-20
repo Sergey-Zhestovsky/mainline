@@ -12,15 +12,15 @@ import { sessionRepository } from '@/data/repositories';
 
 import { useSettings } from './useSettings';
 
-/** What usePlayTrainingSession gives: the session as played so far, and how to play it. */
+/** The session as played so far, and the way to play it. */
 export interface IUsePlayTrainingSessionResult {
   /** The session as played so far. */
   session: ISession;
   /** Applies what the user asks of the session, such as a move or a hint. */
   dispatch: (action: TSessionAction) => void;
-  /** Why the last save failed; null while saving works. */
+  /** Why the last save failed. Null while saving works. */
   saveError: RepositoryError | null;
-  /** Another tab played the session since this one loaded it: this tab no longer saves it. */
+  /** True when another tab played the session after this one loaded it. This tab stops saving. */
   isTakenOver: boolean;
 }
 
@@ -34,8 +34,8 @@ const createEvent = (action: TSessionAction): TSessionEvent => {
 };
 
 /**
- * Plays a saved session: keeps its state, plays the app's moves after the reply delay, and saves
- * after every change, so it can be resumed at the same move.
+ * Plays a saved session. Keeps its state, plays the app's moves after the reply delay, and saves
+ * after every change, so the session can resume at the same move.
  *
  * `initial` is the session as it is saved now, such as the one the Training route loaded. When a
  * different one is passed, play switches to it.
@@ -46,7 +46,7 @@ export function usePlayTrainingSession(initial: ISession): IUsePlayTrainingSessi
   const [saveError, setSaveError] = useState<RepositoryError | null>(null);
   const [playedInitial, setPlayedInitial] = useState(initial);
 
-  // A new session was passed in: play it from the start, and drop the old one's save error.
+  // A new session was passed in. Play it from the start and drop the old one's save error.
   if (initial !== playedInitial) {
     setPlayedInitial(initial);
     setSession(initial);
@@ -73,8 +73,8 @@ export function usePlayTrainingSession(initial: ISession): IUsePlayTrainingSessi
     // The session as given is saved already.
     if (session === initial) return;
 
-    // FIXME: Handle save errors properly. Each save writes the whole state, so the next move retries
-    // a failed save, and reloading the page would drop the moves not saved yet.
+    // FIXME: Handle save errors properly. Each save writes the whole state, so the next move
+    // retries a failed save. Reloading the page would drop the moves not saved yet.
     // - StorageFull: show the "Storage is full" toast with Close and Export backup.
     // - Unavailable: show the full "Site storage is blocked" page with Reload.
     // - SessionConflict: keep isTakenOver, which shows "Session open in another tab".

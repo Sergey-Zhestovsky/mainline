@@ -10,7 +10,7 @@ export interface ISearchInputProps extends Omit<
   IInputProps,
   'type' | 'mono' | 'value' | 'defaultValue' | 'onValueChange' | 'className'
 > {
-  /** The accessible name; a search field has no visible label. */
+  /** The accessible name. A search field has no visible label. */
   'aria-label': string;
   /** The text, for a controlled field. */
   'value'?: string;
@@ -25,7 +25,7 @@ export interface ISearchInputProps extends Omit<
 }
 
 /**
- * A search field with a button that clears it, shown while it has text. Other props go to the
+ * Renders a search field with a clear button, shown while it has text. Other props go to the
  * `<input>`.
  */
 export function SearchInput({

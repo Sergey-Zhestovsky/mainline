@@ -5,7 +5,7 @@ import { kingCastlesTo, makeSquare, makeUci, parseUci } from 'chessops/util';
 
 import { ESide } from '@/core/pgn/types';
 
-/** Sets up a position from a FEN. Throws on an invalid FEN: callers pass only checked ones. */
+/** Sets up a position from a FEN. Throws on an invalid FEN, so callers pass only checked ones. */
 export const createPosition = (fen: string): Position => {
   return Chess.fromSetup(parseFen(fen).unwrap()).unwrap();
 };

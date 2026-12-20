@@ -126,7 +126,7 @@ describe('SessionRepository', () => {
       const first = { ...session, tasks: session.tasks.map((task) => ({ ...task, done: true })) };
       const second = { ...session, currentAttempt: null };
 
-      // Not awaited one by one: a move and the app's reply can be saved this close together.
+      // Not awaited one by one, since a move and the app's reply can be saved this close together.
       const start = sessions.start(session);
       const saves = [sessions.save(session), sessions.save(first), sessions.save(second)];
       await Promise.all([start, ...saves]);

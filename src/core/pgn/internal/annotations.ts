@@ -47,7 +47,7 @@ const isMoveQuality = (nag: number) => nag >= 1 && nag <= 6;
 const isPosition = (nag: number) => nag >= 10 && nag <= 19;
 
 /**
- * Keep the first move-quality NAG ($1-$6), the first position NAG ($10-$19) and every other NAG,
+ * Keeps the first move-quality NAG ($1-$6), the first position NAG ($10-$19) and every other NAG,
  * in the order written.
  */
 export const cleanNags = (nags: readonly number[] | undefined): number[] => {

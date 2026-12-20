@@ -5,8 +5,8 @@ import type { IPgnWorkerRequest } from './types';
 
 type TMessageListener = (event: { data: IPgnWorkerRequest }) => void;
 
-// The worker runs here without a real Worker: `self` is replaced by a fake that records what the
-// worker posts back. Bundling and loading the real worker are covered by the end-to-end tests.
+// The worker runs here without a real Worker. A fake `self` records what the worker posts back.
+// The end-to-end tests cover bundling and loading the real worker.
 describe('pgn.worker', () => {
   const posted: unknown[] = [];
   let send: TMessageListener | undefined;

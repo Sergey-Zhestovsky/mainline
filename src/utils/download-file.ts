@@ -1,4 +1,7 @@
-/** Characters that Windows, macOS or Linux refuse in a file name. Names hold no control characters. */
+/**
+ * Characters that Windows, macOS or Linux refuse in a file name. Control characters are left out,
+ * since names never hold them.
+ */
 const UNSAFE_FILE_NAME_CHARS = /[\\/:*?"<>|]/g;
 
 /**

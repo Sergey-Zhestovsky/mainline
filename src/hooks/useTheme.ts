@@ -4,9 +4,9 @@ import { ETheme } from '@/data/device-prefs/device-prefs.types';
 
 import { useDevicePref } from './useDevicePref';
 
-/** What useTheme gives: the theme in use and the way to switch it. */
+/** The theme in use and the way to switch it. */
 export interface IUseThemeResult {
-  /** The theme shown now: the user's pick, or the system theme when they never picked one. */
+  /** The theme shown now. It is the user's pick, or the system theme if they never picked one. */
   theme: ETheme;
   /** Switches to the other theme and remembers it on this device. */
   toggleTheme: () => void;

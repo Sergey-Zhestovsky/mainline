@@ -23,7 +23,7 @@ import {
   type TBackupReadResult,
 } from './useBackup.types';
 
-/** One chapter of a backup, read and rebuilt; or why it can't be restored. */
+/** One chapter of a backup, read and rebuilt, or why it can't be restored. */
 type TChapterReadResult =
   { ok: true; chapter: TChapterRestore } | { ok: false; error: IBackupError };
 
@@ -35,9 +35,8 @@ const formatFileDate = (date: Date) => {
 };
 
 /**
- * Builds a backup of every readable chapter and the settings. It holds source data only: each
- * chapter's derived fields are rebuilt on restore, so a change to how drills are split never
- * breaks an old backup.
+ * Builds a backup of every readable chapter and the settings. It holds source data only. Derived
+ * fields are rebuilt on restore, so a change to how drills are split never breaks an old backup.
  */
 const buildBackupFile = async (): Promise<IBackupFile> => {
   const [{ chapters }, settings] = await Promise.all([
@@ -64,7 +63,7 @@ const buildBackupFile = async (): Promise<IBackupFile> => {
   };
 };
 
-/** Parses JSON text; undefined if it isn't JSON. */
+/** Parses JSON text. Returns undefined if it isn't JSON. */
 const parseJson = (text: string): unknown => {
   try {
     return JSON.parse(text) as unknown;
@@ -81,7 +80,7 @@ const readRawName = (chapter: unknown) => {
 
 /**
  * Reads one chapter of a backup and rebuilds its derived fields from its PGN. A missing date
- * becomes `now`; the last change is never before the import.
+ * becomes `now`, and the last change is never earlier than the import.
  */
 const readChapter = async (
   raw: unknown,

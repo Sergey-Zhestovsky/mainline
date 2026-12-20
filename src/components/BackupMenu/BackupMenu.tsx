@@ -25,7 +25,7 @@ import {
 interface IRestoreLoss {
   /** The chapters the lists show. */
   chapterCount: number;
-  /** Stored chapters that can't be read; the restore deletes them too. */
+  /** Stored chapters that can't be read. The restore deletes them too. */
   unreadableCount: number;
   /** Whether any setting differs from its default, so the user changed it. */
   hasChangedSettings: boolean;
@@ -48,7 +48,10 @@ const hasChangedSettings = (settings: ISettings) => {
   return keys.some((key) => settings[key] !== DEFAULT_SETTINGS[key]);
 };
 
-/** Tells whether the restore would delete nothing: no chapters, readable or not, and no settings. */
+/**
+ * Tells whether the restore would delete nothing. That means no chapters, readable or not, and no
+ * changed settings.
+ */
 const isNothingLost = (loss: IRestoreLoss) => {
   return loss.chapterCount === 0 && loss.unreadableCount === 0 && !loss.hasChangedSettings;
 };
@@ -85,9 +88,9 @@ const describeRestoreError = (error: unknown) => {
 };
 
 /**
- * The header's Backup menu. Export saves every chapter and the settings as a JSON file. Import
- * reads a backup, then asks before it replaces anything the user would lose: chapters, chapters
- * that can't be read, or changed settings. With nothing to lose, it restores at once.
+ * Renders the header's Backup menu. Export saves every chapter and the settings as a JSON file.
+ * Import reads a backup and asks before it replaces anything the user would lose. With nothing to
+ * lose, it restores at once.
  */
 export function BackupMenu() {
   const { exportBackup, readBackup, restoreBackup } = useBackup();

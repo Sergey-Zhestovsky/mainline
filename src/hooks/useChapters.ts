@@ -13,15 +13,15 @@ export interface IChapterInput {
   pgn: string;
 }
 
-/** What saving a chapter gives: the saved chapter, or why its PGN was refused. */
+/** The result of saving a chapter. It holds the saved chapter, or why its PGN was refused. */
 export type TChapterSaveResult =
   { ok: true; chapter: IChapterRecord } | { ok: false; pgnError: IPgnError };
 
-/** What useChapters gives: the chapter list, kept up to date, and the actions that change it. */
+/** The chapter list, kept up to date, and the actions that change it. */
 export interface IUseChaptersResult {
   /**
-   * Every readable chapter, in no particular order: sorting and filtering are the page's to do.
-   * Empty while loading.
+   * Every readable chapter, in no set order. The page sorts and filters them. Empty while
+   * loading.
    */
   chapters: IChapterRecord[];
   /** Stored chapters that could not be read and are left out of `chapters`. */

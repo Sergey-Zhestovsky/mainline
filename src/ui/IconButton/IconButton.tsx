@@ -40,7 +40,7 @@ const variantClasses: Record<TIconButtonVariant, string> = {
 };
 
 /**
- * A button that shows only an icon.
+ * Renders a button that shows only an icon.
  */
 export function IconButton({
   variant = 'plain',

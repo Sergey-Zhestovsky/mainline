@@ -40,9 +40,9 @@ export class SettingsRepository {
       const settings = SettingsRepository.readSettings(row?.value);
 
       if (!SettingsRepository.isSameSettings(row?.value, settings)) {
-        // Save the fixed settings as a separate write and don't wait for it. The caller may be inside
-        // a read-only transaction, which can't write and would close early if we waited. If the save
-        // fails, the next read fixes the settings again.
+        // Save the fixed settings as a separate write and don't wait for it. The caller may be
+        // inside a read-only transaction, which can't write and would close early if we waited. If
+        // the save fails, the next read fixes the settings again.
         void Dexie.ignoreTransaction(() => {
           return this.db.meta.put({ key: SettingsRepository.META_KEY, value: settings });
         }).catch(() => undefined);
@@ -52,7 +52,7 @@ export class SettingsRepository {
     });
   }
 
-  /** Changes some settings. Throws RepositoryError: InvalidData, StorageFull. */
+  /** Changes some settings. Throws RepositoryError with InvalidData or StorageFull. */
   async set(patch: TSettingsPatch): Promise<ISettings> {
     return this.db.run(() => {
       return this.db.transaction('rw', this.db.meta, async () => {

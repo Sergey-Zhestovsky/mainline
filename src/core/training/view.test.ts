@@ -29,7 +29,7 @@ const parseDrills = (pgn: string): IDrill[] => {
   return result.drills;
 };
 
-/** Starts a session on the drills of one PGN, from one side: by default, training in order. */
+/** Starts a session on the drills of one PGN, from one side. By default it trains in order. */
 const startDrills = (
   pgn: string,
   side: ETargetSide,
@@ -54,7 +54,7 @@ const play = (session: ISession, ...events: TSessionEvent[]) => {
 const move = (uci: string): TSessionEvent => ({ type: 'userMove', uci });
 const reply = (random = 0): TSessionEvent => ({ type: 'reply', random });
 
-/** The Italian as White, up to White's 4th move. */
+/** Plays the Italian as White, up to White's 4th move. */
 const beforeCastling = () => {
   return play(
     startDrills(ITALIAN, ETargetSide.White),

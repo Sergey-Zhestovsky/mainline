@@ -254,7 +254,7 @@ describe('ChapterRepository', () => {
 
   describe('read failures', () => {
     it('reach the caller as a RepositoryError', async () => {
-      // Closed and not allowed to reopen: what a deleted database or a newer version leaves.
+      // Closed and unable to reopen, as after a deletion or an upgrade by a newer version.
       db.close({ disableAutoOpen: true });
 
       await expect(chapters.list()).rejects.toMatchObject({

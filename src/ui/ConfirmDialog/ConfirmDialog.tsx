@@ -35,19 +35,18 @@ export interface IConfirmDialogProps {
   confirmVariant?: TButtonVariant;
   /** The confirm button's tone. Defaults to `'default'`. */
   confirmTone?: TButtonTone;
-  /** Called when the user confirms; the dialog then closes. */
+  /** Called when the user confirms. The dialog then closes. */
   onConfirm: () => void;
-  /** Let a click outside close it, as Cancel does. Off by default: the user has to choose. */
+  /** Lets a click outside close it, as Cancel does. Off by default, so the user has to choose. */
   closeOnOutsideClick?: boolean;
   /** Classes added to the box's own, such as `max-w-160` for a wider box than the default 520px. */
   className?: string;
 }
 
 /**
- * Asks the user to confirm an action, such as a delete. Unlike `Modal` it has no close button and
- * by default ignores a click outside, so the user has to choose; Escape cancels. It is built on
- * `Dialog`, not `AlertDialog`, because only `Dialog` supports `closeOnOutsideClick`; the popup
- * keeps the `alertdialog` role.
+ * Asks the user to confirm an action, such as a delete. Unlike `Modal`, it has no close button
+ * and ignores a click outside by default. Escape cancels. It uses `Dialog`, not `AlertDialog`,
+ * because only `Dialog` supports `closeOnOutsideClick`. The popup keeps the `alertdialog` role.
  */
 export function ConfirmDialog({
   open,

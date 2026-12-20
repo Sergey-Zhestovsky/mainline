@@ -12,7 +12,7 @@ import { extendLineKey, finishLineKey, startLineKey, type TLineKeyState } from '
 
 /**
  * The moves played so far, by UCI. A move written twice from one position ("1.e4 (1.e4) e5")
- * reaches the same trie node, which is how repeated lines are found.
+ * reaches the same trie node. That is how repeated lines are found.
  */
 interface ITrieNode {
   next: Map<string, ITrieNode>;
@@ -39,8 +39,8 @@ const INVALID_FEN: IPgnError = {
 };
 
 /**
- * The start position: the [FEN] header whenever it is there, unless [SetUp "0"] turns it off;
- * otherwise the standard position. Null when the FEN is not a valid position.
+ * Sets up the start position from the [FEN] header. Uses the standard position when there is no
+ * header or [SetUp "0"] turns it off. Returns null when the FEN is not a valid position.
  */
 const createStartPosition = (headers: Map<string, string>): Position | null => {
   const fen = headers.get('FEN')?.trim();
@@ -53,14 +53,14 @@ const createStartPosition = (headers: Map<string, string>): Position | null => {
   return position.isOk ? position.value : null;
 };
 
-/** A move as written, with its move number: "14.Nf3" for White, "14...Nf6" for Black. */
+/** Writes a move with its move number: "14.Nf3" for White, "14...Nf6" for Black. */
 const formatMoveLabel = (position: Position, san: string) => {
   return `${position.fullmoves}${position.turn === 'white' ? '.' : '...'}${san}`;
 };
 
 /**
- * Reads the chapter name the headers suggest: [Opening], else [Event]. A "?" or an empty value,
- * which PGN tools write for an unknown one, counts as missing.
+ * Reads the chapter name the headers suggest: [Opening], else [Event]. A "?" or an empty value
+ * counts as missing, since PGN tools write it for an unknown one.
  */
 const readSuggestedName = (headers: Map<string, string>) => {
   for (const header of ['Opening', 'Event']) {
@@ -75,28 +75,27 @@ const createTrieNode = (): ITrieNode => ({ next: new Map(), ended: false });
 
 /**
  * Turns the move tree into one drill per leaf, replaying every move to check it is legal. The walk
- * is depth-first, main continuation before the variations in the order written.
+ * is depth-first. The main continuation comes first, then the variations in the order written.
  */
 export const extractDrills = (game: Game<PgnNodeData>): TPgnResult => {
   const start = createStartPosition(game.headers);
   if (!start) return { ok: false, error: INVALID_FEN };
 
-  /** Full FEN of the start position, written into every drill. */
+  /** The full FEN of the start position, written into every drill. */
   const startFen = makeFen(start.toSetup());
   /** Drills found so far, in walk order. */
   const drills: IDrill[] = [];
-  /** Trie node where each drill ends, by drill index; finds lines that another line extends. */
+  /** The trie node where each drill ends, by drill index. Finds lines that another one extends. */
   const drillEnds: ITrieNode[] = [];
-  /** Plies from the start to the move being walked; cut back to the frame's depth at each step. */
+  /** Plies from the start to the move being walked. Cut back to the frame's depth at each step. */
   const path: IPly[] = [];
-  /** Moves still to walk; the top is visited next. */
+  /** Moves still to walk. The top one is visited next. */
   const stack: IFrame[] = [];
 
   /**
-   * Queues the moves that follow one position, so the walk visits each of them next. Every child
-   * gets the state reached so far: the position, the number of plies, the line key and the trie
-   * node. Children are pushed in reverse, so the main continuation comes off the stack first and
-   * the variations follow in the order written.
+   * Queues the moves that follow one position, each with the state reached so far. Children are
+   * pushed in reverse, so the main continuation comes off the stack first and the variations
+   * follow in the order written.
    */
   const pushChildren = (parent: Omit<IFrame, 'node'>, children: ChildNode<PgnNodeData>[]) => {
     for (let index = children.length - 1; index >= 0; index--) {
@@ -157,7 +156,7 @@ export const extractDrills = (game: Game<PgnNodeData>): TPgnResult => {
     }
   }
 
-  // A line that is only the start of another line came from a move repeated as its own variation.
+  // A line that is only the start of another line comes from a move repeated as its own variation.
   return {
     ok: true,
     drills: drills.filter((_, index) => drillEnds[index]!.next.size === 0),

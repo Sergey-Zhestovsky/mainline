@@ -10,7 +10,7 @@ import { ToastProvider } from '@/ui/Toast/ToastProvider';
 
 import { useUnreadableChaptersNotice } from './useUnreadableChaptersNotice';
 
-/** Writes a chapter row that fails its schema: it has no side. */
+/** Writes a chapter row with no side, so it fails its schema. */
 const writeCorruptChapter = async (id: string) => {
   await database.chapters.put({
     id,

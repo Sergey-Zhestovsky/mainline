@@ -30,8 +30,8 @@ export interface IPopoverProps {
 }
 
 /**
- * A panel of controls opened from a trigger, such as Settings. Escape and a click outside close
- * it, and focus returns to the trigger.
+ * Shows a panel of controls opened from a trigger, such as Settings. Escape and a click outside
+ * close it, and focus returns to the trigger.
  */
 export function Popover({
   trigger,

@@ -32,7 +32,7 @@ export interface ISegmentedControlProps<TValue extends string> {
 }
 
 /**
- * A row of options of which exactly one is selected. Arrow keys move between them.
+ * Renders a row of options with exactly one selected. Arrow keys move between them.
  */
 export function SegmentedControl<TValue extends string>({
   options,
@@ -47,7 +47,7 @@ export function SegmentedControl<TValue extends string>({
   const selected = value ?? ownValue;
 
   const handleChange = (groupValue: string[]) => {
-    // Selecting the pressed option again would empty the group: one option always stays selected.
+    // Selecting the pressed option again would empty the group. One option must stay selected.
     const next = groupValue[0] as TValue | undefined;
     if (next === undefined || next === selected) return;
     setOwnValue(next);

@@ -1,6 +1,6 @@
 import type { IChapterRecord } from '@/data/chapter/chapter.types';
 
-/** The share of a new PGN's lines a saved chapter must hold to be listed as a possible duplicate. */
+/** The share of a new PGN's lines a saved chapter must hold to be listed as a duplicate. */
 const DUPLICATE_OVERLAP = 0.75;
 
 /** A saved chapter that already holds most of a new PGN's lines. */
@@ -32,7 +32,7 @@ export const findDuplicateChapters = (
 };
 
 /**
- * Writes an overlap as a whole percent, rounded down, so a listed chapter never shows less than
- * the 75% it needed: 0.799 is "79%".
+ * Writes an overlap as a whole percent, rounded down, so 0.799 is "79%". A listed chapter never
+ * shows less than the 75% it needed.
  */
 export const formatOverlap = (overlap: number) => `${Math.floor(overlap * 100)}%`;

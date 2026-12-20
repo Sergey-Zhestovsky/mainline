@@ -14,7 +14,7 @@ export interface IStatusCardProps extends Omit<
 > {
   /** The icon in the circle on top, such as `SearchOffIcon`. The card sets its size. */
   icon: ComponentType<IIconProps>;
-  /** Colors the circle: `'error'` for a failure. Defaults to `'neutral'`. */
+  /** Colors the circle. Use `'error'` for a failure. Defaults to `'neutral'`. */
   tone?: TStatusCardTone;
   /** Sets the size of the icon and the title. Defaults to `'regular'`. */
   size?: TStatusCardSize;
@@ -47,8 +47,8 @@ const titleClasses: Record<TStatusCardSize, string> = {
 };
 
 /**
- * A centered card that says what state a page or a part of it is in: an icon in a circle, a
- * title, and what the caller puts under it.
+ * Shows a centered card that says what state a page or part of it is in. It has an icon in a
+ * circle, a title, and what the caller puts under it.
  */
 export function StatusCard({
   icon: Icon,

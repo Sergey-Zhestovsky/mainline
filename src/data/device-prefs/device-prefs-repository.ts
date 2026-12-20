@@ -10,7 +10,7 @@ export class DevicePrefsRepository {
   /** The localStorage key of the preferences. The theme script in index.html reads it too. */
   private static readonly STORAGE_KEY = 'mainline.prefs';
 
-  /** Reads the stored preferences; the defaults when localStorage is unavailable or holds junk. */
+  /** Reads the stored preferences, or the defaults if localStorage is unavailable or holds junk. */
   private static readStored(): IDevicePrefs {
     try {
       const text = localStorage.getItem(DevicePrefsRepository.STORAGE_KEY);
@@ -20,12 +20,15 @@ export class DevicePrefsRepository {
     }
   }
 
-  /** The preferences as last read or written; null until the first read, or after another tab wrote. */
+  /**
+   * The preferences as last read or written. Null before the first read and after another tab
+   * writes.
+   */
   private cache: IDevicePrefs | null = null;
   private readonly listeners = new Set<() => void>();
 
   /**
-   * Picks up a change another tab wrote. A class field, so adding and removing it as a listener
+   * Picks up a change another tab wrote. It's a class field, so adding and removing the listener
    * use the same function.
    */
   private readonly handleStorage = (event: StorageEvent) => {
@@ -62,7 +65,7 @@ export class DevicePrefsRepository {
     try {
       localStorage.setItem(DevicePrefsRepository.STORAGE_KEY, JSON.stringify(this.cache));
     } catch {
-      // Storage blocked or full: the preference stays in memory only.
+      // Storage is blocked or full, so the preference stays in memory only.
     }
 
     this.notifyListeners();

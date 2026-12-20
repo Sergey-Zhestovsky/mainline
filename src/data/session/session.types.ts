@@ -1,12 +1,12 @@
 import type { ESide, IPly } from '@/core/pgn/types';
 import type { ESessionOrder, ESessionType, IAttempt, ISession } from '@/core/training/types';
 
-/** One row of the sessionDrills table: a drill of the saved session, as it was at start. */
+/** One row of the sessionDrills table. It holds a drill of the saved session as it was at start. */
 export interface ISessionDrillRecord {
   /** Index in the session's drills, from 0. */
   id: number;
   chapterId: string;
-  /** The chapter's name at start; a rename does not change a running session. */
+  /** The chapter's name at start. A rename doesn't change a running session. */
   chapterName: string;
   /** The drill's line key. */
   key: string;
@@ -28,33 +28,33 @@ export interface ISessionTaskRecord {
 export interface ISessionStateRecordMeta {
   /** There is one saved session, always under this id. */
   id: 'current';
-  /** The shape version of the row; a row of another version is not read. */
+  /** The row's shape version. A row of another version isn't read. */
   v: 1;
   /** Epoch ms when the session started. */
   startedAt: number;
   /** Epoch ms of the last write. */
   updatedAt: number;
   /**
-   * A new random id on every write. Tells a tab whether another tab wrote since, which a
-   * timestamp can't: two tabs can write in the same millisecond.
+   * A new random id on every write. It tells a tab whether another tab wrote since. A timestamp
+   * can't, because two tabs can write in the same millisecond.
    */
   writeId: string;
 }
 
 /**
- * The one row of the session table: the part of a session that changes as it is played,
- * rewritten after every move.
+ * The one row of the session table. It holds the part of a session that changes during play, and
+ * is rewritten after every move.
  */
 export interface ISessionStateRecord extends ISessionStateRecordMeta {
   type: ESessionType;
   order: ESessionOrder;
   /** The play order in sequence mode. */
   tasks: ISessionTaskRecord[];
-  /** The attempt being played; null once every task is done. */
+  /** The attempt being played. Null once every task is done. */
   current: IAttempt | null;
 }
 
-/** A session's state as the caller saves it: the row without what the repository adds to it. */
+/** A session's state as the caller saves it. The repository adds the rest of the row. */
 export type TSessionState = Omit<ISessionStateRecord, keyof ISessionStateRecordMeta>;
 
 /** How far the saved session got. */
@@ -66,14 +66,14 @@ export interface ISavedSessionProgress {
 }
 
 /**
- * What a progress read gives: the progress, `'unreadable'` when the saved row fails its schema
- * (the next load discards it), or null when no session is saved.
+ * The result of a progress read. It is the progress, `'unreadable'` if the saved row fails its
+ * schema, or null if no session is saved. The next load discards an unreadable row.
  */
 export type TSavedSessionProgress = ISavedSessionProgress | 'unreadable' | null;
 
 export interface ISessionLoadResult {
-  /** The saved session; null if there is none, or it was discarded. */
+  /** The saved session. Null if there is none or it was discarded. */
   session: ISession | null;
-  /** The saved session could not be read and was deleted. */
+  /** True when the saved session couldn't be read and was deleted. */
   discarded: boolean;
 }

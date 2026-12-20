@@ -13,7 +13,7 @@ interface IPendingParse {
  * workers, won't start one, or the worker fails to load, it parses on the main thread instead.
  */
 export class PgnParser {
-  /** Undefined until started; null when parsing runs on the main thread. */
+  /** Undefined until started. Null when parsing runs on the main thread. */
   private worker: Worker | null | undefined;
   private nextParseId = 0;
   private readonly pendingParses = new Map<number, IPendingParse>();
@@ -42,7 +42,7 @@ export class PgnParser {
         type: 'module',
       });
 
-      // Set by the worker's first message: from then on it is known to load.
+      // Set by the worker's first message. From then on, the worker is known to load.
       let isLoaded = false;
 
       worker.addEventListener('message', (event: MessageEvent<TPgnWorkerMessage>) => {
@@ -58,15 +58,15 @@ export class PgnParser {
         // A worker already replaced or stopped has nothing waiting on it.
         if (this.worker !== worker) return;
 
-        // It crashed while parsing, perhaps on the PGN itself, which would block the page if
-        // parsed there. Fail the waiting parses; the next one starts a new worker.
+        // It crashed while parsing, perhaps on the PGN itself. Parsing it on the main thread
+        // could block the page, so the waiting parses fail. The next one starts a new worker.
         if (isLoaded) {
           this.worker = undefined;
           this.rejectPending(new Error('The PGN worker stopped.'));
           return;
         }
 
-        // It never loaded, so a new one would fail too: parse on the main thread from now on.
+        // It never loaded, so a new one would fail too. Parse on the main thread from now on.
         this.worker = null;
         this.parsePendingOnMainThread();
       });
@@ -89,7 +89,7 @@ export class PgnParser {
     }
   }
 
-  /** Stops the worker. Parses still waiting fail; the next one starts a new worker. */
+  /** Stops the worker. Parses still waiting fail, and the next one starts a new worker. */
   stop() {
     this.worker?.terminate();
     this.worker = undefined;

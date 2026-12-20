@@ -46,7 +46,10 @@ const samples = [
   { variant: 'text', tone: 'danger', label: 'Remove', Icon: TrashIcon },
 ] as const;
 
-/** Every variant in both tones, at both sizes, with and without an icon, and disabled. Hover and press them to see the states. */
+/**
+ * Every variant in both tones, at both sizes, with and without an icon, and disabled. Hover and
+ * press them to see the states.
+ */
 export const Matrix: Story = {
   render: () => {
     return (
