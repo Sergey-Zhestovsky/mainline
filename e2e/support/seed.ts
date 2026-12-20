@@ -67,6 +67,8 @@ export const PGN = {
   fiveLines: '1. e4 e5 (1... c5) (1... e6) (1... c6) (1... d5) *',
   /** Six lines after 1.e4. */
   sixLines: '1. e4 e5 (1... c5) (1... e6) (1... c6) (1... d5) (1... Nf6) *',
+  /** Two lines, 1.e4 e5 and 1.d4 d5, with 1.e4 also written as a variation of its own. */
+  repeatedMove: '1. e4 (1. e4) (1. d4 d5) e5 *',
 } as const;
 
 /** Reads a PGN from fixtures/pgn. */
@@ -177,6 +179,43 @@ export const putRawRow = async (page: Page, store: string, row: unknown) => {
       db.close();
     },
     { storeName: store, value: row },
+  );
+};
+
+/**
+ * Changes fields of a stored row straight in the app's IndexedDB, skipping the app's checks. Use
+ * it to plant a PGN the app would refuse. Reload the page afterwards.
+ */
+export const patchRawRow = async (
+  page: Page,
+  store: string,
+  id: string,
+  patch: Record<string, unknown>,
+) => {
+  await page.evaluate(
+    async ({ storeName, key, changes }) => {
+      const db = await new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open('mainline');
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+
+      await new Promise<void>((resolve, reject) => {
+        const transaction = db.transaction(storeName, 'readwrite');
+        const objectStore = transaction.objectStore(storeName);
+        const request = objectStore.get(key);
+
+        request.onsuccess = () => {
+          objectStore.put({ ...(request.result as object), ...changes });
+        };
+
+        transaction.oncomplete = () => resolve();
+        transaction.onabort = () => reject(transaction.error);
+      });
+
+      db.close();
+    },
+    { storeName: store, key: id, changes: patch },
   );
 };
 

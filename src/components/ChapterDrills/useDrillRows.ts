@@ -30,7 +30,7 @@ export interface IUseDrillRowsResult {
 /** How many of a drill's last numbered moves name it. */
 const DRILL_NAME_MOVE_COUNT = 2;
 
-/** Shown when the parser itself failed, rather than the PGN. */
+/** Shown when the parser or the row building failed, rather than the PGN. */
 const READ_FAILED_MESSAGE = 'Something went wrong while reading the PGN. Reload the page.';
 
 /** Converts a drill into the text its row shows. */
@@ -53,17 +53,21 @@ export function useDrillRows(pgn: string): IUseDrillRowsResult {
     // Set when the PGN changes or the page closes, so a late answer is dropped.
     let isStale = false;
 
-    pgnParser.processPgn(pgn).then(
-      (result) => {
-        if (isStale) return;
-
-        if (result.ok) setRead({ rows: result.drills.map(toDrillRow), error: null });
-        else setRead({ rows: [], error: result.error.message });
-      },
-      () => {
-        if (!isStale) setRead({ rows: [], error: READ_FAILED_MESSAGE });
-      },
-    );
+    pgnParser
+      .processPgn(pgn)
+      .then((result): IUseDrillRowsResult => {
+        if (!result.ok) return { rows: [], error: result.error.message };
+        return { rows: result.drills.map(toDrillRow), error: null };
+      })
+      // Catches a failed parse and a failure while building the rows alike.
+      .then(
+        (next) => {
+          if (!isStale) setRead(next);
+        },
+        () => {
+          if (!isStale) setRead({ rows: [], error: READ_FAILED_MESSAGE });
+        },
+      );
 
     return () => {
       isStale = true;
