@@ -2,6 +2,7 @@ import { Link, useLocation } from '@tanstack/react-router';
 import { useState } from 'react';
 
 import { AboutDialog } from '@/components/AboutDialog/AboutDialog';
+import { BackupMenu } from '@/components/BackupMenu/BackupMenu';
 import { HelpDialog } from '@/components/HelpDialog/HelpDialog';
 import { SettingsMenu } from '@/components/SettingsMenu/SettingsMenu';
 import { ETheme } from '@/data/device-prefs/device-prefs.types';
@@ -56,6 +57,7 @@ export function AppHeader() {
           </Button>
         )}
 
+        <BackupMenu />
         <SettingsMenu />
 
         {/* Text buttons on wide screens; outlined icon buttons below 1024px. */}

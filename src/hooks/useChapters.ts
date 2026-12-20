@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 
-import { pgnParser } from '@/core/pgn/pgn-parser';
+import { summarizePgn } from '@/core/pgn/pgn-summary';
 import type { IPgnError } from '@/core/pgn/types';
 import type { ETargetSide } from '@/core/training/types';
 import type { IChapterRecord, TChapterPatch } from '@/data/chapter/chapter.types';
@@ -38,21 +38,6 @@ export interface IUseChaptersResult {
   findChaptersWithLines: (lineKeys: readonly string[]) => Promise<IChapterRecord[]>;
 }
 
-/** A chapter's PGN together with the fields derived from it, which are always stored together. */
-type TChapterContent = NonNullable<TChapterPatch['content']>;
-
-type TChapterContentResult =
-  { ok: true; content: TChapterContent } | { ok: false; error: IPgnError };
-
-/** Parses a PGN into what a chapter stores with it: the drill count and each drill's line key. */
-const readChapterContent = async (pgn: string): Promise<TChapterContentResult> => {
-  const parsed = await pgnParser.processPgn(pgn);
-  if (!parsed.ok) return parsed;
-
-  const lineKeys = [...new Set(parsed.drills.map((drill) => drill.key))];
-  return { ok: true, content: { pgn, drillCount: parsed.drills.length, lineKeys } };
-};
-
 /**
  * Reads the chapter list and gives the actions that import, update and remove chapters.
  *
@@ -64,13 +49,14 @@ export function useChapters(): IUseChaptersResult {
   const chapters = list?.chapters ?? [];
 
   const importChapter = async (input: IChapterInput): Promise<TChapterSaveResult> => {
-    const result = await readChapterContent(input.pgn);
+    const result = await summarizePgn(input.pgn);
     if (!result.ok) return { ok: false, pgnError: result.error };
 
     const chapter = await chapterRepository.create({
       name: input.name,
       side: input.side,
-      ...result.content,
+      pgn: input.pgn,
+      ...result.summary,
     });
 
     return { ok: true, chapter };
@@ -83,9 +69,9 @@ export function useChapters(): IUseChaptersResult {
     const patch: TChapterPatch = { name: changes.name, side: changes.side };
 
     if (changes.pgn !== undefined) {
-      const result = await readChapterContent(changes.pgn);
+      const result = await summarizePgn(changes.pgn);
       if (!result.ok) return { ok: false, pgnError: result.error };
-      patch.content = result.content;
+      patch.content = { pgn: changes.pgn, ...result.summary };
     }
 
     const chapter = await chapterRepository.update(id, patch);

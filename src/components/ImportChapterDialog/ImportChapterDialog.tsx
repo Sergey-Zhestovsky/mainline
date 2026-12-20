@@ -5,7 +5,7 @@ import { describeDrillEnd } from '@/core/pgn/notation';
 import { pgnParser } from '@/core/pgn/pgn-parser';
 import type { IDrill } from '@/core/pgn/types';
 import { ETargetSide } from '@/core/training/types';
-import { CHAPTER_NAME_MAX_GRAPHEMES, chapterNameSchema } from '@/data/chapter/chapter.schema';
+import { CHAPTER_NAME_MAX_GRAPHEMES, chapterNameSchema } from '@/data/chapter/chapter-name';
 import { ERepositoryErrorCode, RepositoryError } from '@/data/errors';
 import { useChapters } from '@/hooks/useChapters';
 import { useIsChapterNameTaken } from '@/hooks/useIsChapterNameTaken';
@@ -34,6 +34,8 @@ type TImportStep =
 interface IReadOutcome {
   step: TImportStep;
   name: string;
+  /** The text read from a file, to show in the PGN field; undefined for pasted text. */
+  pgn?: string;
 }
 
 /** An error shown above the footer when saving fails. */
@@ -55,7 +57,15 @@ const DRILL_END_MOVE_COUNT = 2;
 /** The placeholder text in the PGN field, showing a short game. */
 const PGN_PLACEHOLDER = '[Event "My repertoire"]\n1. e4 c5 2. Nf3 d6 3. d4 cxd4 ...';
 /** The problem shown when the PGN could not be parsed at all, such as when the worker failed. */
-const READ_FAILED_MESSAGE = 'Something went wrong while reading it.';
+const READ_FAILED_MESSAGE = 'Something went wrong while reading it. Try again.';
+
+/** The problem shown when a dropped or chosen file can't be opened, such as after it was moved. */
+const FILE_FAILED_MESSAGE = 'The file could not be opened. Choose it again, or paste its text.';
+
+/** Builds the error step for a PGN the parser refused, with what to do about it. */
+const buildPgnErrorStep = (problem: string): TImportStep => {
+  return { kind: 'error', message: `${problem} Fix the text and try again.` };
+};
 
 /** Writes a count with its noun, such as "1 drill" or "24 drills". */
 const formatCount = (count: number, noun: string) => `${count} ${noun}${count === 1 ? '' : 's'}`;
@@ -203,7 +213,7 @@ export function ImportChapterDialog({ trigger }: IImportChapterDialogProps) {
   const loadPgn = async (text: string): Promise<IReadOutcome> => {
     try {
       const result = await pgnParser.processPgn(text);
-      if (!result.ok) return { step: { kind: 'error', message: result.error.message }, name: '' };
+      if (!result.ok) return { step: buildPgnErrorStep(result.error.message), name: '' };
 
       const lineKeys = result.drills.map((drill) => drill.key);
       const matches = await findChaptersWithLines(lineKeys);
@@ -218,9 +228,22 @@ export function ImportChapterDialog({ trigger }: IImportChapterDialogProps) {
     }
   };
 
-  /** Reads the PGN, then shows what failed or what will be saved. */
-  const readPgn = async (text: string) => {
-    const read = loadPgn(text);
+  /** Opens a dropped or chosen file and reads its PGN. Never fails, like loadPgn. */
+  const loadFile = async (file: File): Promise<IReadOutcome> => {
+    let text: string;
+
+    try {
+      text = await file.text();
+    } catch {
+      return { step: { kind: 'error', message: FILE_FAILED_MESSAGE }, name: '' };
+    }
+
+    return { ...(await loadPgn(text)), pgn: text };
+  };
+
+  /** Reads pasted text or a file, then shows what failed or what will be saved. */
+  const readPgn = async (source: string | File) => {
+    const read = typeof source === 'string' ? loadPgn(source) : loadFile(source);
     readRef.current = read;
     setIsReading(true);
 
@@ -228,15 +251,10 @@ export function ImportChapterDialog({ trigger }: IImportChapterDialogProps) {
     if (readRef.current !== read) return;
 
     readRef.current = null;
+    if (outcome.pgn !== undefined) setPgn(outcome.pgn);
     setStep(outcome.step);
     setName(outcome.name);
     setIsReading(false);
-  };
-
-  const readFile = async (file: File) => {
-    const text = await file.text();
-    setPgn(text);
-    await readPgn(text);
   };
 
   const save = async () => {
@@ -247,7 +265,7 @@ export function ImportChapterDialog({ trigger }: IImportChapterDialogProps) {
       const result = await importChapter({ name, side, pgn });
 
       if (result.ok) setIsOpen(false);
-      else setStep({ kind: 'error', message: result.pgnError.message });
+      else setStep(buildPgnErrorStep(result.pgnError.message));
     } catch (error) {
       setSaveError(describeSaveError(error));
     } finally {
@@ -292,7 +310,7 @@ export function ImportChapterDialog({ trigger }: IImportChapterDialogProps) {
     >
       {step.kind === 'error' && (
         <Alert tone="error" role="alert" title="We couldn't read this PGN">
-          {step.message} Fix the text and try again.
+          {step.message}
         </Alert>
       )}
 
@@ -310,7 +328,7 @@ export function ImportChapterDialog({ trigger }: IImportChapterDialogProps) {
             aria-invalid={step.kind === 'error' || undefined}
             description="One game per file. Variations, comments and arrows are kept."
           />
-          <PgnDropZone disabled={isReading} onFile={(file) => void readFile(file)} />
+          <PgnDropZone disabled={isReading} onFile={(file) => void readPgn(file)} />
         </>
       )}
 

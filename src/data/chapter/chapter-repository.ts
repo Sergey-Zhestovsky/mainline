@@ -1,6 +1,7 @@
 import type { MainlineDatabase } from '../database';
 import { RepositoryError, ERepositoryErrorCode } from '../errors';
 import { readRow, validateRow } from '../validate';
+import { toChapterNameKey } from './chapter-name';
 import { chapterRecordSchema, chapterWriteSchema } from './chapter.schema';
 import {
   type IChapterList,
@@ -19,15 +20,7 @@ export class ChapterRepository {
    */
   private static buildRecord(fields: Omit<IChapterRecord, 'nameKey'>): IChapterRecord {
     const row = validateRow(chapterWriteSchema, fields);
-    return { ...row, nameKey: ChapterRepository.toNameKey(row.name) };
-  }
-
-  /**
-   * Builds the key two checked names are compared by: "Najdorf  Line" and "najdorf line" match.
-   * Lowercased without a locale, so the stored key doesn't change with the browser's language.
-   */
-  private static toNameKey(name: string) {
-    return name.normalize('NFC').trim().replaceAll(/\s+/g, ' ').toLowerCase();
+    return { ...row, nameKey: toChapterNameKey(row.name) };
   }
 
   /** Reads rows, leaving out the ones that fail validation. */
@@ -52,7 +45,7 @@ export class ChapterRepository {
    * list. A row that cannot be read counts too: it still holds its name in the index.
    */
   async isNameTaken(name: string, exceptId?: string): Promise<boolean> {
-    const key = ChapterRepository.toNameKey(name);
+    const key = toChapterNameKey(name);
 
     return this.db.run(async () => {
       const row = await this.db.chapters.where('nameKey').equals(key).first();

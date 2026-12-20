@@ -1,4 +1,5 @@
 import type { ETargetSide } from '@/core/training/types';
+import { toChapterNameKey } from '@/data/chapter/chapter-name';
 import type { IChapterRecord } from '@/data/chapter/chapter.types';
 
 /** How Home sorts the chapters. */
@@ -14,7 +15,7 @@ export type TSideFilter = 'all' | ETargetSide;
 
 /** What Home shows of the chapter list: the search, side filter and sort, kept in the URL. */
 export interface IChapterListQuery {
-  /** Text the chapter name must contain, case ignored. */
+  /** Text the chapter name must contain, compared as names are: case and extra spaces ignored. */
   q: string;
   side: TSideFilter;
   sort: EChapterSort;
@@ -41,12 +42,16 @@ const comparers: Record<EChapterSort, (a: IChapterRecord, b: IChapterRecord) => 
   [EChapterSort.Oldest]: (a, b) => a.createdAt - b.createdAt,
 };
 
-/** Picks the chapters that match the search and side filter, in the chosen order. */
+/**
+ * Picks the chapters that match the search and side filter, in the chosen order. The search is
+ * matched against each chapter's stored name key, so it ignores case and extra spaces the way the
+ * name check does.
+ */
 export const listChapters = (chapters: IChapterRecord[], query: IChapterListQuery) => {
-  const needle = query.q.trim().toLocaleLowerCase();
+  const needle = toChapterNameKey(query.q);
 
   return chapters
     .filter((chapter) => query.side === 'all' || chapter.side === query.side)
-    .filter((chapter) => chapter.name.toLocaleLowerCase().includes(needle))
+    .filter((chapter) => chapter.nameKey.includes(needle))
     .toSorted(comparers[query.sort]);
 };

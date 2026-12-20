@@ -30,9 +30,8 @@ let chapters: ChapterRepository;
 
 describe('ChapterRepository', () => {
   beforeEach(async () => {
-    // A unique name per test; the seed chapter is removed so each test starts from empty tables.
+    // A unique name per test, so each test starts from empty tables.
     db = new MainlineDatabase(`test-${crypto.randomUUID()}`);
-    await db.chapters.clear();
     chapters = new ChapterRepository(db);
   });
 

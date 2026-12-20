@@ -109,6 +109,29 @@ describe('ImportChapterDialog', () => {
     expect(screen.getByText('and 2 more')).toBeInTheDocument();
   });
 
+  it('reads a chosen file and shows its text', async () => {
+    await openDialog();
+    const input = document.querySelector<HTMLInputElement>('input[type="file"]')!;
+
+    await userEvent.upload(input, new File([NAJDORF_PGN], 'najdorf.pgn'));
+
+    expect(await screen.findByText('2 drills found')).toBeInTheDocument();
+    expect(screen.getByLabelText(/Chapter name/)).toHaveValue('Sicilian Najdorf');
+  });
+
+  it('says when a chosen file cannot be opened', async () => {
+    await openDialog();
+    const input = document.querySelector<HTMLInputElement>('input[type="file"]')!;
+    const file = new File([NAJDORF_PGN], 'najdorf.pgn');
+    // As when the file was moved or deleted after it was picked.
+    Object.defineProperty(file, 'text', { value: () => Promise.reject(new Error('Gone.')) });
+
+    await userEvent.upload(input, file);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('The file could not be opened.');
+    expect(screen.getByLabelText('PGN text')).toHaveValue('');
+  });
+
   it('starts over each time it opens', async () => {
     await openDialog();
     await readPgn('1. e4 e5 *');
