@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -7,6 +7,9 @@ import 'fake-indexeddb/auto';
 import { pgnParser } from '@/core/pgn/pgn-parser';
 import { ETargetSide } from '@/core/training/types';
 import { chapterRepository, database } from '@/data/repositories';
+import { DEFAULT_SETTINGS } from '@/data/settings/settings.schema';
+import type { ISettings } from '@/data/settings/settings.types';
+import { SettingsContext } from '@/hooks/useSettings';
 import { ToastProvider } from '@/ui/Toast/ToastProvider';
 
 import { BackupMenu } from './BackupMenu';
@@ -23,15 +26,31 @@ const BACKUP_TEXT = JSON.stringify({
   ],
 });
 
-/** Renders the menu with the toasts it shows. */
-const renderMenu = () => {
+/** Renders the menu with the toasts it shows, and the user's settings as given. */
+const renderMenu = (settings: ISettings = DEFAULT_SETTINGS) => {
   const rendered = render(
-    <ToastProvider>
-      <BackupMenu />
-    </ToastProvider>,
+    <SettingsContext value={{ settings, setSettings: vi.fn() }}>
+      <ToastProvider>
+        <BackupMenu />
+      </ToastProvider>
+    </SettingsContext>,
   );
   const input = rendered.container.querySelector<HTMLInputElement>('input[type="file"]')!;
   return { ...rendered, input };
+};
+
+/** Writes a chapter row that fails its schema: it has no side. */
+const writeCorruptChapter = async () => {
+  await database.chapters.put({
+    id: 'corrupt',
+    name: 'Broken',
+    nameKey: 'broken',
+    pgn: ITALIAN_PGN,
+    drillCount: 1,
+    lineKeys: [],
+    createdAt: 0,
+    updatedAt: 0,
+  } as never);
 };
 
 /** Lists the names of the stored chapters. */
@@ -106,6 +125,42 @@ describe('BackupMenu', () => {
     expect(await screen.findByText('Backup restored')).toBeInTheDocument();
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
     expect(await listNames()).toEqual(['Italian Game', 'Scotch Game']);
+  });
+
+  it('asks first when chapters that could not be read would be deleted', async () => {
+    await writeCorruptChapter();
+    const { input } = renderMenu();
+
+    await userEvent.upload(input, new File([BACKUP_TEXT], 'backup.json'));
+
+    const dialog = await screen.findByRole('alertdialog', {
+      name: 'Restore 2 chapters from the backup?',
+    });
+
+    expect(dialog).toHaveTextContent('1 chapter that could not be read will be deleted.');
+    expect(dialog).not.toHaveTextContent('Your settings will be replaced');
+    expect(dialog).not.toHaveTextContent('This can’t be undone');
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Replace' }));
+
+    expect(await screen.findByText('Backup restored')).toBeInTheDocument();
+  });
+
+  it('asks first when changed settings would be replaced', async () => {
+    const { input } = renderMenu({ ...DEFAULT_SETTINGS, sound: !DEFAULT_SETTINGS.sound });
+
+    await userEvent.upload(input, new File([BACKUP_TEXT], 'backup.json'));
+
+    const dialog = await screen.findByRole('alertdialog', {
+      name: 'Restore 2 chapters from the backup?',
+    });
+
+    expect(dialog).toHaveTextContent('Your settings will be replaced by the ones in the backup.');
+    expect(dialog).not.toHaveTextContent('could not be read');
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+
+    expect(await listNames()).toEqual([]);
   });
 
   it('says why a file cannot be restored, and changes nothing', async () => {

@@ -1,7 +1,10 @@
 import { useRef, useState } from 'react';
 
 import { ERepositoryErrorCode, RepositoryError } from '@/data/errors';
+import { DEFAULT_SETTINGS } from '@/data/settings/settings.schema';
+import type { ISettings } from '@/data/settings/settings.types';
 import { useChapters } from '@/hooks/useChapters';
+import { useSettings } from '@/hooks/useSettings';
 import { Alert } from '@/ui/Alert/Alert';
 import { Button } from '@/ui/Button/Button';
 import { ConfirmDialog } from '@/ui/ConfirmDialog/ConfirmDialog';
@@ -17,6 +20,22 @@ import {
   type TBackupReadResult,
 } from './useBackup.types';
 
+/** What a restore would delete from this device that the backup doesn't bring back. */
+interface IRestoreLoss {
+  /** The chapters the lists show. */
+  chapterCount: number;
+  /** Stored chapters that can't be read; the restore deletes them too. */
+  unreadableCount: number;
+  /** Whether any setting differs from its default, so the user changed it. */
+  hasChangedSettings: boolean;
+}
+
+/** A backup waiting for the user to confirm the restore, and what it would delete. */
+interface IPendingRestore {
+  content: IBackupContent;
+  loss: IRestoreLoss;
+}
+
 /** The file types the file picker offers for a backup. */
 const BACKUP_FILE_TYPES = '.json,application/json';
 
@@ -24,6 +43,17 @@ const SOMETHING_WENT_WRONG = 'Something went wrong. Try again.';
 
 /** Writes a count with its noun, such as "1 chapter" or "12 chapters". */
 const formatCount = (count: number, noun: string) => `${count} ${noun}${count === 1 ? '' : 's'}`;
+
+/** Tells whether any setting differs from its default. */
+const hasChangedSettings = (settings: ISettings) => {
+  const keys = Object.keys(DEFAULT_SETTINGS) as (keyof ISettings)[];
+  return keys.some((key) => settings[key] !== DEFAULT_SETTINGS[key]);
+};
+
+/** Tells whether the restore would delete nothing: no chapters, readable or not, and no settings. */
+const isNothingLost = (loss: IRestoreLoss) => {
+  return loss.chapterCount === 0 && loss.unreadableCount === 0 && !loss.hasChangedSettings;
+};
 
 /** Explains why a backup file can't be restored. */
 const describeReadError = (error: IBackupError) => {
@@ -58,16 +88,18 @@ const describeRestoreError = (error: unknown) => {
 
 /**
  * The header's Backup menu. Export saves every chapter and the settings as a JSON file. Import
- * reads a backup, then, if any chapters would be lost, asks before it replaces them.
+ * reads a backup, then asks before it replaces anything the user would lose: chapters, chapters
+ * that can't be read, or changed settings. With nothing to lose, it restores at once.
  */
 export function BackupMenu() {
   const { exportBackup, readBackup, restoreBackup } = useBackup();
-  const { chapters, isLoading } = useChapters();
+  const { chapters, unreadableCount, isLoading } = useChapters();
+  const { settings } = useSettings();
   const toast = useToast();
   const inputRef = useRef<HTMLInputElement>(null);
   // The backup waiting for the user to confirm the replace. Kept after it closes, so the dialog's
   // text doesn't change while it fades out.
-  const [pending, setPending] = useState<IBackupContent | null>(null);
+  const [pending, setPending] = useState<IPendingRestore | null>(null);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
   const saveBackup = async () => {
@@ -95,7 +127,7 @@ export function BackupMenu() {
     }
   };
 
-  /** Reads the chosen file. With no chapters to lose, it restores at once; otherwise it asks. */
+  /** Reads the chosen file. With nothing to lose, it restores at once; otherwise it asks. */
   const openFile = async (file: File) => {
     let text: string;
 
@@ -133,17 +165,25 @@ export function BackupMenu() {
       return;
     }
 
+    const loss: IRestoreLoss = {
+      chapterCount: chapters.length,
+      unreadableCount,
+      hasChangedSettings: hasChangedSettings(settings),
+    };
+
     // Until the list has loaded, there may be chapters to lose, so it asks.
-    if (!isLoading && chapters.length === 0) {
+    if (!isLoading && isNothingLost(loss)) {
       await restore(result.content);
       return;
     }
 
-    setPending(result.content);
+    setPending({ content: result.content, loss });
     setIsConfirmOpen(true);
   };
 
-  const backupCount = pending?.chapters.length ?? 0;
+  const backupCount = pending?.content.chapters.length ?? 0;
+  const loss = pending?.loss;
+  const hasChapters = (loss?.chapterCount ?? 0) > 0;
 
   return (
     <>
@@ -185,22 +225,41 @@ export function BackupMenu() {
       <ConfirmDialog
         open={isConfirmOpen}
         onOpenChange={setIsConfirmOpen}
-        title={`Replace your ${formatCount(chapters.length, 'chapter')} with ${backupCount} from the backup?`}
+        title={
+          hasChapters
+            ? `Replace your ${formatCount(loss?.chapterCount ?? 0, 'chapter')} with ${backupCount} from the backup?`
+            : `Restore ${formatCount(backupCount, 'chapter')} from the backup?`
+        }
         confirmLabel="Replace"
         confirmIcon={UploadIcon}
         confirmTone="danger"
         onConfirm={() => {
-          if (pending) void restore(pending);
+          if (pending) void restore(pending.content);
         }}
       >
-        <p>
-          All chapters and drills on this device will be replaced by the{' '}
-          <strong className="text-text">{formatCount(backupCount, 'chapter')}</strong> in the
-          backup.
-        </p>
-        <Alert tone="warning" icon={WarningIcon} title="This can’t be undone">
-          Export a backup first if you may need your current chapters again.
-        </Alert>
+        {hasChapters && (
+          <p>
+            All chapters and drills on this device will be replaced by the{' '}
+            <strong className="text-text">{formatCount(backupCount, 'chapter')}</strong> in the
+            backup.
+          </p>
+        )}
+        {(loss?.unreadableCount ?? 0) > 0 && (
+          <p>
+            <strong className="text-text">
+              {formatCount(loss?.unreadableCount ?? 0, 'chapter')}
+            </strong>{' '}
+            that could not be read will be deleted.
+          </p>
+        )}
+        {loss?.hasChangedSettings && (
+          <p>Your settings will be replaced by the ones in the backup.</p>
+        )}
+        {hasChapters && (
+          <Alert tone="warning" icon={WarningIcon} title="This can’t be undone">
+            Export a backup first if you may need your current chapters again.
+          </Alert>
+        )}
       </ConfirmDialog>
     </>
   );

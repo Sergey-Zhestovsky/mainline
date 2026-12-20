@@ -7,6 +7,7 @@ import {
   buildBackup,
   chooseBackupFile,
   formatAddedDate,
+  putRawRow,
   readBackupFixture,
   restoreBackup,
   type IBackupInput,
@@ -130,6 +131,13 @@ test.describe('Backup', () => {
       await home.page.keyboard.press('Escape');
 
       await chooseBackupFile(home, text);
+      const dialog = home.page.getByRole('alertdialog', {
+        name: 'Restore 2 chapters from the backup?',
+      });
+      await expect(dialog).toContainText(
+        'Your settings will be replaced by the ones in the backup.',
+      );
+      await dialog.getByRole('button', { name: 'Replace' }).click();
 
       await expect(home.rowNames).toHaveText(VALID_BACKUP_NAMES);
       await expect(home.row('Backup Italian')).toContainText('White');
@@ -228,6 +236,32 @@ test.describe('Backup', () => {
         await expect(home.row('Minimal chapter')).toContainText(formatAddedDate(new Date()));
         await expect(home.countLine).toHaveText('1 chapter · 2 drills');
         expect(await readShownSettings(home)).toEqual(DEFAULT_SHOWN_SETTINGS);
+      });
+
+      test('asks first when the only chapters stored cannot be read', async ({ home, page }) => {
+        // A row with no side, as left by a bug or a hand edit.
+        await putRawRow(page, 'chapters', {
+          id: 'corrupt-row',
+          name: 'Broken chapter',
+          nameKey: 'broken chapter',
+          pgn: PGN.oneLine,
+          drillCount: 1,
+          lineKeys: [],
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+        });
+        await home.reload();
+        await expect(home.emptyState).toBeVisible();
+
+        await chooseBackupFile(home, readBackupFixture('valid-v1'));
+
+        const dialog = page.getByRole('alertdialog', {
+          name: 'Restore 2 chapters from the backup?',
+        });
+        await expect(dialog).toContainText('1 chapter that could not be read will be deleted.');
+        await dialog.getByRole('button', { name: 'Replace' }).click();
+
+        await expect(home.rowNames).toHaveText(VALID_BACKUP_NAMES);
       });
 
       test('keeps every chapter when two share an id', async ({ home }) => {
