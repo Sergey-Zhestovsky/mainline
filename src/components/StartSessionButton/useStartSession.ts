@@ -18,8 +18,13 @@ import { useToast } from '@/ui/Toast/useToast';
 export interface IStartSessionRequest {
   /** Train or Learn. */
   type: ESessionType;
-  /** The chapters to train, every drill of each. */
+  /** The chapters to train, every drill of each unless `drillKeys` picks some. */
   chapters: IChapterRecord[];
+  /**
+   * The line keys of the drills to train, when not every drill is. A session mixes single drills
+   * from one chapter only, so pass one chapter with it.
+   */
+  drillKeys?: readonly string[];
   /** In sequence or shuffled. */
   order: ESessionOrder;
   /** The side a Both chapter is trained from. */
@@ -50,19 +55,33 @@ export interface IUseStartSessionResult {
   cancelStart: () => void;
 }
 
+/** Why a session can't start when the drills picked are no longer in the chapter. */
+const DRILLS_GONE_MESSAGE = 'The drills you picked are no longer in it.';
+
 type TChaptersReadResult =
   | { ok: true; chapters: ISessionChapter[] }
   | { ok: false; chapter: IChapterRecord; message: string };
 
-/** Parses each chapter's PGN into its drills. Stops at the first one that fails. */
-const readSessionChapters = async (chapters: IChapterRecord[]): Promise<TChaptersReadResult> => {
+/**
+ * Parses each chapter's PGN into its drills, keeping only the drills `drillKeys` names when it is
+ * given. Stops at the first chapter that fails, or that has none of the drills left.
+ */
+const readSessionChapters = async (
+  chapters: IChapterRecord[],
+  drillKeys?: readonly string[],
+): Promise<TChaptersReadResult> => {
   const results = await Promise.all(chapters.map((chapter) => pgnParser.processPgn(chapter.pgn)));
+  const keys = drillKeys && new Set(drillKeys);
   const read: ISessionChapter[] = [];
 
   for (const [index, chapter] of chapters.entries()) {
     const result = results[index]!;
     if (!result.ok) return { ok: false, chapter, message: result.error.message };
-    read.push({ id: chapter.id, name: chapter.name, side: chapter.side, drills: result.drills });
+
+    const drills = keys ? result.drills.filter((drill) => keys.has(drill.key)) : result.drills;
+    if (drills.length === 0) return { ok: false, chapter, message: DRILLS_GONE_MESSAGE };
+
+    read.push({ id: chapter.id, name: chapter.name, side: chapter.side, drills });
   }
 
   return { ok: true, chapters: read };
@@ -78,8 +97,9 @@ const describeStartError = (error: unknown) => {
 };
 
 /**
- * Starts training sessions from whole chapters. Parses their PGN first and warns before a saved
- * session is replaced. A chapter that can't be read, or a start that fails, shows a toast.
+ * Starts training sessions from whole chapters, or from some drills of one chapter.
+ * Parses their PGN first and warns before a saved session is replaced.
+ * A chapter that can't be read, or a start that fails, shows a toast.
  */
 export function useStartSession(): IUseStartSessionResult {
   const training = useTrainingSession();
@@ -99,7 +119,7 @@ export function useStartSession(): IUseStartSessionResult {
     try {
       await training.start({
         type: request.type,
-        chapters,
+        chapters: chapters,
         order: request.order,
         sidePick: request.sidePick,
       });
@@ -112,7 +132,7 @@ export function useStartSession(): IUseStartSessionResult {
     let read: TChaptersReadResult;
 
     try {
-      read = await readSessionChapters(request.chapters);
+      read = await readSessionChapters(request.chapters, request.drillKeys);
     } catch (error) {
       showStartFailed(error);
       return;

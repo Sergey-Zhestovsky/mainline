@@ -14,8 +14,10 @@ import { useStartSession } from './useStartSession';
 export interface IStartSessionButtonProps {
   /** Train or Learn. */
   type: ESessionType;
-  /** The chapters the session will train, every drill of each. */
+  /** The chapters the session will train, every drill of each unless `drillKeys` picks some. */
   chapters: IChapterRecord[];
+  /** The line keys of the drills to train, when not every drill is. Pass one chapter with it. */
+  drillKeys?: readonly string[];
   /**
    * The button that starts the session or opens the dropdown, such as a `Button` labeled "Train".
    * Disable it to turn the action off.
@@ -35,11 +37,17 @@ const SIDE_OPTIONS = [
 ];
 
 /**
- * Starts a session on the chapters and opens Training. When there is something to choose, a click
- * opens a dropdown first. It offers the order for several drills and the side for a Both chapter.
- * Otherwise a click starts at once. When a session is saved, it first asks whether to discard it.
+ * Starts a session on the chapters, or on some drills of one chapter, and opens Training.
+ * When there is something to choose, a click opens a dropdown first. It offers the order for
+ * several drills and the side for a Both chapter. Otherwise a click starts at once. When a
+ * session is saved, it first asks whether to discard it.
  */
-export function StartSessionButton({ type, chapters, trigger }: IStartSessionButtonProps) {
+export function StartSessionButton({
+  type,
+  chapters,
+  drillKeys,
+  trigger,
+}: IStartSessionButtonProps) {
   const ids = useId();
   const { requestStart, pendingStart, confirmStart, cancelStart } = useStartSession();
   const [isOpen, setIsOpen] = useState(false);
@@ -47,14 +55,15 @@ export function StartSessionButton({ type, chapters, trigger }: IStartSessionBut
   const [order, setOrder] = useDevicePref('sessionOrder');
   const [sidePick, setSidePick] = useState(ETargetSide.Both);
 
-  const drillCount = chapters.reduce((sum, chapter) => sum + chapter.drillCount, 0);
+  const drillCount =
+    drillKeys?.length ?? chapters.reduce((sum, chapter) => sum + chapter.drillCount, 0);
   const hasOrder = drillCount > 1;
   const hasSide = chapters.some((chapter) => chapter.side === ETargetSide.Both);
   const hasChoices = hasOrder || hasSide;
 
   const start = () => {
     setIsOpen(false);
-    void requestStart({ type, chapters, order, sidePick });
+    void requestStart({ type, chapters, drillKeys, order, sidePick });
   };
 
   // With nothing to choose, the trigger starts the session instead of opening the dropdown.

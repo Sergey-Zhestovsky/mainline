@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it } from 'vitest';
+import type { ReactNode } from 'react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import 'fake-indexeddb/auto';
 
@@ -10,6 +11,14 @@ import { chapterRepository, database } from '@/data/repositories';
 import { Button } from '@/ui/Button/Button';
 
 import { ImportChapterDialog } from './ImportChapterDialog';
+
+// Links need a router, which these tests don't set up. Here they are plain anchors.
+vi.mock('@tanstack/react-router', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@tanstack/react-router')>()),
+  Link: ({ children, target }: { children: ReactNode; target?: string }) => (
+    <a target={target}>{children}</a>
+  ),
+}));
 
 const NAJDORF_PGN = `[Event "Club game"]
 [Opening "Sicilian Najdorf"]
@@ -89,6 +98,8 @@ describe('ImportChapterDialog', () => {
     expect(screen.getByRole('button', { name: 'Save chapter' })).toBeDisabled();
     expect(screen.getByText('Possible duplicates')).toBeInTheDocument();
     expect(screen.getByText('100% of lines already saved')).toBeInTheDocument();
+    expect(screen.getByText('sicilian najdorf')).toBeInTheDocument();
+    expect(screen.getByText('View chapter').closest('a')).toHaveAttribute('target', '_blank');
   });
 
   it('shows a fifth drill instead of "and 1 more"', async () => {

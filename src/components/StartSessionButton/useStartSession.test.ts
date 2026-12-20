@@ -108,6 +108,33 @@ describe('useStartSession', () => {
     expect(startTraining).toHaveBeenCalledTimes(1);
   });
 
+  it('trains only the drills picked by line key', async () => {
+    const parsed = parsePgn(PGN);
+    if (!parsed.ok) throw new Error(parsed.error.message);
+    const picked = parsed.drills[1]!;
+    const { result } = renderHook(() => useStartSession());
+
+    await act(() => result.current.requestStart({ ...createRequest(), drillKeys: [picked.key] }));
+
+    const input = startTraining.mock.calls[0]![0] as { chapters: { drills: { key: string }[] }[] };
+    expect(input.chapters[0]!.drills.map((drill) => drill.key)).toEqual([picked.key]);
+  });
+
+  it('says so and starts nothing when none of the picked drills is left', async () => {
+    const { result } = renderHook(() => useStartSession());
+
+    await act(() => {
+      return result.current.requestStart({ ...createRequest(), drillKeys: ['0000000000000000'] });
+    });
+
+    expect(startTraining).not.toHaveBeenCalled();
+    expect(showToast).toHaveBeenCalledWith({
+      tone: 'error',
+      title: '"Open games" could not be read.',
+      description: 'The drills you picked are no longer in it.',
+    });
+  });
+
   it('keeps the saved session when the warning is cancelled', async () => {
     await saveSession();
     const { result } = renderHook(() => useStartSession());

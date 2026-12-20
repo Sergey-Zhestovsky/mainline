@@ -1,3 +1,5 @@
+import { Link, useSearch } from '@tanstack/react-router';
+
 import { StartSessionButton } from '@/components/StartSessionButton/StartSessionButton';
 import { ESessionType } from '@/core/training/types';
 import type { IChapterRecord } from '@/data/chapter/chapter.types';
@@ -30,7 +32,7 @@ const headerClasses = `text-caption text-muted`;
 
 /**
  * Lists the chapters in a table. Each row shows a checkbox, name, target side, drill count and
- * date added, with Train, Learn and a menu of more actions.
+ * date added, with Train, Learn and a menu of more actions. The name opens the Chapter page.
  */
 export function ChapterTable({
   chapters,
@@ -39,6 +41,9 @@ export function ChapterTable({
   onExport,
   onDelete,
 }: IChapterTableProps) {
+  // Carried to the Chapter page, so its back link returns to the same list.
+  const homeSearch = useSearch({ from: '/' });
+
   return (
     <Card flush className="overflow-x-auto">
       <table className="w-full min-w-190 table-fixed border-separate border-spacing-0">
@@ -75,9 +80,15 @@ export function ChapterTable({
                 />
               </td>
               <th scope="row" className={cn(cellClasses, 'font-normal')}>
-                <span title={chapter.name} className="block truncate font-serif text-lead">
+                <Link
+                  to="/chapters/$chapterId"
+                  params={{ chapterId: chapter.id }}
+                  state={{ homeSearch }}
+                  title={chapter.name}
+                  className="block truncate rounded-sm font-serif text-lead text-text no-underline decoration-1 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link"
+                >
                   {chapter.name}
-                </span>
+                </Link>
               </th>
               <td className={cellClasses}>
                 <SideChip side={chapter.side} />

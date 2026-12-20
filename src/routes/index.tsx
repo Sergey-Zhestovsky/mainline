@@ -8,15 +8,14 @@ import {
   listChapters,
 } from '@/components/ChapterTable/chapter-list';
 import { ChapterTable } from '@/components/ChapterTable/ChapterTable';
+import { DeleteChapterDialog } from '@/components/DeleteChapterDialog/DeleteChapterDialog';
 import { ImportChapterDialog } from '@/components/ImportChapterDialog/ImportChapterDialog';
 import { StartSessionButton } from '@/components/StartSessionButton/StartSessionButton';
 import { ESessionType, ETargetSide } from '@/core/training/types';
 import type { IChapterRecord } from '@/data/chapter/chapter.types';
 import { useChapters } from '@/hooks/useChapters';
-import { Alert } from '@/ui/Alert/Alert';
 import { Button } from '@/ui/Button/Button';
 import { Checkbox } from '@/ui/Checkbox/Checkbox';
-import { ConfirmDialog } from '@/ui/ConfirmDialog/ConfirmDialog';
 import {
   CheckIcon,
   CloseIcon,
@@ -25,7 +24,6 @@ import {
   PlusIcon,
   SearchOffIcon,
   SortIcon,
-  TrashIcon,
 } from '@/ui/icons/icons';
 import { Menu, MenuItem } from '@/ui/Menu/Menu';
 import { SearchInput } from '@/ui/SearchInput/SearchInput';
@@ -284,26 +282,12 @@ function HomePage() {
         </>
       )}
 
-      <ConfirmDialog
+      <DeleteChapterDialog
+        chapter={deleting}
         open={isDeleteOpen}
         onOpenChange={setIsDeleteOpen}
-        title={`Delete "${deleting?.name}"?`}
-        confirmLabel="Delete chapter"
-        confirmIcon={TrashIcon}
-        confirmTone="danger"
-        onConfirm={() => {
-          if (deleting) void deleteChapter(deleting);
-        }}
-      >
-        <p>
-          The chapter and its{' '}
-          <strong className="text-text">{formatCount(deleting?.drillCount ?? 0, 'drill')}</strong>{' '}
-          will be deleted from this device.
-        </p>
-        <Alert tone="error" title="This can’t be undone">
-          Export the chapter as PGN first if you may need it again.
-        </Alert>
-      </ConfirmDialog>
+        onConfirm={(chapter) => void deleteChapter(chapter)}
+      />
     </div>
   );
 }

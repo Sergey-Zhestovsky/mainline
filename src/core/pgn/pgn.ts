@@ -1,6 +1,7 @@
 import { emptyHeaders, parsePgn as buildGames } from 'chessops/pgn';
 
 import { extractDrills } from './internal/extract';
+import { normalizePgn } from './internal/utils';
 import { checkSyntax } from './internal/validate';
 import { EPgnErrorCode, type TPgnResult } from './types';
 
@@ -10,17 +11,6 @@ const buildNoMovesResponse = (): TPgnResult => {
     ok: false,
     error: { code: EPgnErrorCode.NoMoves, message: 'This PGN has no moves.' },
   };
-};
-
-/**
- * Prepares PGN text for chessops: unifies line endings, removes blank lines and trims it.
- * Chessops ends a game at a blank line.
- */
-const normalizePgn = (text: string) => {
-  return text
-    .replace(/\r\n?/g, '\n') // Windows "\r\n" and old Mac "\r" line endings become "\n"
-    .replace(/\n(?:[ \t]*\n)+/g, '\n') // lines empty or holding only spaces and tabs are removed
-    .trim();
 };
 
 /** Parses PGN text into a list of drills. The first error found stops it. */

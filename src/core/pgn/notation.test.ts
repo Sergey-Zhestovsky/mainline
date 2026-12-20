@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { describeDrillEnd } from './notation';
+import { describeDrillEnd, formatDrillMoves } from './notation';
 import { parsePgn } from './pgn';
 import type { IDrill } from './types';
 
@@ -20,6 +20,16 @@ const FROM_BLACK = readDrill(
 );
 
 describe('notation', () => {
+  describe('formatDrillMoves', () => {
+    it('writes every move with its number', () => {
+      expect(formatDrillMoves(NAJDORF)).toBe('1.e4 c5 2.Nf3 d6 3.d4 cxd4 4.Nxd4 Nf6 5.Nc3 a6');
+    });
+
+    it("numbers a first ply that is Black's move", () => {
+      expect(formatDrillMoves(FROM_BLACK)).toBe('1...c5 2.Nf3 d6');
+    });
+  });
+
   describe('describeDrillEnd', () => {
     it('writes the last numbered moves, both plies of each', () => {
       expect(describeDrillEnd(NAJDORF, 2)).toEqual({
