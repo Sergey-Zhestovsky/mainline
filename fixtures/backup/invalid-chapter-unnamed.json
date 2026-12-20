@@ -1,0 +1,9 @@
+{
+  "format": "chess-drill-backup",
+  "version": 1,
+  "settings": {},
+  "chapters": [
+    { "name": "Good chapter", "side": "white", "pgn": "1. e4 e5 *" },
+    { "side": "black", "pgn": "1. d4 d5 *" }
+  ]
+}

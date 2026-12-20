@@ -1,0 +1,7 @@
+{
+  "format": "chess-drill-backup",
+  "version": 1,
+  "chapters": [
+    { "name": "Minimal chapter", "side": "both", "pgn": "1. e4 e5 (1... c5) *" }
+  ]
+}

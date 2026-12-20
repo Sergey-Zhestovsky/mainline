@@ -1,0 +1,9 @@
+{
+  "format": "chess-drill-backup",
+  "version": 1,
+  "settings": {},
+  "chapters": [
+    { "name": "Najdorf", "side": "black", "pgn": "1. e4 c5 *" },
+    { "name": "najdorf", "side": "black", "pgn": "1. e4 c5 2. Nf3 *" }
+  ]
+}
