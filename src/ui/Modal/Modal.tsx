@@ -27,6 +27,11 @@ export interface IModalProps {
   children?: ReactNode;
   /** Buttons for the footer. Use `ModalClose` for one that only closes the modal. */
   footer?: ReactNode;
+  /**
+   * Keeps the modal open on a click outside it, such as while it holds unsaved input. Escape and
+   * the close button still close it.
+   */
+  disablePointerDismissal?: boolean;
   /** The close button's accessible name. Defaults to "Close". */
   closeAriaLabel?: string;
   /** Classes added to the box's own, such as `max-w-200` for a wider box than the default 640px. */
@@ -44,11 +49,16 @@ export function Modal({
   title,
   children,
   footer,
+  disablePointerDismissal = false,
   closeAriaLabel = 'Close',
   className,
 }: IModalProps) {
   return (
-    <Dialog.Root open={open} onOpenChange={(next) => onOpenChange?.(next)}>
+    <Dialog.Root
+      open={open}
+      onOpenChange={(next) => onOpenChange?.(next)}
+      disablePointerDismissal={disablePointerDismissal}
+    >
       {trigger && <Dialog.Trigger render={trigger} />}
 
       <Dialog.Portal>

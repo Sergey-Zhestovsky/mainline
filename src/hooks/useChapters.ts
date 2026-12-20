@@ -1,9 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 
+import { pgnParser } from '@/core/pgn/pgn-parser';
 import type { IPgnError } from '@/core/pgn/types';
 import type { ETargetSide } from '@/core/training/types';
 import type { IChapterRecord, TChapterPatch } from '@/data/chapter/chapter.types';
-import { pgnParser } from '@/data/pgn/pgn-parser';
 import { chapterRepository } from '@/data/repositories';
 
 /** A chapter as the user enters it. */
@@ -34,6 +34,8 @@ export interface IUseChaptersResult {
   updateChapter: (id: string, changes: Partial<IChapterInput>) => Promise<TChapterSaveResult>;
   /** Deletes a chapter for good. */
   removeChapter: (id: string) => Promise<void>;
+  /** Finds the readable chapters that hold at least one of these line keys, each once. */
+  findChaptersWithLines: (lineKeys: readonly string[]) => Promise<IChapterRecord[]>;
 }
 
 /** A chapter's PGN together with the fields derived from it, which are always stored together. */
@@ -94,6 +96,10 @@ export function useChapters(): IUseChaptersResult {
     return chapterRepository.remove(id);
   };
 
+  const findChaptersWithLines = (lineKeys: readonly string[]) => {
+    return chapterRepository.findByLineKeys(lineKeys);
+  };
+
   return {
     chapters,
     unreadableCount: list?.unreadableCount ?? 0,
@@ -101,5 +107,6 @@ export function useChapters(): IUseChaptersResult {
     importChapter,
     updateChapter,
     removeChapter,
+    findChaptersWithLines,
   };
 }

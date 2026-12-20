@@ -8,6 +8,7 @@ import {
   listChapters,
 } from '@/components/ChapterTable/chapter-list';
 import { ChapterTable } from '@/components/ChapterTable/ChapterTable';
+import { ImportChapterDialog } from '@/components/ImportChapterDialog/ImportChapterDialog';
 import { StartSessionButton } from '@/components/StartSessionButton/StartSessionButton';
 import { ESessionType, ETargetSide } from '@/core/training/types';
 import type { IChapterRecord } from '@/data/chapter/chapter.types';
@@ -70,10 +71,7 @@ function EmptyChapters() {
         Paste or drop a PGN with your repertoire. Every line becomes a drill you replay from memory,
         move by move.
       </p>
-      {/* TODO: open the Import PGN dialog once it is built. */}
-      <Button icon={PlusIcon} disabled>
-        Add chapter
-      </Button>
+      <ImportChapterDialog trigger={<Button icon={PlusIcon}>Add chapter</Button>} />
       <ol className="mt-4 flex flex-wrap justify-center gap-x-10 gap-y-3 text-body text-muted">
         <li>
           <strong className="text-text">1.</strong> Import a PGN
@@ -162,10 +160,7 @@ function HomePage() {
                 </Button>
               }
             />
-            {/* TODO: open the Import PGN dialog once it is built. */}
-            <Button icon={PlusIcon} disabled>
-              Add chapter
-            </Button>
+            <ImportChapterDialog trigger={<Button icon={PlusIcon}>Add chapter</Button>} />
           </div>
         )}
       </div>

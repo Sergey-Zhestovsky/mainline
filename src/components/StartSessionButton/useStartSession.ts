@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { pgnParser } from '@/core/pgn/pgn-parser';
 import type {
   ESessionOrder,
   ESessionType,
@@ -7,7 +8,6 @@ import type {
   ISessionChapter,
 } from '@/core/training/types';
 import type { IChapterRecord } from '@/data/chapter/chapter.types';
-import { pgnParser } from '@/data/pgn/pgn-parser';
 import { sessionRepository } from '@/data/repositories';
 import type { ISavedSessionProgress } from '@/data/session/session.types';
 import { useTrainingSession } from '@/hooks/useTrainingSession';

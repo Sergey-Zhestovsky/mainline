@@ -1,4 +1,4 @@
-import type { IPgnWorkerRequest, IPgnWorkerResponse, TPgnResult } from '@/core/pgn/types';
+import type { IPgnWorkerRequest, IPgnWorkerResponse, TPgnResult } from './types';
 
 /** A parse waiting for the worker's answer. */
 interface IPendingParse {
@@ -21,7 +21,7 @@ export class PgnParser {
     if (typeof Worker === 'undefined') return null;
 
     try {
-      const worker = new Worker(new URL('../../core/pgn/pgn.worker.ts', import.meta.url), {
+      const worker = new Worker(new URL('./pgn.worker.ts', import.meta.url), {
         type: 'module',
       });
 
@@ -68,7 +68,7 @@ export class PgnParser {
     this.start();
 
     if (!this.worker) {
-      const { parsePgn } = await import('@/core/pgn/pgn');
+      const { parsePgn } = await import('./pgn');
       return parsePgn(pgn);
     }
 

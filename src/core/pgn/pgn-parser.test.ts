@@ -1,10 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { IPgnWorkerRequest, TPgnResult } from '@/core/pgn/types';
-
 import { PgnParser } from './pgn-parser';
+import type { IPgnWorkerRequest, TPgnResult } from './types';
 
-const RESULT: TPgnResult = { ok: true, drills: [] };
+const RESULT: TPgnResult = { ok: true, drills: [], name: null };
 
 /** Stands in for a web worker: records what it is sent and answers when told to. */
 class FakeWorker extends EventTarget {

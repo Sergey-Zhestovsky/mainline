@@ -73,7 +73,15 @@ export interface IPgnError {
   move?: string;
 }
 
-export type TPgnResult = { ok: true; drills: IDrill[] } | { ok: false; error: IPgnError };
+/** A PGN read without errors. */
+export interface IPgnContent {
+  ok: true;
+  drills: IDrill[];
+  /** The name the headers suggest for the chapter: [Opening], else [Event]; null if neither. */
+  name: string | null;
+}
+
+export type TPgnResult = IPgnContent | { ok: false; error: IPgnError };
 
 export interface IPgnWorkerRequest {
   id: number;

@@ -132,4 +132,26 @@ describe('parsePgn', () => {
       expect(parsePgn(spread)).toEqual(parsePgn(oneBlock));
     });
   });
+
+  describe('suggested name', () => {
+    it.each([
+      [
+        'the [Opening] header first',
+        '[Event "Club game"]\n[Opening "Sicilian Najdorf"]',
+        'Sicilian Najdorf',
+      ],
+      [
+        'the [Event] header without an opening',
+        '[Event " Najdorf repertoire "]',
+        'Najdorf repertoire',
+      ],
+      ['an [Event] after an unknown opening', '[Event "Najdorf"]\n[Opening "?"]', 'Najdorf'],
+      ['null when both are unknown', '[Event "?"]\n[Opening ""]', null],
+      ['null without headers', '', null],
+    ])('reads %s', (_, headers, name) => {
+      const result = parsePgn(`${headers}\n\n1. e4 c5 *`);
+
+      expect(result.ok && result.name).toBe(name);
+    });
+  });
 });
