@@ -252,6 +252,51 @@ test.describe('Chapter list', () => {
     });
   });
 
+  test.describe('with many chapters', () => {
+    /** 200 one-line chapters, numbered so name order is easy to check. */
+    const MANY: IBackupChapter[] = Array.from({ length: 200 }, (_, index) => ({
+      name: `Chapter ${String(index + 1).padStart(3, '0')}`,
+      side: 'white',
+      pgn: PGN.oneLine,
+    }));
+
+    test.beforeEach(async ({ home }) => {
+      await home.goto();
+      await restoreBackup(home, { chapters: MANY });
+      await home.sortBy('Name A–Z');
+    });
+
+    test('renders only the table rows near the screen, and the rest on scroll', async ({
+      home,
+      page,
+    }) => {
+      await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '201');
+      await expect(home.rowNames.first()).toHaveText('Chapter 001');
+      expect(await home.rowNames.count()).toBeLessThan(60);
+
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+
+      await expect(home.rowNames.last()).toHaveText('Chapter 200');
+      await expect(home.rowNames.first()).not.toHaveText('Chapter 001');
+    });
+
+    test('renders only the cards near the screen, and the rest on scroll', async ({
+      home,
+      page,
+    }) => {
+      await home.viewOption('Card view').click();
+
+      await expect(home.cards.first()).toHaveAttribute('aria-posinset', '1');
+      await expect(home.cards.first()).toHaveAttribute('aria-setsize', '200');
+      expect(await home.cards.count()).toBeLessThan(40);
+
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+
+      await expect(home.cards.last()).toHaveAttribute('aria-posinset', '200');
+      await expect(home.card('Chapter 200')).toBeVisible();
+    });
+  });
+
   test.describe('with chapters of one side', () => {
     test('says nothing matches a side with no chapters', async ({ home }) => {
       await home.goto();

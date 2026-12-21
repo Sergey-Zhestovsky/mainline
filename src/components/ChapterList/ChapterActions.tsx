@@ -1,3 +1,5 @@
+import { memo } from 'react';
+
 import { StartSessionTrigger } from '@/components/StartSession/StartSessionTrigger';
 import { ESessionType } from '@/core/training/types';
 import type { IChapterRecord } from '@/data/chapter/chapter.types';
@@ -15,7 +17,7 @@ export interface IChapterActionsProps {
 }
 
 /** Shows a chapter's Train and Learn buttons and its ⋯ button, on a table row or a card. */
-export function ChapterActions({ chapter, menuHandle }: IChapterActionsProps) {
+function ChapterActions({ chapter, menuHandle }: IChapterActionsProps) {
   return (
     <div className="inline-flex items-center gap-1">
       <StartSessionTrigger
@@ -54,6 +56,8 @@ export function ChapterActions({ chapter, menuHandle }: IChapterActionsProps) {
     </div>
   );
 }
+
+export const MemoChapterActions = memo(ChapterActions);
 
 export interface IChapterMenuProps {
   /** Ties the menu to the ⋯ buttons that open it. */

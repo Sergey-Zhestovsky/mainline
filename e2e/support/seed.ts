@@ -127,7 +127,10 @@ export const restoreBackup = async (home: HomePage, input: IBackupInput) => {
   await expect(restored.or(replace)).toBeVisible();
 
   if (await replace.isVisible()) await replace.click();
-  await expect(home.rowNames).toHaveCount(input.chapters.length);
+  // Home renders only the rows near the screen, so the count line says when every chapter is in.
+  const count = input.chapters.length;
+  if (count === 0) await expect(home.rowNames).toHaveCount(0);
+  else await expect(home.countLine).toHaveText(new RegExp(`^${count} chapters? · `));
 
   // Closed, so the test's own toasts are the only ones on screen. The button is hidden from
   // assistive tech, which reaches the toast by keyboard instead.

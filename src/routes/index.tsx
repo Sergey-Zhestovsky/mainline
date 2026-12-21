@@ -1,5 +1,5 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router';
-import { type ReactNode, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useMemo, useRef, useState } from 'react';
 import * as v from 'valibot';
 
 import {
@@ -192,7 +192,7 @@ function HomePage() {
     void navigate({ search: (previous) => ({ ...previous, ...patch }), replace });
   };
 
-  const setSelected = (ids: Iterable<string>, isSelected: boolean) => {
+  const setSelected = useCallback((ids: Iterable<string>, isSelected: boolean) => {
     setSelectedIds((current) => {
       const next = new Set(current);
 
@@ -203,7 +203,13 @@ function HomePage() {
 
       return next;
     });
-  };
+  }, []);
+
+  // Keeps its identity, so checking one chapter re-renders only its own row or card.
+  const selectChapter = useCallback(
+    (chapter: IChapterRecord, isSelected: boolean) => setSelected([chapter.id], isSelected),
+    [setSelected],
+  );
 
   const exportChapter = (chapter: IChapterRecord) => {
     downloadFile(`${toFileName(chapter.name)}.pgn`, chapter.pgn, 'application/x-chess-pgn');
@@ -318,7 +324,7 @@ function HomePage() {
                 <ChapterList
                   chapters={shownChapters}
                   selectedIds={selectedIds}
-                  onSelectChange={(chapter, isSelected) => setSelected([chapter.id], isSelected)}
+                  onSelectChange={selectChapter}
                   onExport={exportChapter}
                   onDelete={(chapter) => {
                     setDeleting(chapter);
