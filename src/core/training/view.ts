@@ -73,14 +73,18 @@ export interface ISessionProgress {
   maxMoveCount: number;
 }
 
-/** The author's comment on a move, with the move it belongs to, for a line such as "White · 6.Be3". */
-export interface IMoveComment {
+/** One move with its number, for text such as "6...e5". */
+export interface IMoveView {
   /** The side that played the move. */
   side: ESide;
   /** The move's number, as in the move list. */
   moveNumber: number;
   /** The move as written in the move list, such as "Be3". */
   san: string;
+}
+
+/** The author's comment on a move, with the move it belongs to, for a line such as "White · 6.Be3". */
+export interface IMoveComment extends IMoveView {
   /** The comment itself. */
   text: string;
 }
@@ -148,6 +152,27 @@ export const buildBoardView = (attempt: IAttempt): IBoardView => {
     result: result,
     check: position.isCheck() ? convertColorToSide(position.turn) : null,
     hint: buildHintView(attempt, position),
+  };
+};
+
+/**
+ * Names the move the board shows last: the wrong move while it is on the board, otherwise the last
+ * move played. Returns null before the first move.
+ */
+export const buildLastMoveView = (attempt: IAttempt): IMoveView | null => {
+  const wrongMove = attempt.phase === EAttemptPhase.Wrong ? attempt.wrongMove : null;
+  const uci = wrongMove ?? attempt.played.at(-1);
+  const move = uci ? parseUci(uci) : undefined;
+  if (!move) return null;
+
+  const start = createPosition(attempt.startFen);
+  const before = wrongMove ? attempt.played : attempt.played.slice(0, -1);
+  const position = playUcis(start, before);
+
+  return {
+    side: convertColorToSide(position.turn),
+    moveNumber: getMoveNumber(start, before.length),
+    san: makeSan(position, normalizeMove(position, move)),
   };
 };
 

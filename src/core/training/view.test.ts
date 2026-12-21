@@ -16,6 +16,7 @@ import {
 import {
   buildBoardView,
   buildHintView,
+  buildLastMoveView,
   buildSessionProgress,
   EMoveResult,
   findMoveComments,
@@ -429,6 +430,30 @@ describe('board view', () => {
 
       const afterReply = play(learning, move('e2e4'), reply());
       expect(findMoveComments(afterReply).map((comment) => comment.san)).toEqual(['e4', 'e5']);
+    });
+  });
+
+  describe('buildLastMoveView', () => {
+    /** Names the last move of a session's current attempt. */
+    const lastMoveOf = (session: ISession) => buildLastMoveView(session.currentAttempt!);
+
+    it('names nothing before the first move', () => {
+      expect(lastMoveOf(startDrills(ITALIAN, ETargetSide.White))).toBeNull();
+    });
+
+    it('names the last move played, with its number and side', () => {
+      const session = play(startDrills(ITALIAN, ETargetSide.White), move('e2e4'), reply());
+      expect(lastMoveOf(session)).toEqual({ side: ESide.Black, moveNumber: 1, san: 'e5' });
+    });
+
+    it('names castling as the move list writes it', () => {
+      const session = play(beforeCastling(), move('e1g1'));
+      expect(lastMoveOf(session)).toEqual({ side: ESide.White, moveNumber: 4, san: 'O-O' });
+    });
+
+    it('names the wrong move while it is on the board', () => {
+      const session = play(startDrills(ITALIAN, ETargetSide.White), move('d2d4'));
+      expect(lastMoveOf(session)).toEqual({ side: ESide.White, moveNumber: 1, san: 'd4' });
     });
   });
 });
