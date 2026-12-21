@@ -1,17 +1,16 @@
+import { Link } from '@tanstack/react-router';
 import { useId, useRef, useState, type ReactElement } from 'react';
-import * as v from 'valibot';
 
 import { describeDrillEnd } from '@/core/pgn/notation';
 import { pgnParser } from '@/core/pgn/pgn-parser';
 import type { IDrill } from '@/core/pgn/types';
 import { ETargetSide } from '@/core/training/types';
-import { CHAPTER_NAME_MAX_GRAPHEMES, chapterNameSchema } from '@/data/chapter/chapter-name';
 import { ERepositoryErrorCode, RepositoryError } from '@/data/errors';
+import { useChapterNameCheck } from '@/hooks/useChapterNameCheck';
 import { useChapters } from '@/hooks/useChapters';
-import { useIsChapterNameTaken } from '@/hooks/useIsChapterNameTaken';
 import { Alert } from '@/ui/Alert/Alert';
 import { Button } from '@/ui/Button/Button';
-import { RetryIcon, WarningIcon } from '@/ui/icons/icons';
+import { ExternalLinkIcon, RetryIcon, WarningIcon } from '@/ui/icons/icons';
 import { Modal, ModalClose } from '@/ui/Modal/Modal';
 import { SegmentedControl } from '@/ui/SegmentedControl/SegmentedControl';
 import { TextField } from '@/ui/TextField/TextField';
@@ -68,27 +67,6 @@ const buildPgnErrorStep = (problem: string): TImportStep => {
   return { kind: 'error', message: `${problem} Fix the text and try again.` };
 };
 
-/** Explains why a chapter name can't be saved. Returns null when it can, or when it is empty. */
-const describeNameIssue = (name: string, isTaken: boolean | undefined) => {
-  if (isTaken) return 'Name already exists. Pick another name.';
-
-  const issue = v.safeParse(chapterNameSchema, name).issues?.[0];
-
-  switch (issue?.type) {
-    case 'max_graphemes': {
-      return `Name is too long. Use at most ${CHAPTER_NAME_MAX_GRAPHEMES} characters.`;
-    }
-
-    case 'regex': {
-      return 'Name must be one line of text.';
-    }
-
-    default: {
-      return null;
-    }
-  }
-};
-
 /** Converts a failed save into the error the dialog shows. */
 const describeSaveError = (error: unknown): ISaveError => {
   if (error instanceof RepositoryError && error.code === ERepositoryErrorCode.StorageFull) {
@@ -113,14 +91,26 @@ function DuplicatesAlert({ duplicates }: IDuplicatesAlertProps) {
   return (
     <Alert tone="warning" icon={WarningIcon} title="Possible duplicates">
       <p className="m-0 mb-4">You can still save. Matching lines stay in both chapters.</p>
-      {/* TODO: link each chapter to its Chapter page once it is built. */}
       <ul className="m-0 flex list-none flex-col gap-3 p-0 text-body">
         {duplicates.map(({ chapter, overlap }) => (
-          <li key={chapter.id} className="flex min-w-0 flex-col gap-0.5">
-            <strong title={chapter.name} className="truncate font-semibold text-text">
-              {chapter.name}
-            </strong>
-            <span>{formatOverlap(overlap)} of lines already saved</span>
+          <li key={chapter.id} className="flex min-w-0 items-start gap-8">
+            <span className="flex min-w-0 flex-auto flex-col">
+              <strong title={chapter.name} className="truncate font-semibold text-text">
+                {chapter.name}
+              </strong>
+              <span className="text-muted">{formatOverlap(overlap)} of lines already saved</span>
+            </span>
+            <Link
+              to="/chapters/$chapterId"
+              params={{ chapterId: chapter.id }}
+              target="_blank"
+              rel="noopener"
+              className="inline-flex flex-none items-center gap-1 rounded-sm text-title-sm text-text underline hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link"
+            >
+              View chapter
+              <span className="sr-only"> {chapter.name} (opens in a new tab)</span>
+              <ExternalLinkIcon size={14} className="flex-none" />
+            </Link>
           </li>
         ))}
       </ul>
@@ -184,9 +174,8 @@ export function ImportChapterDialog({ trigger }: IImportChapterDialogProps) {
   // The read in progress, so one that finishes after the dialog closed and reopened is ignored.
   const readRef = useRef<Promise<IReadOutcome> | null>(null);
 
-  const isNameTaken = useIsChapterNameTaken(name);
-  const nameIssue = describeNameIssue(name, isNameTaken);
-  const canSave = name.trim() !== '' && isNameTaken === false && !nameIssue && !isSaving;
+  const nameCheck = useChapterNameCheck(name);
+  const canSave = nameCheck.isValid && !isSaving;
 
   const reset = () => {
     readRef.current = null;
@@ -348,7 +337,7 @@ export function ImportChapterDialog({ trigger }: IImportChapterDialogProps) {
             required
             value={name}
             onValueChange={setName}
-            error={nameIssue}
+            error={nameCheck.issue}
           />
 
           <div className="flex flex-col gap-2">

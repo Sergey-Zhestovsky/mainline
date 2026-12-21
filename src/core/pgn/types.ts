@@ -20,6 +20,14 @@ export interface IShape {
   readonly color: EShapeColor;
 }
 
+/** A position to show as a small picture, such as the end of a line. */
+export interface IBoardPreview {
+  /** Where the pieces stand: the first field of a FEN, such as "rnbqkbnr/pppppppp/8/…". */
+  fen: string;
+  /** The squares the last move went from and to, such as ["g1", "f3"]. Null before any move. */
+  lastMove: [string, string] | null;
+}
+
 /** One move of a drill, with its annotations. */
 export interface IPly {
   /** The move as written in the move list, such as "Nf3". */

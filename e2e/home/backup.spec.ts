@@ -247,6 +247,7 @@ test.describe('Backup', () => {
           pgn: PGN.oneLine,
           drillCount: 1,
           lineKeys: [],
+          preview: { fen: '8/8/8/8/8/8/8/8', lastMove: null },
           createdAt: Date.now(),
           updatedAt: Date.now(),
         });

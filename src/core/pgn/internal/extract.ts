@@ -1,5 +1,5 @@
-import { Chess, type Position } from 'chessops/chess';
-import { makeFen, parseFen } from 'chessops/fen';
+import type { Position } from 'chessops/chess';
+import { makeFen } from 'chessops/fen';
 import type { ChildNode, Game, PgnNodeData } from 'chessops/pgn';
 import { makeSanAndPlay, parseSan } from 'chessops/san';
 import { isNormal } from 'chessops/types';
@@ -9,6 +9,7 @@ import { convertColorToSide, formatUci } from '@/core/chess/chess';
 import { EPgnErrorCode, type IDrill, type IPgnError, type IPly, type TPgnResult } from '../types';
 import { cleanNags, readComment } from './annotations';
 import { extendLineKey, finishLineKey, startLineKey, type TLineKeyState } from './line-key';
+import { createStartPosition } from './utils';
 
 /**
  * The moves played so far, by UCI. A move written twice from one position ("1.e4 (1.e4) e5")
@@ -36,21 +37,6 @@ interface IFrame {
 const INVALID_FEN: IPgnError = {
   code: EPgnErrorCode.InvalidFen,
   message: 'The [FEN] header is not a valid position.',
-};
-
-/**
- * Sets up the start position from the [FEN] header. Uses the standard position when there is no
- * header or [SetUp "0"] turns it off. Returns null when the FEN is not a valid position.
- */
-const createStartPosition = (headers: Map<string, string>): Position | null => {
-  const fen = headers.get('FEN')?.trim();
-  if (!fen || headers.get('SetUp')?.trim() === '0') return Chess.default();
-
-  const setup = parseFen(fen);
-  if (setup.isErr) return null;
-
-  const position = Chess.fromSetup(setup.value);
-  return position.isOk ? position.value : null;
 };
 
 /** Writes a move with its move number: "14.Nf3" for White, "14...Nf6" for Black. */

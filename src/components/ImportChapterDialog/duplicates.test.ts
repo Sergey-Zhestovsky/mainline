@@ -15,6 +15,7 @@ const createChapter = (name: string, lineKeys: string[]): IChapterRecord => {
     pgn: '',
     drillCount: lineKeys.length,
     lineKeys,
+    preview: { fen: '8/8/8/8/8/8/8/8', lastMove: null },
     createdAt: 0,
     updatedAt: 0,
   };

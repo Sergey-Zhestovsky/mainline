@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -7,7 +7,8 @@ import type { IChapterRecord } from '@/data/chapter/chapter.types';
 import { devicePrefsRepository } from '@/data/repositories';
 import { Button } from '@/ui/Button/Button';
 
-import { StartSessionButton } from './StartSessionButton';
+import { StartSessionProvider } from './StartSessionProvider';
+import { StartSessionTrigger } from './StartSessionTrigger';
 import type { IUseStartSessionResult } from './useStartSession';
 
 const startSession: IUseStartSessionResult = {
@@ -21,29 +22,36 @@ vi.mock('./useStartSession', () => ({
   useStartSession: () => startSession,
 }));
 
-/** Builds a chapter row with the side and drill count the button reads. */
-const createChapter = (side: ETargetSide, drillCount: number): IChapterRecord => {
+/** Builds a chapter row with the side and drill count the trigger reads. */
+const createChapter = (
+  side: ETargetSide,
+  drillCount: number,
+  name = 'Italian Game',
+): IChapterRecord => {
   return {
-    id: 'c1',
-    name: 'Italian Game',
-    nameKey: 'italian game',
+    id: name,
+    name,
+    nameKey: name.toLowerCase(),
     side,
     pgn: '',
     drillCount,
     lineKeys: [],
+    preview: { fen: '8/8/8/8/8/8/8/8', lastMove: null },
     createdAt: 0,
     updatedAt: 0,
   };
 };
 
-/** Renders a Train button for the chapter. */
+/** Renders a Train button for the chapter, as a page would. */
 const renderTrain = (chapter: IChapterRecord, trigger = <Button>Train</Button>) => {
   return render(
-    <StartSessionButton type={ESessionType.Train} chapters={[chapter]} trigger={trigger} />,
+    <StartSessionProvider>
+      <StartSessionTrigger type={ESessionType.Train} chapters={[chapter]} trigger={trigger} />
+    </StartSessionProvider>,
   );
 };
 
-describe('StartSessionButton', () => {
+describe('StartSessionProvider', () => {
   beforeEach(() => {
     vi.mocked(startSession.requestStart).mockClear();
     startSession.pendingStart = null;
@@ -101,14 +109,59 @@ describe('StartSessionButton', () => {
     const trigger = screen.getByRole('button', { name: 'Train' });
 
     rerender(
-      <StartSessionButton
-        type={ESessionType.Train}
-        chapters={[createChapter(ETargetSide.Both, 5)]}
-        trigger={<Button>Train</Button>}
-      />,
+      <StartSessionProvider>
+        <StartSessionTrigger
+          type={ESessionType.Train}
+          chapters={[createChapter(ETargetSide.Both, 5)]}
+          trigger={<Button>Train</Button>}
+        />
+      </StartSessionProvider>,
     );
 
     expect(screen.getByRole('button', { name: 'Train' })).toBe(trigger);
+  });
+
+  it('serves every trigger with one dropdown, for the chapter of the one pressed', async () => {
+    const italian = createChapter(ETargetSide.White, 5);
+    const sicilian = createChapter(ETargetSide.White, 3, 'Sicilian');
+    render(
+      <StartSessionProvider>
+        <StartSessionTrigger
+          type={ESessionType.Train}
+          chapters={[italian]}
+          trigger={<Button>Train Italian</Button>}
+        />
+        <StartSessionTrigger
+          type={ESessionType.Learn}
+          chapters={[sicilian]}
+          trigger={<Button>Learn Sicilian</Button>}
+        />
+      </StartSessionProvider>,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Learn Sicilian' }));
+    expect(await screen.findAllByRole('dialog', { name: 'Start a session' })).toHaveLength(1);
+    await userEvent.click(screen.getByRole('button', { name: 'Start' }));
+
+    expect(startSession.requestStart).toHaveBeenCalledWith(
+      expect.objectContaining({ type: ESessionType.Learn, chapters: [sicilian] }),
+    );
+  });
+
+  it('asks for the side afresh each time it opens', async () => {
+    renderTrain(createChapter(ETargetSide.Both, 1));
+    const train = screen.getByRole('button', { name: 'Train' });
+
+    await userEvent.click(train);
+    await userEvent.click(await screen.findByRole('button', { name: 'Black' }));
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await userEvent.click(train);
+    await userEvent.click(await screen.findByRole('button', { name: 'Start' }));
+
+    expect(startSession.requestStart).toHaveBeenCalledWith(
+      expect.objectContaining({ sidePick: ETargetSide.Both }),
+    );
   });
 
   it('warns before a saved session is discarded', async () => {

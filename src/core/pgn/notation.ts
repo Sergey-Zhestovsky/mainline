@@ -49,6 +49,9 @@ const formatPlies = (plies: readonly INumberedPly[]) => {
     .join(' ');
 };
 
+/** Writes all of a drill's moves with their numbers, such as "1.e4 c5 2.Nf3". */
+export const formatDrillMoves = (drill: IDrill) => formatPlies(numberPlies(drill));
+
 /**
  * Describes the end of a drill: its last numbered moves, both plies of each, and how many moves
  * it has. With 2 shown moves, a drill that ends "7.a3 a6 8.f3 Be7 9.Qd2" gives "8.f3 Be7 9.Qd2".

@@ -12,6 +12,12 @@
    the focus, so the browser drops :active before the press shows. */
 @custom-variant pressed (&:is(:active, [data-popup-open]));
 
+:root {
+  /* The app header's height. Sticky parts of a page sit below it. The header measures itself and
+     updates this; the value here is its one-line height, for the first paint. */
+  --header-height: 74px;
+}
+
 :root,
 [data-theme='dark'] {
   /* Surfaces */

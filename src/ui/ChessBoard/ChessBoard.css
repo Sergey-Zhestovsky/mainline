@@ -193,59 +193,59 @@
 /* ---------- Pieces ---------- */
 
 .mn-board .cg-wrap piece.king.white {
-  background-image: url('./pieces/wK.svg');
+  background-image: url('../chess-pieces/wK.svg');
 }
 
 .mn-board .cg-wrap piece.queen.white,
 .mn-board-promotion-piece.queen.white {
-  background-image: url('./pieces/wQ.svg');
+  background-image: url('../chess-pieces/wQ.svg');
 }
 
 .mn-board .cg-wrap piece.rook.white,
 .mn-board-promotion-piece.rook.white {
-  background-image: url('./pieces/wR.svg');
+  background-image: url('../chess-pieces/wR.svg');
 }
 
 .mn-board .cg-wrap piece.bishop.white,
 .mn-board-promotion-piece.bishop.white {
-  background-image: url('./pieces/wB.svg');
+  background-image: url('../chess-pieces/wB.svg');
 }
 
 .mn-board .cg-wrap piece.knight.white,
 .mn-board-promotion-piece.knight.white {
-  background-image: url('./pieces/wN.svg');
+  background-image: url('../chess-pieces/wN.svg');
 }
 
 .mn-board .cg-wrap piece.pawn.white {
-  background-image: url('./pieces/wP.svg');
+  background-image: url('../chess-pieces/wP.svg');
 }
 
 .mn-board .cg-wrap piece.king.black {
-  background-image: url('./pieces/bK.svg');
+  background-image: url('../chess-pieces/bK.svg');
 }
 
 .mn-board .cg-wrap piece.queen.black,
 .mn-board-promotion-piece.queen.black {
-  background-image: url('./pieces/bQ.svg');
+  background-image: url('../chess-pieces/bQ.svg');
 }
 
 .mn-board .cg-wrap piece.rook.black,
 .mn-board-promotion-piece.rook.black {
-  background-image: url('./pieces/bR.svg');
+  background-image: url('../chess-pieces/bR.svg');
 }
 
 .mn-board .cg-wrap piece.bishop.black,
 .mn-board-promotion-piece.bishop.black {
-  background-image: url('./pieces/bB.svg');
+  background-image: url('../chess-pieces/bB.svg');
 }
 
 .mn-board .cg-wrap piece.knight.black,
 .mn-board-promotion-piece.knight.black {
-  background-image: url('./pieces/bN.svg');
+  background-image: url('../chess-pieces/bN.svg');
 }
 
 .mn-board .cg-wrap piece.pawn.black {
-  background-image: url('./pieces/bP.svg');
+  background-image: url('../chess-pieces/bP.svg');
 }
 
 /* ---------- Coordinates, centered in the frame ---------- */

@@ -1,4 +1,7 @@
-import { StartSessionButton } from '@/components/StartSessionButton/StartSessionButton';
+import { Link, useSearch } from '@tanstack/react-router';
+import { useState } from 'react';
+
+import { StartSessionTrigger } from '@/components/StartSession/StartSessionTrigger';
 import { ESessionType } from '@/core/training/types';
 import type { IChapterRecord } from '@/data/chapter/chapter.types';
 import { Button } from '@/ui/Button/Button';
@@ -6,7 +9,8 @@ import { Card } from '@/ui/Card/Card';
 import { Checkbox } from '@/ui/Checkbox/Checkbox';
 import { IconButton } from '@/ui/IconButton/IconButton';
 import { FileIcon, GraduationCapIcon, MoreIcon, PlayIcon, TrashIcon } from '@/ui/icons/icons';
-import { Menu, MenuItem } from '@/ui/Menu/Menu';
+import { Menu, MenuItem, MenuTrigger } from '@/ui/Menu/Menu';
+import { createMenuHandle } from '@/ui/Menu/Menu.handle';
 import { SideChip } from '@/ui/SideChip/SideChip';
 import { cn } from '@/utils/cn';
 
@@ -30,7 +34,7 @@ const headerClasses = `text-caption text-muted`;
 
 /**
  * Lists the chapters in a table. Each row shows a checkbox, name, target side, drill count and
- * date added, with Train, Learn and a menu of more actions.
+ * date added, with Train, Learn and a menu of more actions. The name opens the Chapter page.
  */
 export function ChapterTable({
   chapters,
@@ -39,6 +43,11 @@ export function ChapterTable({
   onExport,
   onDelete,
 }: IChapterTableProps) {
+  // Carried to the Chapter page, so its back link returns to the same list.
+  const homeSearch = useSearch({ from: '/' });
+  // One menu serves every row, so a long list mounts no menu of its own per chapter.
+  const [menuHandle] = useState(() => createMenuHandle<IChapterRecord>());
+
   return (
     <Card flush className="overflow-x-auto">
       <table className="w-full min-w-190 table-fixed border-separate border-spacing-0">
@@ -75,9 +84,15 @@ export function ChapterTable({
                 />
               </td>
               <th scope="row" className={cn(cellClasses, 'font-normal')}>
-                <span title={chapter.name} className="block truncate font-serif text-lead">
+                <Link
+                  to="/chapters/$chapterId"
+                  params={{ chapterId: chapter.id }}
+                  state={{ homeSearch }}
+                  title={chapter.name}
+                  className="block truncate rounded-sm font-serif text-lead text-text no-underline decoration-1 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link"
+                >
                   {chapter.name}
-                </span>
+                </Link>
               </th>
               <td className={cellClasses}>
                 <SideChip side={chapter.side} />
@@ -90,7 +105,7 @@ export function ChapterTable({
               </td>
               <td className={cn(cellClasses, 'text-right')}>
                 <div className="inline-flex items-center gap-1">
-                  <StartSessionButton
+                  <StartSessionTrigger
                     type={ESessionType.Train}
                     chapters={[chapter]}
                     trigger={
@@ -104,7 +119,7 @@ export function ChapterTable({
                       </Button>
                     }
                   />
-                  <StartSessionButton
+                  <StartSessionTrigger
                     type={ESessionType.Learn}
                     chapters={[chapter]}
                     trigger={
@@ -118,24 +133,35 @@ export function ChapterTable({
                       </Button>
                     }
                   />
-                  <Menu
+                  <MenuTrigger
+                    handle={menuHandle}
+                    payload={chapter}
                     trigger={
                       <IconButton icon={MoreIcon} aria-label={`More actions for ${chapter.name}`} />
                     }
-                  >
-                    <MenuItem icon={FileIcon} onClick={() => onExport(chapter)}>
-                      Export PGN
-                    </MenuItem>
-                    <MenuItem icon={TrashIcon} danger onClick={() => onDelete(chapter)}>
-                      Delete chapter…
-                    </MenuItem>
-                  </Menu>
+                  />
                 </div>
               </td>
             </tr>
           ))}
         </tbody>
       </table>
+
+      <Menu handle={menuHandle}>
+        {(chapter) => {
+          if (!chapter) return null;
+          return (
+            <>
+              <MenuItem icon={FileIcon} onClick={() => onExport(chapter)}>
+                Export PGN
+              </MenuItem>
+              <MenuItem icon={TrashIcon} danger onClick={() => onDelete(chapter)}>
+                Delete chapter…
+              </MenuItem>
+            </>
+          );
+        }}
+      </Menu>
     </Card>
   );
 }

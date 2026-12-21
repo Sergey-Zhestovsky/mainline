@@ -1,5 +1,6 @@
 import { createRouter } from '@tanstack/react-router';
 
+import type { IChapterListQuery } from '@/components/ChapterTable/chapter-list';
 import { PassErrorUp } from '@/components/ErrorPage/PassErrorUp';
 
 import { routeTree } from './routeTree.gen';
@@ -21,5 +22,10 @@ declare module '@tanstack/react-router' {
   interface HistoryState {
     /** The page End and Finish go back to. Set when a session starts. */
     returnTo?: string;
+    /**
+     * Home's search, side filter and sort when a chapter was opened from it, so the Chapter page
+     * can go back to the same list.
+     */
+    homeSearch?: Partial<IChapterListQuery>;
   }
 }
