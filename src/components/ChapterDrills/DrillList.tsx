@@ -8,7 +8,8 @@ import { Button } from '@/ui/Button/Button';
 import { Checkbox } from '@/ui/Checkbox/Checkbox';
 import { IconButton } from '@/ui/IconButton/IconButton';
 import { FileIcon, GraduationCapIcon, MoreIcon, PlayIcon, TrashIcon } from '@/ui/icons/icons';
-import { Menu, MenuItem } from '@/ui/Menu/Menu';
+import { Menu, MenuItem, MenuTrigger } from '@/ui/Menu/Menu';
+import { createMenuHandle, type TMenuHandle } from '@/ui/Menu/Menu.handle';
 import { cn } from '@/utils/cn';
 import { formatCount } from '@/utils/format-count';
 
@@ -43,16 +44,12 @@ interface IDrillRowActionsProps {
   chapter: IChapterRecord;
   /** The drill the actions act on. */
   row: IDrillRow;
-  /** False for a chapter's last drill, which can't be deleted. */
-  canDelete: boolean;
-  /** Called by Export PGN in the drill's menu. */
-  onExport: (row: IDrillRow) => void;
-  /** Called by Delete in the drill's menu. The caller asks to confirm. */
-  onDelete: (row: IDrillRow) => void;
+  /** Opens the list's menu with Export PGN and Delete for the drill. */
+  menuHandle: TMenuHandle<IDrillRow>;
 }
 
-/** Shows a drill's Train and Learn buttons and its menu with Export PGN and Delete. */
-function DrillRowActions({ chapter, row, canDelete, onExport, onDelete }: IDrillRowActionsProps) {
+/** Shows a drill's Train and Learn buttons and the button that opens its menu. */
+function DrillRowActions({ chapter, row, menuHandle }: IDrillRowActionsProps) {
   const drillKeys = [row.drill.key];
 
   return (
@@ -82,14 +79,11 @@ function DrillRowActions({ chapter, row, canDelete, onExport, onDelete }: IDrill
           </Button>
         }
       />
-      <Menu trigger={<IconButton icon={MoreIcon} aria-label={`More actions for ${row.name}`} />}>
-        <MenuItem icon={FileIcon} onClick={() => onExport(row)}>
-          Export PGN
-        </MenuItem>
-        <MenuItem icon={TrashIcon} danger disabled={!canDelete} onClick={() => onDelete(row)}>
-          Delete drill…
-        </MenuItem>
-      </Menu>
+      <MenuTrigger
+        handle={menuHandle}
+        payload={row}
+        trigger={<IconButton icon={MoreIcon} aria-label={`More actions for ${row.name}`} />}
+      />
     </div>
   );
 }
@@ -180,6 +174,8 @@ export function DrillList({
   // The drill the user last focused or pressed. Its row stays rendered after it scrolls away.
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const activeIndex = rows.findIndex((row) => row.drill.key === activeKey);
+  // One menu serves every row, so a row mounts no menu of its own.
+  const [menuHandle] = useState(() => createMenuHandle<IDrillRow>());
 
   // Measured again when the page's layout changes, such as when the title wraps.
   useLayoutEffect(() => {
@@ -193,8 +189,8 @@ export function DrillList({
     return () => observer.disconnect();
   }, []);
 
-  // Keeps the active row rendered. Its dropdown, discard warning or menu may still be open, and
-  // it may hold focus. Unmounting it would close them or lose focus.
+  // Keeps the active row rendered. The start dropdown or the menu may be placed against its
+  // button, and it may hold focus. Unmounting it would lose them.
   const rangeExtractor = useCallback(
     (range: Range) => {
       const indexes = defaultRangeExtractor(range);
@@ -222,33 +218,54 @@ export function DrillList({
   };
 
   return (
-    <ul
-      ref={listRef}
-      className="relative m-0 list-none p-0"
-      style={{ height: virtualizer.getTotalSize() }}
-      onFocus={(event) => markActiveRow(event.target)}
-      onPointerDown={(event) => markActiveRow(event.target)}
-    >
-      {virtualizer.getVirtualItems().map((item) => {
-        const row = rows[item.index]!;
+    <>
+      <ul
+        ref={listRef}
+        className="relative m-0 list-none p-0"
+        style={{ height: virtualizer.getTotalSize() }}
+        onFocus={(event) => markActiveRow(event.target)}
+        onPointerDown={(event) => markActiveRow(event.target)}
+      >
+        {virtualizer.getVirtualItems().map((item) => {
+          const row = rows[item.index]!;
 
-        return (
-          <MemoDrillRowItem
-            key={item.key}
-            ref={virtualizer.measureElement}
-            index={item.index}
-            setSize={rows.length}
-            offset={item.start - scrollMargin}
-            chapter={chapter}
-            row={row}
-            isSelected={selectedKeys.has(row.drill.key)}
-            canDelete={rows.length > 1}
-            onSelectChange={onSelectChange}
-            onExport={onExport}
-            onDelete={onDelete}
-          />
-        );
-      })}
-    </ul>
+          return (
+            <MemoDrillRowItem
+              key={item.key}
+              ref={virtualizer.measureElement}
+              index={item.index}
+              setSize={rows.length}
+              offset={item.start - scrollMargin}
+              chapter={chapter}
+              row={row}
+              isSelected={selectedKeys.has(row.drill.key)}
+              menuHandle={menuHandle}
+              onSelectChange={onSelectChange}
+            />
+          );
+        })}
+      </ul>
+
+      <Menu handle={menuHandle}>
+        {(row) =>
+          row && (
+            <>
+              <MenuItem icon={FileIcon} onClick={() => onExport(row)}>
+                Export PGN
+              </MenuItem>
+              {/* A chapter's last drill can't be deleted. */}
+              <MenuItem
+                icon={TrashIcon}
+                danger
+                disabled={rows.length < 2}
+                onClick={() => onDelete(row)}
+              >
+                Delete drill…
+              </MenuItem>
+            </>
+          )
+        }
+      </Menu>
+    </>
   );
 }
