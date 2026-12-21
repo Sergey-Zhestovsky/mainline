@@ -2,6 +2,7 @@ import { defaultRangeExtractor, type Range, useWindowVirtualizer } from '@tansta
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
 import type { IBoardPreview } from '@/core/pgn/types';
+import { readBoardOrientation } from '@/core/training/utils';
 import type { IChapterRecord } from '@/data/chapter/chapter.types';
 import { ChessBoardPreview } from '@/ui/ChessBoardPreview/ChessBoardPreview';
 import { FileIcon, TrashIcon } from '@/ui/icons/icons';
@@ -12,7 +13,6 @@ import { createTooltipHandle } from '@/ui/Tooltip/Tooltip.handle';
 
 import { MemoDrillRowItem } from './DrillRowItem';
 import type { IDrillRow } from './useDrillRows';
-import { readBoardOrientation } from './utils';
 
 export interface IDrillListProps {
   /** The chapter the drills belong to. Train and Learn start a session on it. */
@@ -136,7 +136,7 @@ export function DrillList({
             <ChessBoardPreview
               fen={end.fen}
               lastMove={end.lastMove}
-              orientation={readBoardOrientation(chapter)}
+              orientation={readBoardOrientation(chapter.side)}
               aria-label="Last position of the drill"
               size={240}
             />

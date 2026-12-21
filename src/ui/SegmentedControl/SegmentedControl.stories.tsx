@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import { GridIcon, TableIcon } from '@/ui/icons/icons';
+
 import { SegmentedControl } from './SegmentedControl';
 
 const coordinates = [
@@ -19,3 +21,13 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 export const Disabled: Story = { args: { disabled: true } };
+export const Icons: Story = {
+  args: {
+    'options': [
+      { 'value': 'table', 'icon': TableIcon, 'aria-label': 'Table view' },
+      { 'value': 'cards', 'icon': GridIcon, 'aria-label': 'Card view' },
+    ],
+    'defaultValue': 'table',
+    'aria-label': 'View',
+  },
+};

@@ -2,6 +2,7 @@ import { memo, type Ref } from 'react';
 
 import { buildBoardPreview } from '@/core/pgn/preview';
 import type { IBoardPreview, IDrill } from '@/core/pgn/types';
+import { readBoardOrientation } from '@/core/training/utils';
 import { Checkbox } from '@/ui/Checkbox/Checkbox';
 import { ChessBoardPreview } from '@/ui/ChessBoardPreview/ChessBoardPreview';
 import { TooltipTrigger } from '@/ui/Tooltip/Tooltip';
@@ -10,7 +11,6 @@ import { cn } from '@/utils/cn';
 import { formatCount } from '@/utils/format-count';
 
 import { type IDrillRowActionsProps, MemoDrillRowActions } from './DrillRowActions';
-import { readBoardOrientation } from './utils';
 
 /**
  * Where each drill ends, found when its row first shows. Rows of a long list that never show cost
@@ -96,7 +96,7 @@ function DrillRowItem({
         <ChessBoardPreview
           fen={end.fen}
           lastMove={end.lastMove}
-          orientation={readBoardOrientation(actionsProps.chapter)}
+          orientation={readBoardOrientation(actionsProps.chapter.side)}
           aria-label="Last position of the drill"
         />
       </TooltipTrigger>

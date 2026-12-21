@@ -215,6 +215,43 @@ test.describe('Chapter list', () => {
     });
   });
 
+  test.describe('card view', () => {
+    test.beforeEach(async ({ home }) => {
+      await home.goto();
+      await restoreBackup(home, { chapters: CHAPTERS });
+    });
+
+    test('lists the chapters as cards, and remembers the view after a reload', async ({ home }) => {
+      await expect(home.viewOption('Table view')).toHaveAttribute('aria-pressed', 'true');
+
+      await home.viewOption('Card view').click();
+
+      await expect(home.rowNames).toHaveCount(0);
+      await expect(home.cards).toHaveCount(CHAPTERS.length);
+      const card = home.card('Sicilian Najdorf');
+      await expect(card.getByRole('img', { name: 'Last position of the line' })).toBeVisible();
+      await expect(card).toContainText('Black');
+      await expect(card).toContainText('1 drill');
+      await expect(card.getByRole('button', { name: 'Train Sicilian Najdorf' })).toBeVisible();
+
+      await home.reload();
+
+      await expect(home.viewOption('Card view')).toHaveAttribute('aria-pressed', 'true');
+      await expect(home.cards).toHaveCount(CHAPTERS.length);
+    });
+
+    test('keeps the search, filter and selection when the view changes', async ({ home }) => {
+      await home.searchInput.fill('line');
+      await home.rowCheckbox('Line 10').check();
+
+      await home.viewOption('Card view').click();
+
+      await expect(home.cards.getByRole('link')).toHaveText(['Line 10', 'Line 2']);
+      await expect(home.rowCheckbox('Line 10')).toBeChecked();
+      await expect(home.trainSelectedButton).toHaveText('Train selected · 1');
+    });
+  });
+
   test.describe('with chapters of one side', () => {
     test('says nothing matches a side with no chapters', async ({ home }) => {
       await home.goto();

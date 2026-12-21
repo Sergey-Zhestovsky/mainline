@@ -2,6 +2,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
+import { GridIcon, TableIcon } from '@/ui/icons/icons';
+
 import { SegmentedControl } from './SegmentedControl';
 
 const options = [
@@ -39,5 +41,22 @@ describe('SegmentedControl', () => {
   it('follows the value prop when controlled', () => {
     render(<SegmentedControl aria-label="Side" options={options} value="both" />);
     expect(screen.getByRole('button', { name: 'Both' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('shows an icon option, named by its aria-label', () => {
+    render(
+      <SegmentedControl
+        aria-label="View"
+        options={[
+          { 'value': 'table', 'icon': TableIcon, 'aria-label': 'Table view' },
+          { 'value': 'cards', 'icon': GridIcon, 'aria-label': 'Card view' },
+        ]}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Table view' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: 'Card view' })).toBeInTheDocument();
   });
 });

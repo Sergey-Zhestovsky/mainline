@@ -6,15 +6,18 @@ import {
   EChapterSort,
   type IChapterListQuery,
   listChapters,
-} from '@/components/ChapterTable/chapter-list';
-import { ChapterTable } from '@/components/ChapterTable/ChapterTable';
+} from '@/components/ChapterList/chapter-list';
+import { ChapterCards } from '@/components/ChapterList/ChapterCards';
+import { ChapterTable } from '@/components/ChapterList/ChapterTable';
 import { DeleteChapterDialog } from '@/components/DeleteChapterDialog/DeleteChapterDialog';
 import { ImportChapterDialog } from '@/components/ImportChapterDialog/ImportChapterDialog';
 import { StartSessionProvider } from '@/components/StartSession/StartSessionProvider';
 import { StartSessionTrigger } from '@/components/StartSession/StartSessionTrigger';
 import { ESessionType, ETargetSide } from '@/core/training/types';
 import type { IChapterRecord } from '@/data/chapter/chapter.types';
+import { EHomeView } from '@/data/device-prefs/device-prefs.types';
 import { useChapters } from '@/hooks/useChapters';
+import { useDevicePref } from '@/hooks/useDevicePref';
 import { useHeightVariable } from '@/hooks/useHeightVariable';
 import { useIsStuck } from '@/hooks/useIsStuck';
 import { Button } from '@/ui/Button/Button';
@@ -23,10 +26,12 @@ import {
   CheckIcon,
   CloseIcon,
   FileIcon,
+  GridIcon,
   PlayIcon,
   PlusIcon,
   SearchOffIcon,
   SortIcon,
+  TableIcon,
 } from '@/ui/icons/icons';
 import { Menu, MenuItem } from '@/ui/Menu/Menu';
 import { SearchInput } from '@/ui/SearchInput/SearchInput';
@@ -59,6 +64,11 @@ const SIDE_FILTER_OPTIONS = [
   { value: ETargetSide.White, label: 'White' },
   { value: ETargetSide.Black, label: 'Black' },
   { value: ETargetSide.Both, label: 'Both' },
+] as const;
+
+const VIEW_OPTIONS = [
+  { 'value': EHomeView.Table, 'icon': TableIcon, 'aria-label': 'Table view' },
+  { 'value': EHomeView.Cards, 'icon': GridIcon, 'aria-label': 'Card view' },
 ] as const;
 
 const SORT_LABELS: Record<EChapterSort, string> = {
@@ -163,6 +173,7 @@ function HomePage() {
   const navigate = Route.useNavigate();
   const toast = useToast();
   const { chapters, isLoading, removeChapter } = useChapters();
+  const [view, setView] = useDevicePref('homeView');
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(() => new Set());
   // Kept after the dialog closes, so its text stays put while it fades out.
   const [deleting, setDeleting] = useState<IChapterRecord | null>(null);
@@ -175,6 +186,7 @@ function HomePage() {
   const isAllShownSelected =
     shownChapters.length > 0 && shownSelectedCount === shownChapters.length;
   const drillCount = chapters.reduce((sum, chapter) => sum + chapter.drillCount, 0);
+  const ChapterList = view === EHomeView.Cards ? ChapterCards : ChapterTable;
 
   const updateQuery = (patch: Partial<IChapterListQuery>, replace = false) => {
     void navigate({ search: (previous) => ({ ...previous, ...patch }), replace });
@@ -276,6 +288,12 @@ function HomePage() {
                       </MenuItem>
                     ))}
                   </Menu>
+                  <SegmentedControl
+                    aria-label="View"
+                    options={VIEW_OPTIONS}
+                    value={view}
+                    onValueChange={setView}
+                  />
                 </div>
 
                 <Checkbox
@@ -297,7 +315,7 @@ function HomePage() {
               </div>
 
               {shownChapters.length > 0 ? (
-                <ChapterTable
+                <ChapterList
                   chapters={shownChapters}
                   selectedIds={selectedIds}
                   onSelectChange={(chapter, isSelected) => setSelected([chapter.id], isSelected)}

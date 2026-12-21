@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { parsePgn } from '@/core/pgn/pgn';
-import { ETargetSide } from '@/core/training/types';
 
-import { readBoardOrientation, toDrillFileName } from './utils';
+import { toDrillFileName } from './utils';
 
 /** Parses a one-line PGN into its drill. */
 const readDrill = (pgn: string) => {
@@ -34,14 +33,6 @@ describe('utils', () => {
 
     it('calls the chapter "chapter" when nothing of its name is left', () => {
       expect(toDrillFileName('???', NAJDORF)).toBe('chapter - 4.Nxd4 Nf6 5.Nc3 a6.pgn');
-    });
-  });
-
-  describe('readBoardOrientation', () => {
-    it('puts Black at the bottom only for a Black chapter', () => {
-      expect(readBoardOrientation({ side: ETargetSide.Black })).toBe('black');
-      expect(readBoardOrientation({ side: ETargetSide.White })).toBe('white');
-      expect(readBoardOrientation({ side: ETargetSide.Both })).toBe('white');
     });
   });
 });
