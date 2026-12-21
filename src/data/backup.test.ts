@@ -19,6 +19,7 @@ const RESTORED: TChapterRestore = {
   pgn: '1. e4 c5 2. Nf3 d6 *',
   drillCount: 1,
   lineKeys: ['k1'],
+  preview: { fen: '8/8/8/8/8/8/8/8', lastMove: null },
   createdAt: 1000,
   updatedAt: 2000,
 };

@@ -89,6 +89,7 @@ describe('ImportChapterDialog', () => {
       pgn: NAJDORF_PGN,
       drillCount: parsed.drills.length,
       lineKeys: parsed.drills.map((drill) => drill.key),
+      preview: { fen: '8/8/8/8/8/8/8/8', lastMove: null },
     });
 
     await openDialog();

@@ -1,5 +1,6 @@
 import { pgnParser } from './pgn-parser';
-import type { IPgnError } from './types';
+import { buildBoardPreview } from './preview';
+import type { IBoardPreview, IPgnError } from './types';
 
 /** What a PGN's drills come down to, for storing next to the PGN and querying without parsing. */
 export interface IPgnSummary {
@@ -7,6 +8,8 @@ export interface IPgnSummary {
   drillCount: number;
   /** The line key of every drill, each once. */
   lineKeys: string[];
+  /** Where the main line ends, for a picture of the chapter. */
+  preview: IBoardPreview;
 }
 
 export type TPgnSummaryResult =
@@ -21,5 +24,9 @@ export const summarizePgn = async (pgn: string): Promise<TPgnSummaryResult> => {
   if (!parsed.ok) return parsed;
 
   const lineKeys = [...new Set(parsed.drills.map((drill) => drill.key))];
-  return { ok: true, summary: { drillCount: parsed.drills.length, lineKeys } };
+  // The drills come in walk order, which starts with the main line.
+  const mainLine = parsed.drills[0]!;
+  const preview = buildBoardPreview(mainLine);
+
+  return { ok: true, summary: { drillCount: parsed.drills.length, lineKeys, preview } };
 };

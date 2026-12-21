@@ -16,6 +16,7 @@ const createChapter = (name: string, side: ETargetSide, createdAt: number): ICha
     pgn: '',
     drillCount: 1,
     lineKeys: [],
+    preview: { fen: '8/8/8/8/8/8/8/8', lastMove: null },
     createdAt,
     updatedAt: createdAt,
   };

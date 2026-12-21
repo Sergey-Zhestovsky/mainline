@@ -5,6 +5,14 @@ import { ETargetSide } from '@/core/training/types';
 import { chapterNameSchema } from './chapter-name';
 import type { IChapterRecord } from './chapter.types';
 
+/** A square's name, such as "e4". */
+const squareSchema = v.pipe(v.string(), v.regex(/^[a-h][1-8]$/));
+
+const previewSchema = v.object({
+  fen: v.pipe(v.string(), v.nonEmpty()),
+  lastMove: v.nullable(v.tuple([squareSchema, squareSchema])),
+});
+
 const timestampSchema = v.pipe(v.number(), v.integer(), v.minValue(0));
 
 const recordSchema = v.object({
@@ -15,6 +23,7 @@ const recordSchema = v.object({
   pgn: v.string(),
   drillCount: v.pipe(v.number(), v.integer(), v.minValue(1)),
   lineKeys: v.array(v.string()),
+  preview: previewSchema,
   createdAt: timestampSchema,
   updatedAt: timestampSchema,
 });

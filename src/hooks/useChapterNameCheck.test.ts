@@ -15,6 +15,7 @@ const NAJDORF = {
   pgn: '1. e4 c5 2. Nf3 d6 *',
   drillCount: 1,
   lineKeys: ['e4 c5 Nf3 d6'],
+  preview: { fen: '8/8/8/8/8/8/8/8', lastMove: null },
 };
 
 const TAKEN_ISSUE = 'Name already exists. Pick another name.';

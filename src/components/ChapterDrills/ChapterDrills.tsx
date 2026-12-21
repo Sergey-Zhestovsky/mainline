@@ -15,9 +15,9 @@ import { useToast } from '@/ui/Toast/useToast';
 import { cn } from '@/utils/cn';
 import { downloadFile } from '@/utils/download-file';
 
-import { toDrillFileName } from './drill-file-name';
 import { DrillList } from './DrillList';
 import { type IDrillRow, useDrillRows } from './useDrillRows';
+import { toDrillFileName } from './utils';
 
 export interface IChapterDrillsProps {
   /** The chapter whose drills to list. */

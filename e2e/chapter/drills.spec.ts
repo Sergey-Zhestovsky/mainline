@@ -1,3 +1,5 @@
+import type { Locator } from '@playwright/test';
+
 import { failPgnWorker } from '../support/faults';
 import { patchRawRow, PGN, readPgnFixture, restoreBackup } from '../support/seed';
 import { expect, test } from '../support/test';
@@ -40,6 +42,34 @@ test.describe('List and select drills', () => {
       const row = chapter.drillRow('… 4.Nxd4 Nf6 5.Nc3 a6');
       await expect(row).toContainText('5 moves');
       await expect(row).toContainText('1.e4 c5 2.Nf3 d6 3.d4 cxd4 4.Nxd4 Nf6 5.Nc3 a6');
+    });
+  });
+
+  test.describe('boards', () => {
+    /** Reads where the white king stands in a row's board picture, as "x,y" from the top left. */
+    const readWhiteKing = async (board: Locator) => {
+      const picture = board.locator('img');
+      await expect(picture).toHaveAttribute('src', /^data:image\/svg\+xml,/);
+      const svg = decodeURIComponent((await picture.getAttribute('src'))!.split(',')[1]!);
+      const [, x, y] = /<use href="#wK" x="(\d)" y="(\d)"/.exec(svg)!;
+      return `${x},${y}`;
+    };
+
+    test("shows each drill's last position, with white at the bottom", async ({ chapter }) => {
+      await chapter.open('Italian Game');
+
+      const boards = chapter.drills.getByRole('img', { name: 'Last position of the drill' });
+      await expect(boards).toHaveCount(3);
+      // The king on e1, in the bottom row.
+      expect(await readWhiteKing(boards.first())).toBe('4,7');
+    });
+
+    test('turns the boards of a Black chapter, with black at the bottom', async ({ chapter }) => {
+      await chapter.open('Six lines');
+
+      const board = chapter.drills.getByRole('img', { name: 'Last position of the drill' }).first();
+      // The king on e1, now in the top row and mirrored.
+      expect(await readWhiteKing(board)).toBe('3,0');
     });
   });
 

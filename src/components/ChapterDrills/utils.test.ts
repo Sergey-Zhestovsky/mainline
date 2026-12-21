@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { parsePgn } from '@/core/pgn/pgn';
+import { ETargetSide } from '@/core/training/types';
 
-import { toDrillFileName } from './drill-file-name';
+import { readBoardOrientation, toDrillFileName } from './utils';
 
 /** Parses a one-line PGN into its drill. */
 const readDrill = (pgn: string) => {
@@ -13,7 +14,7 @@ const readDrill = (pgn: string) => {
 
 const NAJDORF = readDrill('1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 *');
 
-describe('drill-file-name', () => {
+describe('utils', () => {
   describe('toDrillFileName', () => {
     it('names the chapter and the last two moves', () => {
       expect(toDrillFileName('Sicilian Najdorf', NAJDORF)).toBe(
@@ -33,6 +34,14 @@ describe('drill-file-name', () => {
 
     it('calls the chapter "chapter" when nothing of its name is left', () => {
       expect(toDrillFileName('???', NAJDORF)).toBe('chapter - 4.Nxd4 Nf6 5.Nc3 a6.pgn');
+    });
+  });
+
+  describe('readBoardOrientation', () => {
+    it('puts Black at the bottom only for a Black chapter', () => {
+      expect(readBoardOrientation({ side: ETargetSide.Black })).toBe('black');
+      expect(readBoardOrientation({ side: ETargetSide.White })).toBe('white');
+      expect(readBoardOrientation({ side: ETargetSide.Both })).toBe('white');
     });
   });
 });

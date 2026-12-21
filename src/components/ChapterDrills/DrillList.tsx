@@ -1,19 +1,18 @@
 import { defaultRangeExtractor, type Range, useWindowVirtualizer } from '@tanstack/react-virtual';
-import { memo, useCallback, useLayoutEffect, useRef, useState, type Ref } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
-import { StartSessionTrigger } from '@/components/StartSession/StartSessionTrigger';
-import { ESessionType } from '@/core/training/types';
+import type { IBoardPreview } from '@/core/pgn/types';
 import type { IChapterRecord } from '@/data/chapter/chapter.types';
-import { Button } from '@/ui/Button/Button';
-import { Checkbox } from '@/ui/Checkbox/Checkbox';
-import { IconButton } from '@/ui/IconButton/IconButton';
-import { FileIcon, GraduationCapIcon, MoreIcon, PlayIcon, TrashIcon } from '@/ui/icons/icons';
-import { Menu, MenuItem, MenuTrigger } from '@/ui/Menu/Menu';
-import { createMenuHandle, type TMenuHandle } from '@/ui/Menu/Menu.handle';
-import { cn } from '@/utils/cn';
-import { formatCount } from '@/utils/format-count';
+import { ChessBoardPreview } from '@/ui/ChessBoardPreview/ChessBoardPreview';
+import { FileIcon, TrashIcon } from '@/ui/icons/icons';
+import { Menu, MenuItem } from '@/ui/Menu/Menu';
+import { createMenuHandle } from '@/ui/Menu/Menu.handle';
+import { Tooltip } from '@/ui/Tooltip/Tooltip';
+import { createTooltipHandle } from '@/ui/Tooltip/Tooltip.handle';
 
+import { MemoDrillRowItem } from './DrillRowItem';
 import type { IDrillRow } from './useDrillRows';
+import { readBoardOrientation } from './utils';
 
 export interface IDrillListProps {
   /** The chapter the drills belong to. Train and Learn start a session on it. */
@@ -33,128 +32,10 @@ export interface IDrillListProps {
   onDelete: (row: IDrillRow) => void;
 }
 
-/** A row's height before it is measured: a drill's name and moves, one line each. */
-const ESTIMATED_ROW_HEIGHT = 72;
-
+/** A row's height before it is measured: its board, with the drill's name and moves beside it. */
+const ESTIMATED_ROW_HEIGHT = 89;
 /** Rows kept rendered above and below the screen, so scrolling and Tab find them ready. */
 const OVERSCAN = 8;
-
-interface IDrillRowActionsProps {
-  /** The chapter the drill belongs to. Train and Learn start a session on it. */
-  chapter: IChapterRecord;
-  /** The drill the actions act on. */
-  row: IDrillRow;
-  /** Opens the list's menu with Export PGN and Delete for the drill. */
-  menuHandle: TMenuHandle<IDrillRow>;
-}
-
-/** Shows a drill's Train and Learn buttons and the button that opens its menu. */
-function DrillRowActions({ chapter, row, menuHandle }: IDrillRowActionsProps) {
-  const drillKeys = [row.drill.key];
-
-  return (
-    <div className="flex flex-none items-center gap-1">
-      <StartSessionTrigger
-        type={ESessionType.Train}
-        chapters={[chapter]}
-        drillKeys={drillKeys}
-        trigger={
-          <Button variant="secondary" size="small" icon={PlayIcon} aria-label={`Train ${row.name}`}>
-            Train
-          </Button>
-        }
-      />
-      <StartSessionTrigger
-        type={ESessionType.Learn}
-        chapters={[chapter]}
-        drillKeys={drillKeys}
-        trigger={
-          <Button
-            variant="text"
-            size="small"
-            icon={GraduationCapIcon}
-            aria-label={`Learn ${row.name}`}
-          >
-            Learn
-          </Button>
-        }
-      />
-      <MenuTrigger
-        handle={menuHandle}
-        payload={row}
-        trigger={<IconButton icon={MoreIcon} aria-label={`More actions for ${row.name}`} />}
-      />
-    </div>
-  );
-}
-
-const MemoDrillRowActions = memo(DrillRowActions);
-
-interface IDrillRowItemProps extends IDrillRowActionsProps {
-  /** Lets the list measure the row's real height. */
-  ref: Ref<HTMLLIElement>;
-  /** The row's place in the list, counted from 0. */
-  index: number;
-  /** How many drills the list has. */
-  setSize: number;
-  /** How far down the list the row starts, in pixels. */
-  offset: number;
-  /** Whether the drill's checkbox is checked. */
-  isSelected: boolean;
-  /** Called with the drill's key when its checkbox changes. */
-  onSelectChange: (key: string, isSelected: boolean) => void;
-}
-
-/** Shows one drill: its checkbox, name, length and moves, with Train, Learn and more actions. */
-function DrillRowItem({
-  ref,
-  index,
-  setSize,
-  offset,
-  isSelected,
-  onSelectChange,
-  ...actionsProps
-}: IDrillRowItemProps) {
-  const row = actionsProps.row;
-
-  return (
-    <li
-      ref={ref}
-      data-index={index}
-      // Only some rows are in the page, so each says where it is in the whole list.
-      aria-setsize={setSize}
-      aria-posinset={index + 1}
-      className={cn(
-        'absolute top-0 left-0 flex w-full items-center gap-4 py-3 pr-3 pl-5',
-        index > 0 && 'border-t border-border',
-      )}
-      style={{ transform: `translateY(${offset}px)` }}
-    >
-      <Checkbox
-        aria-label={`Select ${row.name}`}
-        checked={isSelected}
-        onCheckedChange={(checked) => onSelectChange(row.drill.key, checked)}
-      />
-
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="truncate font-serif text-lead">{row.name}</span>
-        <div className="flex min-w-0 items-baseline gap-2 text-help text-muted">
-          <span className="flex-none">{formatCount(row.moveCount, 'move')}</span>
-          <span aria-hidden="true" className="flex-none">
-            ·
-          </span>
-          <p title={row.moves} className="m-0 min-w-0 truncate font-mono text-pgn-sm">
-            {row.moves}
-          </p>
-        </div>
-      </div>
-
-      <MemoDrillRowActions {...actionsProps} />
-    </li>
-  );
-}
-
-const MemoDrillRowItem = memo(DrillRowItem);
 
 /**
  * Lists a chapter's drills, rendering only the rows on and near the screen, so a chapter of
@@ -176,6 +57,8 @@ export function DrillList({
   const activeIndex = rows.findIndex((row) => row.drill.key === activeKey);
   // One menu serves every row, so a row mounts no menu of its own.
   const [menuHandle] = useState(() => createMenuHandle<IDrillRow>());
+  // One tooltip shows any row's board bigger.
+  const [boardTooltipHandle] = useState(() => createTooltipHandle<IBoardPreview>());
 
   // Measured again when the page's layout changes, such as when the title wraps.
   useLayoutEffect(() => {
@@ -228,7 +111,6 @@ export function DrillList({
       >
         {virtualizer.getVirtualItems().map((item) => {
           const row = rows[item.index]!;
-
           return (
             <MemoDrillRowItem
               key={item.key}
@@ -240,15 +122,32 @@ export function DrillList({
               row={row}
               isSelected={selectedKeys.has(row.drill.key)}
               menuHandle={menuHandle}
+              boardTooltipHandle={boardTooltipHandle}
               onSelectChange={onSelectChange}
             />
           );
         })}
       </ul>
 
+      <Tooltip handle={boardTooltipHandle}>
+        {(end) => {
+          if (!end) return null;
+          return (
+            <ChessBoardPreview
+              fen={end.fen}
+              lastMove={end.lastMove}
+              orientation={readBoardOrientation(chapter)}
+              aria-label="Last position of the drill"
+              size={240}
+            />
+          );
+        }}
+      </Tooltip>
+
       <Menu handle={menuHandle}>
-        {(row) =>
-          row && (
+        {(row) => {
+          if (!row) return null;
+          return (
             <>
               <MenuItem icon={FileIcon} onClick={() => onExport(row)}>
                 Export PGN
@@ -263,8 +162,8 @@ export function DrillList({
                 Delete drill…
               </MenuItem>
             </>
-          )
-        }
+          );
+        }}
       </Menu>
     </>
   );

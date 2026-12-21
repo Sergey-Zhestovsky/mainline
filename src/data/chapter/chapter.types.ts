@@ -1,3 +1,4 @@
+import type { IBoardPreview } from '@/core/pgn/types';
 import type { ETargetSide } from '@/core/training/types';
 
 /** The id and times a chapters row is built with. */
@@ -24,6 +25,8 @@ export interface IChapterRecord extends IChapterRecordMeta {
   drillCount: number;
   /** The line key of each drill in the pgn. */
   lineKeys: string[];
+  /** Where the pgn's main line ends, for a picture of the chapter. */
+  preview: IBoardPreview;
 }
 
 /** The fields a new chapter is made from. The repository adds the rest. */
@@ -34,7 +37,7 @@ export type TChapterWrite = Omit<IChapterRecord, 'nameKey' | keyof IChapterRecor
  * written without them.
  */
 export type TChapterPatch = Partial<Pick<IChapterRecord, 'name' | 'side'>> & {
-  content?: Pick<IChapterRecord, 'pgn' | 'drillCount' | 'lineKeys'>;
+  content?: Pick<IChapterRecord, 'pgn' | 'drillCount' | 'lineKeys' | 'preview'>;
 };
 
 /** The readable chapters, and how many rows could not be read. */

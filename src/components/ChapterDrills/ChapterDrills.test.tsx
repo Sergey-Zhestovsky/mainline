@@ -78,7 +78,7 @@ describe('ChapterDrills', () => {
 
   it('renders only the rows near the screen, each saying its place in the whole list', async () => {
     // jsdom has no layout. Give every element a row's height, so the list can work out what fits.
-    const measure = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(72);
+    const measure = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(89);
     onTestFinished(() => measure.mockRestore());
     const pgn = fs.readFileSync(path.resolve('fixtures/pgn/200-drills.pgn'), 'utf8');
 

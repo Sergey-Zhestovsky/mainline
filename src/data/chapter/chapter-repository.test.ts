@@ -8,7 +8,7 @@ import { MainlineDatabase } from '../database';
 import { ERepositoryErrorCode } from '../errors';
 import { requestPersistentStorage } from '../persistent-storage';
 import { ChapterRepository } from './chapter-repository';
-import type { TChapterWrite, TChapterRestore } from './chapter.types';
+import type { IChapterRecord, TChapterWrite, TChapterRestore } from './chapter.types';
 
 vi.mock('../persistent-storage', () => ({ requestPersistentStorage: vi.fn() }));
 
@@ -18,6 +18,7 @@ const NAJDORF: TChapterWrite = {
   pgn: '1. e4 c5 2. Nf3 d6 *',
   drillCount: 1,
   lineKeys: ['k1'],
+  preview: { fen: '8/8/8/8/8/8/8/8', lastMove: null },
 };
 
 const ITALIAN: TChapterWrite = {
@@ -26,6 +27,7 @@ const ITALIAN: TChapterWrite = {
   pgn: '1. e4 e5 (1... c5) 2. Nf3 *',
   drillCount: 2,
   lineKeys: ['k1', 'k2'],
+  preview: { fen: '8/8/8/8/8/8/8/8', lastMove: null },
 };
 
 let db: MainlineDatabase;
@@ -134,7 +136,12 @@ describe('ChapterRepository', () => {
   describe('update', () => {
     it('replaces the PGN with its derived fields and keeps createdAt', async () => {
       const created = await chapters.create(NAJDORF);
-      const content = { pgn: '1. e4 c5 *', drillCount: 1, lineKeys: ['k9'] };
+      const content = {
+        pgn: '1. e4 c5 *',
+        drillCount: 1,
+        lineKeys: ['k9'],
+        preview: { fen: '8/8/8/8/8/8/8/8', lastMove: null },
+      };
 
       const updated = await chapters.update(created.id, { content, side: ETargetSide.Both });
 
@@ -214,7 +221,12 @@ describe('ChapterRepository', () => {
 
     it('is refused by update, leaving the chapter as it was', async () => {
       const created = await chapters.create(NAJDORF);
-      const content = { pgn: '1. e4 *', drillCount: Number.NaN, lineKeys: ['k1'] };
+      const content = {
+        pgn: '1. e4 *',
+        drillCount: Number.NaN,
+        lineKeys: ['k1'],
+        preview: { fen: '8/8/8/8/8/8/8/8', lastMove: null },
+      };
 
       await expectInvalidData(chapters.update(created.id, { content }));
       expect(await chapters.get(created.id)).toEqual(created);
@@ -286,6 +298,22 @@ describe('ChapterRepository', () => {
 
       expect(await chapters.list()).toEqual({ chapters: [created], unreadableCount: 1 });
       expect(await chapters.get('two-lines')).toBeUndefined();
+    });
+
+    it('include a row without a preview, or with a broken one', async () => {
+      const created = await chapters.create(NAJDORF);
+      const { preview: _, ...withoutPreview } = created;
+      // A row saved before chapters had a preview.
+      const old = { ...withoutPreview, id: 'no-preview', nameKey: 'no-preview' } as IChapterRecord;
+      await db.chapters.put(old);
+      await db.chapters.put({
+        ...created,
+        id: 'bad-square',
+        nameKey: 'bad-square',
+        preview: { fen: created.preview.fen, lastMove: ['e9', 'e4'] },
+      });
+
+      expect(await chapters.list()).toEqual({ chapters: [created], unreadableCount: 2 });
     });
   });
 });

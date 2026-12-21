@@ -148,8 +148,9 @@ export function ChapterTable({
       </table>
 
       <Menu handle={menuHandle}>
-        {(chapter) =>
-          chapter && (
+        {(chapter) => {
+          if (!chapter) return null;
+          return (
             <>
               <MenuItem icon={FileIcon} onClick={() => onExport(chapter)}>
                 Export PGN
@@ -158,8 +159,8 @@ export function ChapterTable({
                 Delete chapter…
               </MenuItem>
             </>
-          )
-        }
+          );
+        }}
       </Menu>
     </Card>
   );

@@ -71,6 +71,7 @@ describe('useBackup', () => {
         pgn: NAJDORF_PGN,
         drillCount: 2,
         lineKeys: ['a', 'b'],
+        preview: { fen: '8/8/8/8/8/8/8/8', lastMove: null },
       });
       await settingsRepository.set({ sound: false });
 
@@ -104,6 +105,7 @@ describe('useBackup', () => {
         // Wrong on purpose: the backup leaves them out and the restore rebuilds them.
         drillCount: 5,
         lineKeys: ['stale'],
+        preview: { fen: '8/8/8/8/8/8/8/8', lastMove: null },
       });
       await settingsRepository.set({ replyDelayMs: 1200, animation: EAnimationSpeed.Fast });
       const text = await exportText();
@@ -118,6 +120,8 @@ describe('useBackup', () => {
           ...source.chapters[0],
           drillCount: 2,
           lineKeys: [expect.any(String), expect.any(String)],
+          // Rebuilt from the PGN: the stale one had no last move.
+          preview: { fen: expect.any(String), lastMove: [expect.any(String), expect.any(String)] },
         },
       ]);
       expect(await settingsRepository.get()).toMatchObject({
@@ -133,6 +137,7 @@ describe('useBackup', () => {
         pgn: ITALIAN_PGN,
         drillCount: 1,
         lineKeys: [],
+        preview: { fen: '8/8/8/8/8/8/8/8', lastMove: null },
       });
       const session = { id: 'current' } as unknown as ISessionStateRecord;
       await database.session.put(session);
@@ -182,6 +187,7 @@ describe('useBackup', () => {
         pgn: ITALIAN_PGN,
         drillCount: 1,
         lineKeys: [],
+        preview: { fen: '8/8/8/8/8/8/8/8', lastMove: null },
       });
       const content = await readContent(
         writeBackup({ chapters: [{ name: 'Italian Game', side: 'white', pgn: ITALIAN_PGN }] }),

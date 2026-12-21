@@ -19,6 +19,7 @@ const writeCorruptChapter = async (id: string) => {
     pgn: '1. e4 *',
     drillCount: 1,
     lineKeys: [],
+    preview: { fen: '8/8/8/8/8/8/8/8', lastMove: null },
     createdAt: 0,
     updatedAt: 0,
   } as never);
@@ -32,6 +33,7 @@ const createChapter = async (name: string) => {
     pgn: '1. e4 *',
     drillCount: 1,
     lineKeys: [],
+    preview: { fen: '8/8/8/8/8/8/8/8', lastMove: null },
   });
 };
 

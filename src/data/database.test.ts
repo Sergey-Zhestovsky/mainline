@@ -39,6 +39,7 @@ describe('database', () => {
         pgn: '1. e4 e5 *',
         drillCount: 1,
         lineKeys: [],
+        preview: { fen: '8/8/8/8/8/8/8/8', lastMove: null },
       });
       const twin = { ...chapter, id: crypto.randomUUID() };
 

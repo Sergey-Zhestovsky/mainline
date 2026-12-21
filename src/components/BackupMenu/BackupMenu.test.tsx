@@ -48,6 +48,7 @@ const writeCorruptChapter = async () => {
     pgn: ITALIAN_PGN,
     drillCount: 1,
     lineKeys: [],
+    preview: { fen: '8/8/8/8/8/8/8/8', lastMove: null },
     createdAt: 0,
     updatedAt: 0,
   } as never);
@@ -84,6 +85,7 @@ describe('BackupMenu', () => {
       pgn: ITALIAN_PGN,
       drillCount: 1,
       lineKeys: [],
+      preview: { fen: '8/8/8/8/8/8/8/8', lastMove: null },
     });
     renderMenu();
 
@@ -100,6 +102,7 @@ describe('BackupMenu', () => {
       pgn: ITALIAN_PGN,
       drillCount: 1,
       lineKeys: [],
+      preview: { fen: '8/8/8/8/8/8/8/8', lastMove: null },
     });
     const { input } = renderMenu();
 
