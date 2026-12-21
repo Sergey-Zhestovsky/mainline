@@ -10,7 +10,8 @@ import {
 import { ChapterTable } from '@/components/ChapterTable/ChapterTable';
 import { DeleteChapterDialog } from '@/components/DeleteChapterDialog/DeleteChapterDialog';
 import { ImportChapterDialog } from '@/components/ImportChapterDialog/ImportChapterDialog';
-import { StartSessionButton } from '@/components/StartSessionButton/StartSessionButton';
+import { StartSessionProvider } from '@/components/StartSession/StartSessionProvider';
+import { StartSessionTrigger } from '@/components/StartSession/StartSessionTrigger';
 import { ESessionType, ETargetSide } from '@/core/training/types';
 import type { IChapterRecord } from '@/data/chapter/chapter.types';
 import { useChapters } from '@/hooks/useChapters';
@@ -175,119 +176,123 @@ function HomePage() {
   if (isLoading) return null;
 
   return (
-    <div className="mx-auto flex w-full max-w-300 flex-col gap-7 px-6 pt-12 pb-16 md:px-12">
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
-        <h1 className="font-serif text-h1">Chapters</h1>
-        {chapters.length > 0 && (
-          <div className="flex flex-wrap items-center gap-3">
-            <StartSessionButton
-              type={ESessionType.Train}
-              chapters={selectedChapters}
-              trigger={
-                <Button
-                  variant="secondary"
-                  icon={PlayIcon}
-                  disabled={selectedChapters.length === 0}
-                >
-                  {selectedChapters.length === 0
-                    ? 'Train selected'
-                    : `Train selected · ${selectedChapters.length}`}
-                </Button>
-              }
-            />
-            <ImportChapterDialog trigger={<Button icon={PlusIcon}>Add chapter</Button>} />
-          </div>
-        )}
-      </div>
+    <StartSessionProvider>
+      <div className="mx-auto flex w-full max-w-300 flex-col gap-7 px-6 pt-12 pb-16 md:px-12">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+          <h1 className="font-serif text-h1">Chapters</h1>
+          {chapters.length > 0 && (
+            <div className="flex flex-wrap items-center gap-3">
+              <StartSessionTrigger
+                type={ESessionType.Train}
+                chapters={selectedChapters}
+                trigger={
+                  <Button
+                    variant="secondary"
+                    icon={PlayIcon}
+                    disabled={selectedChapters.length === 0}
+                  >
+                    {selectedChapters.length === 0
+                      ? 'Train selected'
+                      : `Train selected · ${selectedChapters.length}`}
+                  </Button>
+                }
+              />
+              <ImportChapterDialog trigger={<Button icon={PlusIcon}>Add chapter</Button>} />
+            </div>
+          )}
+        </div>
 
-      {chapters.length === 0 ? (
-        <EmptyChapters />
-      ) : (
-        <>
-          <p className="-mt-5 text-body-lg text-muted">
-            {formatCount(chapters.length, 'chapter')} · {formatCount(drillCount, 'drill')}
-          </p>
+        {chapters.length === 0 ? (
+          <EmptyChapters />
+        ) : (
+          <>
+            <p className="-mt-5 text-body-lg text-muted">
+              {formatCount(chapters.length, 'chapter')} · {formatCount(drillCount, 'drill')}
+            </p>
 
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-2">
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-                <SearchInput
-                  aria-label="Search chapters"
-                  placeholder="Search by name"
-                  value={query.q}
-                  onValueChange={(q) => updateQuery({ q }, true)}
-                  className="min-w-55 flex-[0_1_320px]"
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-2">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+                  <SearchInput
+                    aria-label="Search chapters"
+                    placeholder="Search by name"
+                    value={query.q}
+                    onValueChange={(q) => updateQuery({ q }, true)}
+                    className="min-w-55 flex-[0_1_320px]"
+                  />
+                  <SegmentedControl
+                    aria-label="Target side"
+                    options={SIDE_FILTER_OPTIONS}
+                    value={query.side}
+                    onValueChange={(side) => updateQuery({ side })}
+                  />
+                  <div className="flex-1" />
+                  <Menu
+                    trigger={
+                      <Button variant="text" size="small" icon={SortIcon}>
+                        {SORT_LABELS[query.sort]}
+                      </Button>
+                    }
+                  >
+                    {Object.values(EChapterSort).map((sort) => (
+                      <MenuItem key={sort} onClick={() => updateQuery({ sort })}>
+                        <span className="flex w-4.5 flex-none">
+                          {sort === query.sort && <CheckIcon size={18} />}
+                        </span>
+                        {SORT_LABELS[sort]}
+                      </MenuItem>
+                    ))}
+                  </Menu>
+                </div>
+
+                <Checkbox
+                  label={`${isAllShownSelected ? 'Deselect all' : 'Select all'} ${shownChapters.length}`}
+                  checked={isAllShownSelected}
+                  mark="minus"
+                  onCheckedChange={() => {
+                    setSelected(
+                      shownChapters.map((chapter) => chapter.id),
+                      !isAllShownSelected,
+                    );
+                  }}
+                  className={cn(
+                    'min-h-11 self-start px-1 font-semibold',
+                    // Hidden, not removed, so the results below keep their place.
+                    shownChapters.length === 0 && 'invisible',
+                  )}
                 />
-                <SegmentedControl
-                  aria-label="Target side"
-                  options={SIDE_FILTER_OPTIONS}
-                  value={query.side}
-                  onValueChange={(side) => updateQuery({ side })}
-                />
-                <div className="flex-1" />
-                <Menu
-                  trigger={
-                    <Button variant="text" size="small" icon={SortIcon}>
-                      {SORT_LABELS[query.sort]}
-                    </Button>
-                  }
-                >
-                  {Object.values(EChapterSort).map((sort) => (
-                    <MenuItem key={sort} onClick={() => updateQuery({ sort })}>
-                      <span className="flex w-4.5 flex-none">
-                        {sort === query.sort && <CheckIcon size={18} />}
-                      </span>
-                      {SORT_LABELS[sort]}
-                    </MenuItem>
-                  ))}
-                </Menu>
               </div>
 
-              <Checkbox
-                label={`${isAllShownSelected ? 'Deselect all' : 'Select all'} ${shownChapters.length}`}
-                checked={isAllShownSelected}
-                mark="minus"
-                onCheckedChange={() => {
-                  setSelected(
-                    shownChapters.map((chapter) => chapter.id),
-                    !isAllShownSelected,
-                  );
-                }}
-                className={cn(
-                  'min-h-11 self-start px-1 font-semibold',
-                  // Hidden, not removed, so the results below keep their place.
-                  shownChapters.length === 0 && 'invisible',
-                )}
-              />
+              {shownChapters.length > 0 ? (
+                <ChapterTable
+                  chapters={shownChapters}
+                  selectedIds={selectedIds}
+                  onSelectChange={(chapter, isSelected) => setSelected([chapter.id], isSelected)}
+                  onExport={exportChapter}
+                  onDelete={(chapter) => {
+                    setDeleting(chapter);
+                    setIsDeleteOpen(true);
+                  }}
+                />
+              ) : (
+                <NoMatchingChapters
+                  query={query}
+                  onClearFilters={() => {
+                    updateQuery({ q: DEFAULT_QUERY.q, side: DEFAULT_QUERY.side });
+                  }}
+                />
+              )}
             </div>
+          </>
+        )}
 
-            {shownChapters.length > 0 ? (
-              <ChapterTable
-                chapters={shownChapters}
-                selectedIds={selectedIds}
-                onSelectChange={(chapter, isSelected) => setSelected([chapter.id], isSelected)}
-                onExport={exportChapter}
-                onDelete={(chapter) => {
-                  setDeleting(chapter);
-                  setIsDeleteOpen(true);
-                }}
-              />
-            ) : (
-              <NoMatchingChapters
-                query={query}
-                onClearFilters={() => updateQuery({ q: DEFAULT_QUERY.q, side: DEFAULT_QUERY.side })}
-              />
-            )}
-          </div>
-        </>
-      )}
-
-      <DeleteChapterDialog
-        chapter={deleting}
-        open={isDeleteOpen}
-        onOpenChange={setIsDeleteOpen}
-        onConfirm={(chapter) => void deleteChapter(chapter)}
-      />
-    </div>
+        <DeleteChapterDialog
+          chapter={deleting}
+          open={isDeleteOpen}
+          onOpenChange={setIsDeleteOpen}
+          onConfirm={(chapter) => void deleteChapter(chapter)}
+        />
+      </div>
+    </StartSessionProvider>
   );
 }

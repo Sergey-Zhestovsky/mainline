@@ -1,6 +1,6 @@
 import { Link, useSearch } from '@tanstack/react-router';
 
-import { StartSessionButton } from '@/components/StartSessionButton/StartSessionButton';
+import { StartSessionTrigger } from '@/components/StartSession/StartSessionTrigger';
 import { ESessionType } from '@/core/training/types';
 import type { IChapterRecord } from '@/data/chapter/chapter.types';
 import { Button } from '@/ui/Button/Button';
@@ -101,7 +101,7 @@ export function ChapterTable({
               </td>
               <td className={cn(cellClasses, 'text-right')}>
                 <div className="inline-flex items-center gap-1">
-                  <StartSessionButton
+                  <StartSessionTrigger
                     type={ESessionType.Train}
                     chapters={[chapter]}
                     trigger={
@@ -115,7 +115,7 @@ export function ChapterTable({
                       </Button>
                     }
                   />
-                  <StartSessionButton
+                  <StartSessionTrigger
                     type={ESessionType.Learn}
                     chapters={[chapter]}
                     trigger={

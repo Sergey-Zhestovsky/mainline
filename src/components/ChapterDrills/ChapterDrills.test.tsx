@@ -1,9 +1,13 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import 'fake-indexeddb/auto';
 
+import { StartSessionProvider } from '@/components/StartSession/StartSessionProvider';
 import { parsePgn } from '@/core/pgn/pgn';
 import { summarizePgn } from '@/core/pgn/pgn-summary';
 import { ETargetSide } from '@/core/training/types';
@@ -38,6 +42,15 @@ const createChapter = async (pgn = PGN): Promise<IChapterRecord> => {
   });
 };
 
+/** Shows the chapter's drills, inside the provider the page wraps them in. */
+const renderDrills = (chapter: IChapterRecord) => {
+  return render(
+    <StartSessionProvider>
+      <ChapterDrills chapter={chapter} />
+    </StartSessionProvider>,
+  );
+};
+
 /** Lists the drills of a PGN as SAN, one string per drill. */
 const listLines = (pgn: string) => {
   const result = parsePgn(pgn);
@@ -52,7 +65,7 @@ describe('ChapterDrills', () => {
   });
 
   it('lists each drill by its last moves, with its length and all its moves', async () => {
-    render(<ChapterDrills chapter={await createChapter('1. e4 c5 2. Nf3 d6 3. d4 (3. c3) *')} />);
+    renderDrills(await createChapter('1. e4 c5 2. Nf3 d6 3. d4 (3. c3) *'));
 
     const items = await screen.findAllByRole('listitem');
 
@@ -63,8 +76,24 @@ describe('ChapterDrills', () => {
     expect(within(items[1]!).getByText('… 2.Nf3 d6 3.c3')).toBeInTheDocument();
   });
 
+  it('renders only the rows near the screen, each saying its place in the whole list', async () => {
+    // jsdom has no layout. Give every element a row's height, so the list can work out what fits.
+    const measure = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(72);
+    onTestFinished(() => measure.mockRestore());
+    const pgn = fs.readFileSync(path.resolve('fixtures/pgn/200-drills.pgn'), 'utf8');
+
+    renderDrills(await createChapter(pgn));
+
+    const items = await screen.findAllByRole('listitem');
+    expect(items.length).toBeGreaterThan(0);
+    expect(items.length).toBeLessThan(40);
+    expect(items[0]).toHaveAttribute('aria-posinset', '1');
+    expect(items[0]).toHaveAttribute('aria-setsize', '200');
+    expect(screen.getByRole('checkbox', { name: 'Select all 200' })).toBeInTheDocument();
+  });
+
   it('counts the checked drills on Train and Learn selected, and selects all', async () => {
-    render(<ChapterDrills chapter={await createChapter()} />);
+    renderDrills(await createChapter());
 
     const train = await screen.findByRole('button', { name: 'Train selected' });
     expect(train).toBeDisabled();
@@ -82,7 +111,7 @@ describe('ChapterDrills', () => {
 
   it("removes a drill's line from the chapter's PGN once confirmed", async () => {
     const chapter = await createChapter();
-    render(<ChapterDrills chapter={chapter} />);
+    renderDrills(chapter);
 
     await userEvent.click(
       await screen.findByRole('button', { name: 'More actions for 1.e4 c5 2.c3' }),
@@ -101,7 +130,7 @@ describe('ChapterDrills', () => {
   });
 
   it("doesn't offer to delete a chapter's last drill", async () => {
-    render(<ChapterDrills chapter={await createChapter('1. e4 e5 *')} />);
+    renderDrills(await createChapter('1. e4 e5 *'));
 
     await userEvent.click(await screen.findByRole('button', { name: 'More actions for 1.e4 e5' }));
 
@@ -114,7 +143,7 @@ describe('ChapterDrills', () => {
   it('shows why the drills could not be read', async () => {
     const chapter = { ...(await createChapter()), pgn: '1. e4 e5 2. Ke3 *' };
 
-    render(<ChapterDrills chapter={chapter} />);
+    renderDrills(chapter);
 
     expect(await screen.findByRole('alert')).toHaveTextContent('The drills could not be read');
   });

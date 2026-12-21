@@ -1,6 +1,6 @@
-import { useId, useState } from 'react';
+import { useCallback, useId, useState } from 'react';
 
-import { StartSessionButton } from '@/components/StartSessionButton/StartSessionButton';
+import { StartSessionTrigger } from '@/components/StartSession/StartSessionTrigger';
 import { exportDrill, removeDrill } from '@/core/pgn/edit';
 import { ESessionType } from '@/core/training/types';
 import type { IChapterRecord } from '@/data/chapter/chapter.types';
@@ -10,15 +10,13 @@ import { Alert } from '@/ui/Alert/Alert';
 import { Button } from '@/ui/Button/Button';
 import { Checkbox } from '@/ui/Checkbox/Checkbox';
 import { ConfirmDialog } from '@/ui/ConfirmDialog/ConfirmDialog';
-import { IconButton } from '@/ui/IconButton/IconButton';
-import { FileIcon, GraduationCapIcon, MoreIcon, PlayIcon, TrashIcon } from '@/ui/icons/icons';
-import { Menu, MenuItem } from '@/ui/Menu/Menu';
+import { GraduationCapIcon, PlayIcon, TrashIcon } from '@/ui/icons/icons';
 import { useToast } from '@/ui/Toast/useToast';
 import { cn } from '@/utils/cn';
 import { downloadFile } from '@/utils/download-file';
-import { formatCount } from '@/utils/format-count';
 
 import { toDrillFileName } from './drill-file-name';
+import { DrillList } from './DrillList';
 import { type IDrillRow, useDrillRows } from './useDrillRows';
 
 export interface IChapterDrillsProps {
@@ -34,100 +32,6 @@ const describeSaveError = (error: unknown) => {
 
   return 'Something went wrong. Try again.';
 };
-
-interface IDrillRowItemProps {
-  /** The chapter the drill belongs to. Train and Learn start a session on it. */
-  chapter: IChapterRecord;
-  /** The drill to show. */
-  row: IDrillRow;
-  /** Whether the drill's checkbox is checked. */
-  isSelected: boolean;
-  /** False for a chapter's last drill, which can't be deleted. */
-  canDelete: boolean;
-  /** Called when the checkbox changes. */
-  onSelectChange: (isSelected: boolean) => void;
-  /** Called by Export PGN in the drill's menu. */
-  onExport: () => void;
-  /** Called by Delete in the drill's menu. The caller asks to confirm. */
-  onDelete: () => void;
-}
-
-/** Shows one drill: its checkbox, name, length and moves, with Train, Learn and more actions. */
-function DrillRowItem({
-  chapter,
-  row,
-  isSelected,
-  canDelete,
-  onSelectChange,
-  onExport,
-  onDelete,
-}: IDrillRowItemProps) {
-  const drillKeys = [row.drill.key];
-
-  return (
-    <li className="flex items-center gap-4 border-t border-border py-3 pr-3 pl-5 first:border-t-0">
-      <Checkbox
-        aria-label={`Select ${row.name}`}
-        checked={isSelected}
-        onCheckedChange={onSelectChange}
-      />
-
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="truncate font-serif text-lead">{row.name}</span>
-        <div className="flex min-w-0 items-baseline gap-2 text-help text-muted">
-          <span className="flex-none">{formatCount(row.moveCount, 'move')}</span>
-          <span aria-hidden="true" className="flex-none">
-            ·
-          </span>
-          <p title={row.moves} className="m-0 min-w-0 truncate font-mono text-pgn-sm">
-            {row.moves}
-          </p>
-        </div>
-      </div>
-
-      <div className="flex flex-none items-center gap-1">
-        <StartSessionButton
-          type={ESessionType.Train}
-          chapters={[chapter]}
-          drillKeys={drillKeys}
-          trigger={
-            <Button
-              variant="secondary"
-              size="small"
-              icon={PlayIcon}
-              aria-label={`Train ${row.name}`}
-            >
-              Train
-            </Button>
-          }
-        />
-        <StartSessionButton
-          type={ESessionType.Learn}
-          chapters={[chapter]}
-          drillKeys={drillKeys}
-          trigger={
-            <Button
-              variant="text"
-              size="small"
-              icon={GraduationCapIcon}
-              aria-label={`Learn ${row.name}`}
-            >
-              Learn
-            </Button>
-          }
-        />
-        <Menu trigger={<IconButton icon={MoreIcon} aria-label={`More actions for ${row.name}`} />}>
-          <MenuItem icon={FileIcon} onClick={onExport}>
-            Export PGN
-          </MenuItem>
-          <MenuItem icon={TrashIcon} danger disabled={!canDelete} onClick={onDelete}>
-            Delete drill…
-          </MenuItem>
-        </Menu>
-      </div>
-    </li>
-  );
-}
 
 /**
  * Lists a chapter's drills, each with its moves, Train, Learn, Export PGN and Delete. Drills can
@@ -149,7 +53,9 @@ export function ChapterDrills({ chapter }: IChapterDrillsProps) {
   const isAllSelected = rows.length > 0 && checkedKeys.length === rows.length;
   const hasSelection = checkedKeys.length > 0;
 
-  const setSelected = (keys: Iterable<string>, isSelected: boolean) => {
+  // The handlers the drill rows get keep their identity, so rows that didn't change skip
+  // rendering.
+  const setSelected = useCallback((keys: Iterable<string>, isSelected: boolean) => {
     setSelectedKeys((current) => {
       const next = new Set(current);
 
@@ -160,20 +66,33 @@ export function ChapterDrills({ chapter }: IChapterDrillsProps) {
 
       return next;
     });
-  };
+  }, []);
 
-  const exportRow = (row: IDrillRow) => {
-    try {
-      const pgn = exportDrill(chapter.pgn, row.drill.key);
-      downloadFile(toDrillFileName(chapter.name, row.drill), pgn, 'application/x-chess-pgn');
-    } catch {
-      toast.show({
-        tone: 'error',
-        title: 'The drill could not be exported.',
-        description: 'Something went wrong. Try again.',
-      });
-    }
-  };
+  const selectRow = useCallback(
+    (key: string, isSelected: boolean) => setSelected([key], isSelected),
+    [setSelected],
+  );
+
+  const exportRow = useCallback(
+    (row: IDrillRow) => {
+      try {
+        const pgn = exportDrill(chapter.pgn, row.drill.key);
+        downloadFile(toDrillFileName(chapter.name, row.drill), pgn, 'application/x-chess-pgn');
+      } catch {
+        toast.show({
+          tone: 'error',
+          title: 'The drill could not be exported.',
+          description: 'Something went wrong. Try again.',
+        });
+      }
+    },
+    [chapter.pgn, chapter.name, toast],
+  );
+
+  const askToDeleteRow = useCallback((row: IDrillRow) => {
+    setDeleting(row);
+    setIsDeleteOpen(true);
+  }, []);
 
   const deleteRow = async (row: IDrillRow) => {
     try {
@@ -230,7 +149,7 @@ export function ChapterDrills({ chapter }: IChapterDrillsProps) {
             />
 
             <div className="flex items-center gap-2">
-              <StartSessionButton
+              <StartSessionTrigger
                 type={ESessionType.Learn}
                 chapters={[chapter]}
                 drillKeys={checkedKeys}
@@ -245,7 +164,7 @@ export function ChapterDrills({ chapter }: IChapterDrillsProps) {
                   </Button>
                 }
               />
-              <StartSessionButton
+              <StartSessionTrigger
                 type={ESessionType.Train}
                 chapters={[chapter]}
                 drillKeys={checkedKeys}
@@ -268,23 +187,14 @@ export function ChapterDrills({ chapter }: IChapterDrillsProps) {
                 </Alert>
               </div>
             ) : (
-              <ul className="m-0 list-none p-0">
-                {rows.map((row) => (
-                  <DrillRowItem
-                    key={row.drill.key}
-                    chapter={chapter}
-                    row={row}
-                    isSelected={selectedKeys.has(row.drill.key)}
-                    canDelete={rows.length > 1}
-                    onSelectChange={(isSelected) => setSelected([row.drill.key], isSelected)}
-                    onExport={() => exportRow(row)}
-                    onDelete={() => {
-                      setDeleting(row);
-                      setIsDeleteOpen(true);
-                    }}
-                  />
-                ))}
-              </ul>
+              <DrillList
+                chapter={chapter}
+                rows={rows}
+                selectedKeys={selectedKeys}
+                onSelectChange={selectRow}
+                onExport={exportRow}
+                onDelete={askToDeleteRow}
+              />
             )}
           </div>
         )}

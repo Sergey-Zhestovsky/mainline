@@ -6,7 +6,8 @@ import { ChapterDrills } from '@/components/ChapterDrills/ChapterDrills';
 import { formatAddedDate } from '@/components/ChapterTable/chapter-list';
 import { DeleteChapterDialog } from '@/components/DeleteChapterDialog/DeleteChapterDialog';
 import { NotFoundPage } from '@/components/NotFoundPage/NotFoundPage';
-import { StartSessionButton } from '@/components/StartSessionButton/StartSessionButton';
+import { StartSessionProvider } from '@/components/StartSession/StartSessionProvider';
+import { StartSessionTrigger } from '@/components/StartSession/StartSessionTrigger';
 import { ESessionType } from '@/core/training/types';
 import type { IChapterRecord } from '@/data/chapter/chapter.types';
 import { useChapter } from '@/hooks/useChapter';
@@ -66,71 +67,73 @@ function ChapterPage() {
   if (!chapter) return <NotFoundPage />;
 
   return (
-    <div className="mx-auto flex w-full max-w-300 flex-col gap-6 px-6 pt-8 pb-16 md:px-12">
-      <Link
-        to="/"
-        search={homeSearch}
-        className="-mb-3 -ml-1.5 inline-flex min-h-11 items-center gap-1.5 self-start rounded-sm text-body font-semibold text-muted no-underline hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link"
-      >
-        <ChevronLeftIcon size={18} />
-        Chapters
-      </Link>
+    <StartSessionProvider>
+      <div className="mx-auto flex w-full max-w-300 flex-col gap-6 px-6 pt-8 pb-16 md:px-12">
+        <Link
+          to="/"
+          search={homeSearch}
+          className="-mb-3 -ml-1.5 inline-flex min-h-11 items-center gap-1.5 self-start rounded-sm text-body font-semibold text-muted no-underline hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link"
+        >
+          <ChevronLeftIcon size={18} />
+          Chapters
+        </Link>
 
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-4 sm:flex-nowrap">
-          <h1
-            title={chapter.name}
-            className="my-[-0.2em] min-w-0 flex-[0_1_auto] truncate py-[0.2em] pr-[0.1em] font-serif text-h1"
-          >
-            {chapter.name}
-          </h1>
-
-          <div className="ml-auto flex flex-none items-center gap-3">
-            <StartSessionButton
-              type={ESessionType.Learn}
-              chapters={[chapter]}
-              trigger={
-                <Button variant="secondary" icon={GraduationCapIcon}>
-                  Learn chapter
-                </Button>
-              }
-            />
-            <StartSessionButton
-              type={ESessionType.Train}
-              chapters={[chapter]}
-              trigger={<Button icon={PlayIcon}>Train chapter</Button>}
-            />
-            <Menu
-              trigger={
-                <IconButton variant="outline" icon={MoreIcon} aria-label="More chapter actions" />
-              }
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-4 sm:flex-nowrap">
+            <h1
+              title={chapter.name}
+              className="my-[-0.2em] min-w-0 flex-[0_1_auto] truncate py-[0.2em] pr-[0.1em] font-serif text-h1"
             >
-              <MenuItem icon={DownloadIcon} onClick={() => exportChapter(chapter)}>
-                Export PGN
-              </MenuItem>
-              <MenuItem icon={TrashIcon} danger onClick={() => setIsDeleteOpen(true)}>
-                Delete chapter…
-              </MenuItem>
-            </Menu>
+              {chapter.name}
+            </h1>
+
+            <div className="ml-auto flex flex-none items-center gap-3">
+              <StartSessionTrigger
+                type={ESessionType.Learn}
+                chapters={[chapter]}
+                trigger={
+                  <Button variant="secondary" icon={GraduationCapIcon}>
+                    Learn chapter
+                  </Button>
+                }
+              />
+              <StartSessionTrigger
+                type={ESessionType.Train}
+                chapters={[chapter]}
+                trigger={<Button icon={PlayIcon}>Train chapter</Button>}
+              />
+              <Menu
+                trigger={
+                  <IconButton variant="outline" icon={MoreIcon} aria-label="More chapter actions" />
+                }
+              >
+                <MenuItem icon={DownloadIcon} onClick={() => exportChapter(chapter)}>
+                  Export PGN
+                </MenuItem>
+                <MenuItem icon={TrashIcon} danger onClick={() => setIsDeleteOpen(true)}>
+                  Delete chapter…
+                </MenuItem>
+              </Menu>
+            </div>
           </div>
+
+          <p className="m-0 text-body text-muted">
+            {formatCount(chapter.drillCount, 'drill')} · Added {formatAddedDate(chapter.createdAt)}
+          </p>
         </div>
 
-        <p className="m-0 text-body text-muted">
-          {formatCount(chapter.drillCount, 'drill')} · Added {formatAddedDate(chapter.createdAt)}
-        </p>
-      </div>
+        <div className="flex flex-wrap items-start gap-6">
+          <ChapterDrills chapter={chapter} />
+          <ChapterDetails chapter={chapter} />
+        </div>
 
-      <div className="flex flex-wrap items-start gap-6">
-        <ChapterDrills chapter={chapter} />
-        <ChapterDetails chapter={chapter} />
+        <DeleteChapterDialog
+          chapter={chapter}
+          open={isDeleteOpen}
+          onOpenChange={setIsDeleteOpen}
+          onConfirm={(deleting) => void deleteChapter(deleting)}
+        />
       </div>
-
-      <DeleteChapterDialog
-        chapter={chapter}
-        open={isDeleteOpen}
-        onOpenChange={setIsDeleteOpen}
-        onConfirm={(deleting) => void deleteChapter(deleting)}
-      />
-    </div>
+    </StartSessionProvider>
   );
 }

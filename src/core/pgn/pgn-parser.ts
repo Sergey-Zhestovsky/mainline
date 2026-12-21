@@ -18,6 +18,10 @@ export class PgnParser {
   private nextParseId = 0;
   private readonly pendingParses = new Map<number, IPendingParse>();
 
+  constructor() {
+    this.start();
+  }
+
   /** Parses a PGN on the main thread, loading the parser on first use. */
   private async parseOnMainThread(pgn: string): Promise<TPgnResult> {
     const { parsePgn } = await import('./pgn');
