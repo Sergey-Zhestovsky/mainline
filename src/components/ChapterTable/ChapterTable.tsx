@@ -1,11 +1,10 @@
 import { Link, useSearch } from '@tanstack/react-router';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 
 import { StartSessionTrigger } from '@/components/StartSession/StartSessionTrigger';
 import { ESessionType } from '@/core/training/types';
 import type { IChapterRecord } from '@/data/chapter/chapter.types';
 import { Button } from '@/ui/Button/Button';
-import { Card } from '@/ui/Card/Card';
 import { Checkbox } from '@/ui/Checkbox/Checkbox';
 import { IconButton } from '@/ui/IconButton/IconButton';
 import { FileIcon, GraduationCapIcon, MoreIcon, PlayIcon, TrashIcon } from '@/ui/icons/icons';
@@ -29,8 +28,40 @@ export interface IChapterTableProps {
   onDelete: (chapter: IChapterRecord) => void;
 }
 
-const cellClasses = `border-b border-border px-4 py-3 text-left align-middle first:pl-6 last:pr-3`;
-const headerClasses = `text-caption text-muted`;
+// The cells draw the table's frame themselves: its outer border, its rounded corners and its
+// background. A card around it would be drawn over by the sticky header's background.
+const cellClasses = `border-b border-border bg-surface px-4 py-3 text-left align-middle first:border-l-[1.5px] first:pl-6 last:border-r-[1.5px] last:pr-3`;
+
+interface IHeaderCellProps {
+  /** The column's width, such as "w-[34.4%]", and other classes for the cell. */
+  className: string;
+  /** Lines the label up at the end, for a column of numbers. */
+  alignEnd?: boolean;
+  /** The column's label. */
+  children: ReactNode;
+}
+
+/**
+ * Shows a column's label in the sticky header row. The cell itself is page background, and a box
+ * inside it draws the frame. So rows scrolling under the header don't show past its rounded
+ * corners.
+ */
+function HeaderCell({ className, alignEnd = false, children }: IHeaderCellProps) {
+  return (
+    <th scope="col" className={cn('group bg-bg p-0 font-normal', className)}>
+      <div
+        className={cn(
+          'flex min-h-10 items-center border-t-[1.5px] border-b border-border bg-surface px-4 text-caption text-muted',
+          'group-first:rounded-tl-lg group-first:border-l-[1.5px] group-first:pl-6',
+          'group-last:rounded-tr-lg group-last:border-r-[1.5px] group-last:pr-3',
+          alignEnd && 'justify-end',
+        )}
+      >
+        {children}
+      </div>
+    </th>
+  );
+}
 
 /**
  * Lists the chapters in a table. Each row shows a checkbox, name, target side, drill count and
@@ -49,31 +80,28 @@ export function ChapterTable({
   const [menuHandle] = useState(() => createMenuHandle<IChapterRecord>());
 
   return (
-    <Card flush className="overflow-x-auto">
-      <table className="w-full min-w-190 table-fixed border-separate border-spacing-0">
-        <thead>
+    // Below lg the table may be wider than the page, so it scrolls sideways in this box. Its header
+    // row then can't stick to the page.
+    <div className="max-lg:overflow-x-auto">
+      <table className="w-full min-w-190 table-fixed border-separate border-spacing-0 text-text">
+        {/* Sticks below Home's title row. */}
+        <thead className="sticky top-[calc(var(--header-height)+var(--title-row-height,0px))] z-10">
           <tr>
-            <th scope="col" className={cn(cellClasses, 'w-[4.6%] pr-0')}>
+            <HeaderCell className="w-[4.6%]">
               <span className="sr-only">Select</span>
-            </th>
-            <th scope="col" className={cn(cellClasses, headerClasses, 'w-[34.4%]')}>
-              Chapter
-            </th>
-            <th scope="col" className={cn(cellClasses, headerClasses, 'w-[9.5%]')}>
-              Target side
-            </th>
-            <th scope="col" className={cn(cellClasses, headerClasses, 'w-[9.4%] text-right')}>
+            </HeaderCell>
+            <HeaderCell className="w-[34.4%]">Chapter</HeaderCell>
+            <HeaderCell className="w-[9.5%]">Target side</HeaderCell>
+            <HeaderCell className="w-[9.4%]" alignEnd>
               Drills
-            </th>
-            <th scope="col" className={cn(cellClasses, headerClasses, 'w-[16.2%]')}>
-              Added
-            </th>
-            <th scope="col" className={cn(cellClasses, 'w-[25.9%]')}>
+            </HeaderCell>
+            <HeaderCell className="w-[16.2%]">Added</HeaderCell>
+            <HeaderCell className="w-[25.9%]">
               <span className="sr-only">Actions</span>
-            </th>
+            </HeaderCell>
           </tr>
         </thead>
-        <tbody className="[&>tr:last-child>*]:border-b-0">
+        <tbody className="[&>tr:last-child>*]:border-b-[1.5px] [&>tr:last-child>*:first-child]:rounded-bl-lg [&>tr:last-child>*:last-child]:rounded-br-lg">
           {chapters.map((chapter) => (
             <tr key={chapter.id}>
               <td className={cn(cellClasses, 'pr-0')}>
@@ -162,6 +190,6 @@ export function ChapterTable({
           );
         }}
       </Menu>
-    </Card>
+    </div>
   );
 }

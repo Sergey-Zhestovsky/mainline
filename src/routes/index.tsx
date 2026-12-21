@@ -1,5 +1,5 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router';
-import { useMemo, useState } from 'react';
+import { type ReactNode, useMemo, useRef, useState } from 'react';
 import * as v from 'valibot';
 
 import {
@@ -15,6 +15,8 @@ import { StartSessionTrigger } from '@/components/StartSession/StartSessionTrigg
 import { ESessionType, ETargetSide } from '@/core/training/types';
 import type { IChapterRecord } from '@/data/chapter/chapter.types';
 import { useChapters } from '@/hooks/useChapters';
+import { useHeightVariable } from '@/hooks/useHeightVariable';
+import { useIsStuck } from '@/hooks/useIsStuck';
 import { Button } from '@/ui/Button/Button';
 import { Checkbox } from '@/ui/Checkbox/Checkbox';
 import {
@@ -123,6 +125,38 @@ function NoMatchingChapters({ query, onClearFilters }: INoMatchingChaptersProps)
   );
 }
 
+interface ITitleRowProps {
+  /** The buttons beside the title. */
+  children: ReactNode;
+}
+
+/**
+ * Shows the page title and its buttons. The row sticks below the app header, and the title
+ * shrinks while it is stuck. The table's header row sticks below it.
+ */
+function TitleRow({ children }: ITitleRowProps) {
+  const rowRef = useRef<HTMLDivElement>(null);
+  const isStuck = useIsStuck(rowRef);
+  useHeightVariable(rowRef, '--title-row-height');
+
+  return (
+    <div
+      ref={rowRef}
+      className="sticky top-(--header-height) z-15 -my-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 bg-bg py-3"
+    >
+      <h1
+        className={cn(
+          'h-14.5 origin-left font-serif text-h1 leading-14.5 transition-transform duration-200 motion-reduce:transition-none',
+          isStuck && 'scale-[calc(38/48)]',
+        )}
+      >
+        Chapters
+      </h1>
+      {children}
+    </div>
+  );
+}
+
 /** Lists the chapters, with search, side filter and sort, and starts sessions on them. */
 function HomePage() {
   const query = Route.useSearch();
@@ -178,8 +212,7 @@ function HomePage() {
   return (
     <StartSessionProvider>
       <div className="mx-auto flex w-full max-w-300 flex-col gap-7 px-6 pt-12 pb-16 md:px-12">
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
-          <h1 className="font-serif text-h1">Chapters</h1>
+        <TitleRow>
           {chapters.length > 0 && (
             <div className="flex flex-wrap items-center gap-3">
               <StartSessionTrigger
@@ -200,7 +233,7 @@ function HomePage() {
               <ImportChapterDialog trigger={<Button icon={PlusIcon}>Add chapter</Button>} />
             </div>
           )}
-        </div>
+        </TitleRow>
 
         {chapters.length === 0 ? (
           <EmptyChapters />
