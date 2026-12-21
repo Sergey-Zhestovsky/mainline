@@ -1,6 +1,6 @@
 import { createRouter } from '@tanstack/react-router';
 
-import type { IChapterListQuery } from '@/components/ChapterTable/chapter-list';
+import type { IChapterListQuery } from '@/components/ChapterList/chapter-list';
 import { PassErrorUp } from '@/components/ErrorPage/PassErrorUp';
 
 import { routeTree } from './routeTree.gen';

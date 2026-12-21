@@ -1,11 +1,16 @@
-/* The squares, drawn as one background so the board shows before its pieces. A8 is light. */
+/* The squares, drawn under the pieces so the board shows before them. A8 is light. */
 .mn-chess-board-preview {
   background-color: var(--color-square-light);
-  background-image: conic-gradient(
-    var(--color-square-dark) 0 25%,
-    var(--color-square-light) 0 50%,
-    var(--color-square-dark) 0 75%,
-    var(--color-square-light) 0
-  );
-  background-size: 25% 25%;
+}
+
+/*
+ * The dark squares: one mask over the whole board, not a repeated background tile. A tile is
+ * rounded to whole device pixels and drifts, so the squares wouldn't line up with the pieces.
+ */
+.mn-chess-board-preview::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-square-dark);
+  mask: url('./chess-board-squares.svg') 0 0 / 100% 100% no-repeat;
 }

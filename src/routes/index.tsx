@@ -1,30 +1,37 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router';
-import { useMemo, useState } from 'react';
+import { type ReactNode, useCallback, useMemo, useRef, useState } from 'react';
 import * as v from 'valibot';
 
 import {
   EChapterSort,
   type IChapterListQuery,
   listChapters,
-} from '@/components/ChapterTable/chapter-list';
-import { ChapterTable } from '@/components/ChapterTable/ChapterTable';
+} from '@/components/ChapterList/chapter-list';
+import { ChapterCards } from '@/components/ChapterList/ChapterCards';
+import { ChapterTable } from '@/components/ChapterList/ChapterTable';
 import { DeleteChapterDialog } from '@/components/DeleteChapterDialog/DeleteChapterDialog';
 import { ImportChapterDialog } from '@/components/ImportChapterDialog/ImportChapterDialog';
 import { StartSessionProvider } from '@/components/StartSession/StartSessionProvider';
 import { StartSessionTrigger } from '@/components/StartSession/StartSessionTrigger';
 import { ESessionType, ETargetSide } from '@/core/training/types';
 import type { IChapterRecord } from '@/data/chapter/chapter.types';
+import { EHomeView } from '@/data/device-prefs/device-prefs.types';
 import { useChapters } from '@/hooks/useChapters';
+import { useDevicePref } from '@/hooks/useDevicePref';
+import { useHeightVariable } from '@/hooks/useHeightVariable';
+import { useIsStuck } from '@/hooks/useIsStuck';
 import { Button } from '@/ui/Button/Button';
 import { Checkbox } from '@/ui/Checkbox/Checkbox';
 import {
   CheckIcon,
   CloseIcon,
   FileIcon,
+  GridIcon,
   PlayIcon,
   PlusIcon,
   SearchOffIcon,
   SortIcon,
+  TableIcon,
 } from '@/ui/icons/icons';
 import { Menu, MenuItem } from '@/ui/Menu/Menu';
 import { SearchInput } from '@/ui/SearchInput/SearchInput';
@@ -57,6 +64,11 @@ const SIDE_FILTER_OPTIONS = [
   { value: ETargetSide.White, label: 'White' },
   { value: ETargetSide.Black, label: 'Black' },
   { value: ETargetSide.Both, label: 'Both' },
+] as const;
+
+const VIEW_OPTIONS = [
+  { 'value': EHomeView.Table, 'icon': TableIcon, 'aria-label': 'Table view' },
+  { 'value': EHomeView.Cards, 'icon': GridIcon, 'aria-label': 'Card view' },
 ] as const;
 
 const SORT_LABELS: Record<EChapterSort, string> = {
@@ -123,12 +135,45 @@ function NoMatchingChapters({ query, onClearFilters }: INoMatchingChaptersProps)
   );
 }
 
+interface ITitleRowProps {
+  /** The buttons beside the title. */
+  children: ReactNode;
+}
+
+/**
+ * Shows the page title and its buttons. The row sticks below the app header, and the title
+ * shrinks while it is stuck. The table's header row sticks below it.
+ */
+function TitleRow({ children }: ITitleRowProps) {
+  const rowRef = useRef<HTMLDivElement>(null);
+  const isStuck = useIsStuck(rowRef);
+  useHeightVariable(rowRef, '--title-row-height');
+
+  return (
+    <div
+      ref={rowRef}
+      className="sticky top-(--header-height) z-15 -my-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 bg-bg py-3"
+    >
+      <h1
+        className={cn(
+          'h-14.5 origin-left font-serif text-h1 leading-14.5 transition-transform duration-200 motion-reduce:transition-none',
+          isStuck && 'scale-[calc(38/48)]',
+        )}
+      >
+        Chapters
+      </h1>
+      {children}
+    </div>
+  );
+}
+
 /** Lists the chapters, with search, side filter and sort, and starts sessions on them. */
 function HomePage() {
   const query = Route.useSearch();
   const navigate = Route.useNavigate();
   const toast = useToast();
   const { chapters, isLoading, removeChapter } = useChapters();
+  const [view, setView] = useDevicePref('homeView');
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(() => new Set());
   // Kept after the dialog closes, so its text stays put while it fades out.
   const [deleting, setDeleting] = useState<IChapterRecord | null>(null);
@@ -141,12 +186,13 @@ function HomePage() {
   const isAllShownSelected =
     shownChapters.length > 0 && shownSelectedCount === shownChapters.length;
   const drillCount = chapters.reduce((sum, chapter) => sum + chapter.drillCount, 0);
+  const ChapterList = view === EHomeView.Cards ? ChapterCards : ChapterTable;
 
   const updateQuery = (patch: Partial<IChapterListQuery>, replace = false) => {
     void navigate({ search: (previous) => ({ ...previous, ...patch }), replace });
   };
 
-  const setSelected = (ids: Iterable<string>, isSelected: boolean) => {
+  const setSelected = useCallback((ids: Iterable<string>, isSelected: boolean) => {
     setSelectedIds((current) => {
       const next = new Set(current);
 
@@ -157,7 +203,13 @@ function HomePage() {
 
       return next;
     });
-  };
+  }, []);
+
+  // Keeps its identity, so checking one chapter re-renders only its own row or card.
+  const selectChapter = useCallback(
+    (chapter: IChapterRecord, isSelected: boolean) => setSelected([chapter.id], isSelected),
+    [setSelected],
+  );
 
   const exportChapter = (chapter: IChapterRecord) => {
     downloadFile(`${toFileName(chapter.name)}.pgn`, chapter.pgn, 'application/x-chess-pgn');
@@ -178,8 +230,7 @@ function HomePage() {
   return (
     <StartSessionProvider>
       <div className="mx-auto flex w-full max-w-300 flex-col gap-7 px-6 pt-12 pb-16 md:px-12">
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
-          <h1 className="font-serif text-h1">Chapters</h1>
+        <TitleRow>
           {chapters.length > 0 && (
             <div className="flex flex-wrap items-center gap-3">
               <StartSessionTrigger
@@ -200,7 +251,7 @@ function HomePage() {
               <ImportChapterDialog trigger={<Button icon={PlusIcon}>Add chapter</Button>} />
             </div>
           )}
-        </div>
+        </TitleRow>
 
         {chapters.length === 0 ? (
           <EmptyChapters />
@@ -243,6 +294,12 @@ function HomePage() {
                       </MenuItem>
                     ))}
                   </Menu>
+                  <SegmentedControl
+                    aria-label="View"
+                    options={VIEW_OPTIONS}
+                    value={view}
+                    onValueChange={setView}
+                  />
                 </div>
 
                 <Checkbox
@@ -264,10 +321,10 @@ function HomePage() {
               </div>
 
               {shownChapters.length > 0 ? (
-                <ChapterTable
+                <ChapterList
                   chapters={shownChapters}
                   selectedIds={selectedIds}
-                  onSelectChange={(chapter, isSelected) => setSelected([chapter.id], isSelected)}
+                  onSelectChange={selectChapter}
                   onExport={exportChapter}
                   onDelete={(chapter) => {
                     setDeleting(chapter);

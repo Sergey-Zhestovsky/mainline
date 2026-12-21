@@ -1,20 +1,34 @@
 import { Toggle } from '@base-ui/react/toggle';
 import { ToggleGroup } from '@base-ui/react/toggle-group';
-import { useState } from 'react';
-import type { ReactNode } from 'react';
+import { type ComponentType, type ReactNode, useState } from 'react';
 
+import type { IIconProps } from '@/ui/icons/icons';
 import { cn } from '@/utils/cn';
 
-export interface ISegmentedOption<TValue extends string> {
+/** An option that shows text. */
+export interface ISegmentedTextOption<TValue extends string> {
   /** The value reported when it is selected. */
   value: TValue;
   /** The text on the option. */
   label: ReactNode;
 }
 
+/** An option that shows an icon alone. */
+export interface ISegmentedIconOption<TValue extends string> {
+  /** The value reported when it is selected. */
+  'value': TValue;
+  /** The icon on the option. */
+  'icon': ComponentType<IIconProps>;
+  /** The option's accessible name, since it shows no text. */
+  'aria-label': string;
+}
+
+export type TSegmentedOption<TValue extends string> =
+  ISegmentedTextOption<TValue> | ISegmentedIconOption<TValue>;
+
 export interface ISegmentedControlProps<TValue extends string> {
   /** The choices, in display order. */
-  'options': readonly ISegmentedOption<TValue>[];
+  'options': readonly TSegmentedOption<TValue>[];
   /** The selected value, for a controlled control. */
   'value'?: TValue;
   /** The value selected at first, for an uncontrolled control. Defaults to the first option. */
@@ -65,15 +79,22 @@ export function SegmentedControl<TValue extends string>({
       )}
       {...aria}
     >
-      {options.map((option) => (
-        <Toggle
-          key={option.value}
-          value={option.value}
-          className="cursor-pointer rounded-full px-4 py-1.5 text-body/[1.5] font-semibold whitespace-nowrap text-text transition-colors duration-150 select-none not-data-disabled:not-data-pressed:hover:bg-wash focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link data-disabled:cursor-default data-pressed:bg-accent data-pressed:text-on-accent"
-        >
-          {option.label}
-        </Toggle>
-      ))}
+      {options.map((option) => {
+        const isIcon = 'icon' in option;
+        return (
+          <Toggle
+            key={option.value}
+            value={option.value}
+            aria-label={isIcon ? option['aria-label'] : undefined}
+            className={cn(
+              'cursor-pointer rounded-full py-1.5 text-body/[1.5] font-semibold whitespace-nowrap text-text transition-colors duration-150 select-none not-data-disabled:not-data-pressed:hover:bg-wash focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link data-disabled:cursor-default data-pressed:bg-accent data-pressed:text-on-accent',
+              isIcon ? 'flex px-3' : 'px-4',
+            )}
+          >
+            {isIcon ? <option.icon size={20} /> : option.label}
+          </Toggle>
+        );
+      })}
     </ToggleGroup>
   );
 }

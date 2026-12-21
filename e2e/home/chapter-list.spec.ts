@@ -215,6 +215,88 @@ test.describe('Chapter list', () => {
     });
   });
 
+  test.describe('card view', () => {
+    test.beforeEach(async ({ home }) => {
+      await home.goto();
+      await restoreBackup(home, { chapters: CHAPTERS });
+    });
+
+    test('lists the chapters as cards, and remembers the view after a reload', async ({ home }) => {
+      await expect(home.viewOption('Table view')).toHaveAttribute('aria-pressed', 'true');
+
+      await home.viewOption('Card view').click();
+
+      await expect(home.rowNames).toHaveCount(0);
+      await expect(home.cards).toHaveCount(CHAPTERS.length);
+      const card = home.card('Sicilian Najdorf');
+      await expect(card.getByRole('img', { name: 'Last position of the line' })).toBeVisible();
+      await expect(card).toContainText('Black');
+      await expect(card).toContainText('1 drill');
+      await expect(card.getByRole('button', { name: 'Train Sicilian Najdorf' })).toBeVisible();
+
+      await home.reload();
+
+      await expect(home.viewOption('Card view')).toHaveAttribute('aria-pressed', 'true');
+      await expect(home.cards).toHaveCount(CHAPTERS.length);
+    });
+
+    test('keeps the search, filter and selection when the view changes', async ({ home }) => {
+      await home.searchInput.fill('line');
+      await home.rowCheckbox('Line 10').check();
+
+      await home.viewOption('Card view').click();
+
+      await expect(home.cards.getByRole('link')).toHaveText(['Line 10', 'Line 2']);
+      await expect(home.rowCheckbox('Line 10')).toBeChecked();
+      await expect(home.trainSelectedButton).toHaveText('Train selected · 1');
+    });
+  });
+
+  test.describe('with many chapters', () => {
+    /** 200 one-line chapters, numbered so name order is easy to check. */
+    const MANY: IBackupChapter[] = Array.from({ length: 200 }, (_, index) => ({
+      name: `Chapter ${String(index + 1).padStart(3, '0')}`,
+      side: 'white',
+      pgn: PGN.oneLine,
+    }));
+
+    test.beforeEach(async ({ home }) => {
+      await home.goto();
+      await restoreBackup(home, { chapters: MANY });
+      await home.sortBy('Name A–Z');
+    });
+
+    test('renders only the table rows near the screen, and the rest on scroll', async ({
+      home,
+      page,
+    }) => {
+      await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '201');
+      await expect(home.rowNames.first()).toHaveText('Chapter 001');
+      expect(await home.rowNames.count()).toBeLessThan(60);
+
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+
+      await expect(home.rowNames.last()).toHaveText('Chapter 200');
+      await expect(home.rowNames.first()).not.toHaveText('Chapter 001');
+    });
+
+    test('renders only the cards near the screen, and the rest on scroll', async ({
+      home,
+      page,
+    }) => {
+      await home.viewOption('Card view').click();
+
+      await expect(home.cards.first()).toHaveAttribute('aria-posinset', '1');
+      await expect(home.cards.first()).toHaveAttribute('aria-setsize', '200');
+      expect(await home.cards.count()).toBeLessThan(40);
+
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+
+      await expect(home.cards.last()).toHaveAttribute('aria-posinset', '200');
+      await expect(home.card('Chapter 200')).toBeVisible();
+    });
+  });
+
   test.describe('with chapters of one side', () => {
     test('says nothing matches a side with no chapters', async ({ home }) => {
       await home.goto();

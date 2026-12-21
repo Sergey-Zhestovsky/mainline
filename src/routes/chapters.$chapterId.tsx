@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 import { ChapterDetails } from '@/components/ChapterDetails/ChapterDetails';
 import { ChapterDrills } from '@/components/ChapterDrills/ChapterDrills';
-import { formatAddedDate } from '@/components/ChapterTable/chapter-list';
+import { formatAddedDate } from '@/components/ChapterList/chapter-list';
 import { DeleteChapterDialog } from '@/components/DeleteChapterDialog/DeleteChapterDialog';
 import { NotFoundPage } from '@/components/NotFoundPage/NotFoundPage';
 import { StartSessionProvider } from '@/components/StartSession/StartSessionProvider';

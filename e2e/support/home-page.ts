@@ -22,6 +22,8 @@ export class HomePage {
   readonly sortButton: Locator;
   readonly selectAll: Locator;
   readonly rowNames: Locator;
+  readonly viewSwitch: Locator;
+  readonly cards: Locator;
   readonly resumeButton: Locator;
   readonly importDialog: Locator;
   readonly confirmDialog: Locator;
@@ -41,6 +43,8 @@ export class HomePage {
     this.sortButton = page.getByRole('button', { name: SORT_LABEL });
     this.selectAll = page.getByRole('checkbox', { name: /^(Select|Deselect) all \d+$/ });
     this.rowNames = page.getByRole('rowheader');
+    this.viewSwitch = page.getByRole('group', { name: 'View' });
+    this.cards = page.getByRole('list', { name: 'Chapters' }).getByRole('listitem');
     this.resumeButton = page.getByRole('button', { name: 'Resume session' });
     this.importDialog = page.getByRole('dialog', { name: 'Import a PGN' });
     this.confirmDialog = page.getByRole('alertdialog');
@@ -79,6 +83,16 @@ export class HomePage {
   /** Finds a side filter option. */
   sideOption(label: TSideFilterLabel) {
     return this.sideFilter.getByRole('button', { name: label, exact: true });
+  }
+
+  /** Finds an option of the table and card view switch. */
+  viewOption(label: 'Table view' | 'Card view') {
+    return this.viewSwitch.getByRole('button', { name: label, exact: true });
+  }
+
+  /** Finds a chapter's card by its exact name. */
+  card(name: string) {
+    return this.cards.filter({ has: this.page.getByRole('link', { name, exact: true }) });
   }
 
   /** Finds the checkbox that selects a chapter. */
