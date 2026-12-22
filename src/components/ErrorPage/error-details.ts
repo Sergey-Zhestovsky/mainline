@@ -52,17 +52,44 @@ const describeError = (error: unknown) => {
   return stack ? `${head}\n${stack}` : head;
 };
 
+/** How many causes deep the details go, so a chain that loops back on itself still ends. */
+const MAX_CAUSES = 5;
+
 /**
- * Writes what a bug report needs: the error with its stack, then the app version, the browser,
- * the system and the time it happened.
+ * Reads what caused an error. Dexie keeps the IndexedDB error in `inner` rather than `cause`,
+ * and that is often the part that explains a storage failure.
+ */
+const getCause = (error: unknown): unknown => {
+  if (!(error instanceof Error)) return undefined;
+  return error.cause ?? (error as { inner?: unknown }).inner;
+};
+
+/** Gives the error, then each error that caused it, with their stacks. */
+const describeErrorChain = (error: unknown) => {
+  const parts = [describeError(error)];
+  const seen = new Set<unknown>([error]);
+  let cause = getCause(error);
+
+  while (cause !== undefined && cause !== null && !seen.has(cause) && parts.length <= MAX_CAUSES) {
+    parts.push(`Caused by: ${describeError(cause)}`);
+    seen.add(cause);
+    cause = getCause(cause);
+  }
+
+  return parts.join('\n');
+};
+
+/**
+ * Writes what a bug report needs: the error with its stack and the errors that caused it, then
+ * the app version and commit, the browser, the system and the time it happened.
  */
 export const formatErrorDetails = (error: unknown, userAgent: string, time: Date) => {
   const device = [
-    `Mainline ${__APP_VERSION__}`,
+    `Mainline ${__APP_VERSION__} (${__APP_COMMIT__})`,
     describeBrowser(userAgent),
     describeSystem(userAgent),
     timeFormat.format(time),
   ];
 
-  return `${describeError(error)}\n\n${device.join(' · ')}`;
+  return `${describeErrorChain(error)}\n\n${device.join(' · ')}`;
 };

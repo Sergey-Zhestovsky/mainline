@@ -1,5 +1,6 @@
 /// <reference types="vitest/config" />
 
+import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -68,9 +69,22 @@ const packageJson = JSON.parse(
   fs.readFileSync(new URL('./package.json', import.meta.url), 'utf8'),
 ) as { version: string };
 
+/**
+ * Reads the short hash of the commit the app is built from, so a bug report names the exact code.
+ * Gives "unknown" outside a git checkout.
+ */
+const readCommit = () => {
+  try {
+    return execSync('git rev-parse --short HEAD', { encoding: 'utf8' }).trim();
+  } catch {
+    return 'unknown';
+  }
+};
+
 export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(packageJson.version),
+    __APP_COMMIT__: JSON.stringify(readCommit()),
   },
   plugins: [
     // Must come before the React plugin.

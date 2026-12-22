@@ -16,7 +16,7 @@ const CHROME_ANDROID =
 /** 20 Dec 2026, 13:42 in local time. */
 const TIME = new Date(2026, 11, 20, 13, 42);
 
-const DEVICE_LINE = `Mainline ${__APP_VERSION__} · Chrome 131 · Windows · 20 Dec 2026, 13:42`;
+const DEVICE_LINE = `Mainline ${__APP_VERSION__} (${__APP_COMMIT__}) · Chrome 131 · Windows · 20 Dec 2026, 13:42`;
 
 /** Makes an error with a stack of the given text. */
 const makeError = (message: string, stack: string | undefined) => {
@@ -80,6 +80,47 @@ describe('error-details', () => {
 
       expect(formatErrorDetails(error, CHROME_WINDOWS, TIME)).toBe(
         `TypeError: Cannot read 'moves'\n\n${DEVICE_LINE}`,
+      );
+    });
+
+    it('lists each error that caused it, with its stack', () => {
+      const storage = makeError('Internal error opening backing store', undefined);
+      storage.name = 'UnknownError';
+      const repository = new Error('The data could not be read or saved.', { cause: storage });
+      repository.stack = 'Error: The data could not be read or saved.\n    at save (repo.ts:9:3)';
+      const crash = new Error('Saving the session failed.', { cause: repository });
+      crash.stack = undefined;
+
+      expect(formatErrorDetails(crash, CHROME_WINDOWS, TIME)).toBe(
+        [
+          'Error: Saving the session failed.',
+          'Caused by: Error: The data could not be read or saved.',
+          '    at save (repo.ts:9:3)',
+          'Caused by: UnknownError: Internal error opening backing store',
+          '',
+          DEVICE_LINE,
+        ].join('\n'),
+      );
+    });
+
+    it("follows Dexie's inner error when there is no cause", () => {
+      const inner = makeError('Quota exceeded', undefined);
+      inner.name = 'QuotaExceededError';
+      const dexie = Object.assign(makeError('Write failed', undefined), { inner });
+
+      expect(formatErrorDetails(dexie, CHROME_WINDOWS, TIME)).toBe(
+        `TypeError: Write failed\nCaused by: QuotaExceededError: Quota exceeded\n\n${DEVICE_LINE}`,
+      );
+    });
+
+    it('stops at a cause that loops back to an error already listed', () => {
+      const first = makeError('First', undefined);
+      const second = makeError('Second', undefined);
+      first.cause = second;
+      second.cause = first;
+
+      expect(formatErrorDetails(first, CHROME_WINDOWS, TIME)).toBe(
+        `TypeError: First\nCaused by: TypeError: Second\n\n${DEVICE_LINE}`,
       );
     });
 

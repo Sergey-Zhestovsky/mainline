@@ -25,7 +25,7 @@ describe('ErrorPage', () => {
       render(<ErrorPage error={new Error('Disk on fire')} />);
 
       const details = screen.getByText(/Error: Disk on fire/);
-      expect(details).toHaveTextContent(`Mainline ${__APP_VERSION__}`);
+      expect(details).toHaveTextContent(`Mainline ${__APP_VERSION__} (${__APP_COMMIT__})`);
     });
 
     it('copies the details, and says so', async () => {
