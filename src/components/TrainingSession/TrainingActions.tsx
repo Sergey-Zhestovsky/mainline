@@ -120,6 +120,7 @@ export function TrainingActions({
       key="retryDrill"
       variant="text"
       icon={RetryIcon}
+      className="w-full"
       onClick={() => dispatch({ type: 'retryDrill' })}
     >
       Retry drill
