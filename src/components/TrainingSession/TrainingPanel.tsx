@@ -17,7 +17,6 @@ import { MoveCommentNote } from './MoveCommentNote';
 import { MoveList } from './MoveList';
 import {
   buildMoveRows,
-  describeLearnStep,
   describeMoveProgress,
   describeStatus,
   getCurrentDrill,
@@ -49,8 +48,6 @@ const STATUS_ALERTS: Record<TStatusTone, { tone: TAlertTone; icon?: ComponentTyp
   learn: { tone: 'warning', icon: GraduationCapIcon },
 };
 
-const chipClasses = 'inline-flex items-center rounded-full bg-chip px-2.5 py-1.25 text-caption';
-
 /**
  * Shows the drill beside the board: its name, the side and move, what to do now, the author's
  * comments, the moves played and the buttons for the next step.
@@ -65,7 +62,6 @@ export function TrainingPanel({
   const progress = buildSessionProgress(session)!;
   const status = describeStatus(session, attempt);
   const alert = STATUS_ALERTS[status.tone];
-  const learnStep = describeLearnStep(attempt);
   const title = nameDrill(progress);
   const isLearning = attempt.learn?.step === ELearnStep.Learning;
   const comments = showComments || isLearning ? findMoveComments(session) : [];
@@ -88,8 +84,9 @@ export function TrainingPanel({
           </h1>
           <div className="flex flex-wrap items-center gap-2">
             <SideChip side={progress.side}>You play {nameSide(progress.side)}</SideChip>
-            <span className={chipClasses}>{describeMoveProgress(progress)}</span>
-            {learnStep && <span className={chipClasses}>{learnStep}</span>}
+            <span className="inline-flex items-center rounded-full border border-transparent bg-chip px-2.75 py-1.25 text-caption whitespace-nowrap text-text">
+              {describeMoveProgress(progress)}
+            </span>
           </div>
         </div>
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto">

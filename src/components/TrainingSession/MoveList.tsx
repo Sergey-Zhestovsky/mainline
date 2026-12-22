@@ -14,8 +14,8 @@ function MoveCell({ cell }: { cell: IMoveCell | null }) {
   return (
     <span
       className={cn(
-        'block rounded-[4px] px-1.5 py-px',
-        cell.isLast && 'bg-chip',
+        'block rounded-[4px] p-(--move-padding)',
+        cell.isLast && 'bg-move-list-last',
         cell.san === null && 'text-muted',
       )}
     >
@@ -35,18 +35,23 @@ export function MoveList({ rows }: IMoveListProps) {
       <div
         role="log"
         aria-label="Moves"
-        className="flex h-[calc(8*(1.45em+2px))] flex-col-reverse justify-end overflow-y-auto rounded-[10px] bg-sunken text-pgn [@media(max-height:800px)]:h-[calc(4*(1.45em+2px))]"
+        // A row is one line of text plus the cell padding above and below it. The box fits 8 whole
+        // rows, or 4 on short screens.
+        className="flex h-[calc(8*(1lh+2*var(--move-padding)))] flex-col-reverse overflow-y-auto rounded-[10px] bg-sunken text-pgn [--move-padding:--spacing(1.5)] [@media(max-height:800px)]:h-[calc(4*(1lh+2*var(--move-padding)))]"
       >
-        <ol>
+        {/* Reversed, so the newest move stays in view at the bottom. The auto margin keeps a short
+            list at the top; unlike justify-end, it gives way when the list overflows, so the
+            list can still scroll. */}
+        <ol className="mb-auto">
           {rows.map((row, index) => (
             <li
               key={row.moveNumber}
               className={cn(
-                'grid grid-cols-[28px_72px_72px] gap-x-1 px-2.5',
-                index % 2 === 0 && 'bg-muted/3',
+                'grid grid-cols-[28px_72px_72px] gap-x-1 px-4',
+                index % 2 === 0 && 'bg-move-list-stripe',
               )}
             >
-              <span className="py-px text-muted">{row.moveNumber}.</span>
+              <span className="py-(--move-padding) text-muted">{row.moveNumber}.</span>
               <MoveCell cell={row.white} />
               <MoveCell cell={row.black} />
             </li>

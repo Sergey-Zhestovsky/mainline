@@ -140,7 +140,7 @@ describe('TrainingPanel', () => {
     );
     const { dispatch } = renderPanel(learned);
 
-    expect(screen.getByText('Practice 1 of 3', { selector: 'span' })).toBeInTheDocument();
+    expect(screen.getByText('Practice 1 of 3')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Show again' }));
     expect(dispatch).toHaveBeenLastCalledWith({ type: 'showAgain' });
     fireEvent.click(screen.getByRole('button', { name: 'Skip' }));
