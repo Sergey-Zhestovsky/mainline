@@ -12,6 +12,7 @@ import { Alert, type TAlertTone } from '@/ui/Alert/Alert';
 import { Card } from '@/ui/Card/Card';
 import { GraduationCapIcon, HandIcon, type IIconProps } from '@/ui/icons/icons';
 import { SideChip } from '@/ui/SideChip/SideChip';
+import { formatCount } from '@/utils/format-count';
 
 import { MoveCommentNote } from './MoveCommentNote';
 import { MoveList } from './MoveList';
@@ -31,6 +32,8 @@ export interface ITrainingPanelProps {
   session: ISession;
   /** Its current attempt. */
   attempt: IAttempt;
+  /** Every drill is done, though the attempt shown isn't. It ends after a skip on the last drill. */
+  isSessionDone?: boolean;
   /** Applies what the user asks of the session. */
   dispatch: (action: TSessionAction) => void;
   /** Shows the author's comments. The learning step shows them either way. */
@@ -55,18 +58,26 @@ const STATUS_ALERTS: Record<TStatusTone, { tone: TAlertTone; icon?: ComponentTyp
 export function TrainingPanel({
   session,
   attempt,
+  isSessionDone = false,
   dispatch,
   showComments,
   onFinish,
 }: ITrainingPanelProps) {
   const progress = buildSessionProgress(session)!;
-  const status = describeStatus(session, attempt);
+  const status = isSessionDone
+    ? {
+        tone: 'success' as const,
+        title: 'Session complete',
+        text: `All ${formatCount(session.tasks.length, 'drill')} done.`,
+      }
+    : describeStatus(session, attempt);
   const alert = STATUS_ALERTS[status.tone];
   const title = nameDrill(progress);
   const isLearning = attempt.learn?.step === ELearnStep.Learning;
   const comments = showComments || isLearning ? findMoveComments(session) : [];
   const isPending =
-    attempt.phase === EAttemptPhase.UserToMove || attempt.phase === EAttemptPhase.Wrong;
+    !isSessionDone &&
+    (attempt.phase === EAttemptPhase.UserToMove || attempt.phase === EAttemptPhase.Wrong);
   const sans = getCurrentDrill(session, attempt)
     .plies.slice(0, attempt.played.length)
     .map((ply) => ply.san);
@@ -102,6 +113,7 @@ export function TrainingPanel({
           <TrainingActions
             session={session}
             attempt={attempt}
+            isSessionDone={isSessionDone}
             dispatch={dispatch}
             onFinish={onFinish}
           />

@@ -24,6 +24,8 @@ export interface IBoardProps {
   attempt: IAttempt;
   /** Called with each action the user takes on the board. */
   onAction: (action: TAttemptAction) => void;
+  /** Shows the attempt without letting the user move or undo a wrong move. */
+  isLocked?: boolean;
   /** How fast pieces move. Defaults to normal. */
   animationSpeed?: EAnimationSpeed;
   /** Shows dots on the squares a picked-up piece may go to. Defaults to true. */
@@ -60,6 +62,7 @@ const ANIMATION_MS: Record<EAnimationSpeed, number> = {
 export function Board({
   attempt,
   onAction,
+  isLocked = false,
   animationSpeed = EAnimationSpeed.Normal,
   showMoveHints = true,
   className,
@@ -118,7 +121,7 @@ export function Board({
   // A move made by clicking squares lands when the press starts, so the click that ends the same
   // press would undo it at once. Only a click whose press started on the attempt shown now counts.
   const pressedAttemptRef = useRef<IAttempt | null>(null);
-  const isWrong = attempt.phase === EAttemptPhase.Wrong;
+  const isWrong = !isLocked && attempt.phase === EAttemptPhase.Wrong;
 
   return (
     <div
@@ -140,7 +143,7 @@ export function Board({
         marks={marks}
         arrows={arrows}
         badges={badges}
-        movableColor={view.movable ?? 'none'}
+        movableColor={isLocked ? 'none' : (view.movable ?? 'none')}
         onMove={handleMove}
         promotion={
           pendingPromotion && view.movable

@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import { Board } from '@/components/Board/Board';
 import type { ISession } from '@/core/training/types';
 import { buildSessionProgress } from '@/core/training/view';
@@ -28,8 +30,15 @@ export function TrainingSession({ initial }: ITrainingSessionProps) {
   const { settings } = useSettings();
   const { end } = useTrainingSession();
 
-  const attempt = session.currentAttempt;
-  const progress = buildSessionProgress(session);
+  // Skip on the last drill ends the session and leaves no attempt. The board and the panel keep
+  // showing the last one, locked, with every drill now done.
+  const [lastPlayed, setLastPlayed] = useState(session.currentAttempt ? session : null);
+  if (session.currentAttempt && session !== lastPlayed) setLastPlayed(session);
+
+  const isSessionDone = !session.currentAttempt;
+  const shown = isSessionDone && lastPlayed ? { ...lastPlayed, tasks: session.tasks } : session;
+  const attempt = shown.currentAttempt;
+  const progress = buildSessionProgress(shown);
   const doneCount = session.tasks.filter((task) => task.done).length;
 
   const handleEnd = () => {
@@ -49,7 +58,7 @@ export function TrainingSession({ initial }: ITrainingSessionProps) {
     );
   }
 
-  // Skip on the last drill ends the session with no board left to show.
+  // A session saved after its last drill was skipped opens with no board left to show.
   if (!attempt || !progress) {
     return (
       <div className="mx-auto flex w-full max-w-115 flex-col px-6 pt-6 pb-12">
@@ -79,6 +88,7 @@ export function TrainingSession({ initial }: ITrainingSessionProps) {
           <Board
             attempt={attempt}
             onAction={dispatch}
+            isLocked={isSessionDone}
             animationSpeed={settings.animation}
             showMoveHints={settings.moveHints}
           />
@@ -90,8 +100,9 @@ export function TrainingSession({ initial }: ITrainingSessionProps) {
           />
         </section>
         <TrainingPanel
-          session={session}
+          session={shown}
           attempt={attempt}
+          isSessionDone={isSessionDone}
           dispatch={dispatch}
           showComments={settings.comments}
           onFinish={handleEnd}

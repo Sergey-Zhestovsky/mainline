@@ -146,4 +146,33 @@ describe('TrainingPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Skip' }));
     expect(dispatch).toHaveBeenLastCalledWith({ type: 'skip' });
   });
+
+  it('offers only Finish session once the last drill is skipped', () => {
+    const learned = play(
+      startChapters([COMMENTED], ESessionType.Learn),
+      move('e2e4'),
+      reply,
+      move('g1f3'),
+      reply,
+      { type: 'continueLearning' },
+    );
+    const done = { ...learned, tasks: learned.tasks.map((task) => ({ ...task, done: true })) };
+    const onFinish = vi.fn();
+
+    render(
+      <TrainingPanel
+        session={done}
+        attempt={done.currentAttempt!}
+        isSessionDone
+        dispatch={vi.fn()}
+        showComments
+        onFinish={onFinish}
+      />,
+    );
+
+    expect(screen.getByRole('status')).toHaveTextContent('Session completeAll 1 drill done.');
+    expect(screen.queryByRole('button', { name: 'Skip' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Finish session' }));
+    expect(onFinish).toHaveBeenCalled();
+  });
 });

@@ -122,6 +122,19 @@ describe('Board', () => {
     expect(container.querySelector('square.hint')).not.toBeInTheDocument();
   });
 
+  it('lets no piece move and undoes no wrong move while locked', () => {
+    const onAction = vi.fn();
+    const { container } = render(
+      <Board attempt={wrong.currentAttempt!} onAction={onAction} isLocked />,
+    );
+
+    const board = container.querySelector('cg-board')!;
+    fireEvent.pointerDown(board);
+    fireEvent.click(board);
+    expect(onAction).not.toHaveBeenCalled();
+    expect(container.querySelector('.mn-board')).toHaveClass('mn-board-locked');
+  });
+
   it('sends nothing on a board click when no move is wrong', () => {
     const onAction = vi.fn();
     const { container } = render(<Board attempt={start.currentAttempt!} onAction={onAction} />);

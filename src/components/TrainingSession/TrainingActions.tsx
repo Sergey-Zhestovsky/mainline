@@ -30,6 +30,8 @@ export interface ITrainingActionsProps {
   session: ISession;
   /** Its current attempt. */
   attempt: IAttempt;
+  /** Every drill is done, though the attempt shown isn't. Only Finish session is left. */
+  isSessionDone?: boolean;
   /** Applies what the user asks of the session. */
   dispatch: (action: TSessionAction) => void;
   /** Ends the session once every drill is done. */
@@ -43,7 +45,13 @@ const nameNextRun = ({ learn }: IAttempt) => {
 };
 
 /** Shows the buttons that fit where the attempt stands. */
-export function TrainingActions({ session, attempt, dispatch, onFinish }: ITrainingActionsProps) {
+export function TrainingActions({
+  session,
+  attempt,
+  isSessionDone = false,
+  dispatch,
+  onFinish,
+}: ITrainingActionsProps) {
   const { phase, hint } = attempt;
   const isLearning = attempt.learn?.step === ELearnStep.Learning;
   const isWrong = phase === EAttemptPhase.Wrong;
@@ -59,7 +67,7 @@ export function TrainingActions({ session, attempt, dispatch, onFinish }: ITrain
 
   let mainAction: ReactNode = null;
 
-  if (isDrillComplete) {
+  if (isDrillComplete || isSessionDone) {
     mainAction = isLastTask ? (
       <Button key="finish" size="large" icon={FlagIcon} className="w-full" onClick={onFinish}>
         Finish session
@@ -105,7 +113,7 @@ export function TrainingActions({ session, attempt, dispatch, onFinish }: ITrain
   const canHint = !isComplete && !isLearning;
   const canLearn = canStartLearning(session);
   const canPractice = isPracticing(attempt);
-  const hasOtherActions = isDrillComplete || canHint || canLearn || canPractice;
+  const hasOtherActions = !isSessionDone && (isDrillComplete || canHint || canLearn || canPractice);
 
   const otherActions = isDrillComplete ? (
     <Button
