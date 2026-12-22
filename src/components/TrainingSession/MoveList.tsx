@@ -14,7 +14,7 @@ function MoveCell({ cell }: { cell: IMoveCell | null }) {
   return (
     <span
       className={cn(
-        'block rounded-[4px] p-(--move-padding)',
+        'block rounded-[4px] p-(--move-padding) font-medium',
         cell.isLast && 'bg-move-list-last',
         cell.san === null && 'text-muted',
       )}
