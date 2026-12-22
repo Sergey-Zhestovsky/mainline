@@ -47,4 +47,34 @@ describe('useTheme', () => {
     expect(devicePrefsRepository.get().theme).toBe(ETheme.Light);
     expect(document.documentElement.dataset.theme).toBe(ETheme.Light);
   });
+
+  describe('title bar color', () => {
+    let meta: HTMLMetaElement;
+    let style: HTMLStyleElement;
+
+    beforeEach(() => {
+      meta = document.createElement('meta');
+      meta.name = 'theme-color';
+      meta.content = '#000000';
+      style = document.createElement('style');
+      style.textContent =
+        "[data-theme='dark'] { --mn-bg: #13110f; } [data-theme='light'] { --mn-bg: #faf7f0; }";
+      document.head.append(meta, style);
+    });
+
+    afterEach(() => {
+      meta.remove();
+      style.remove();
+    });
+
+    it('takes the page background of the theme shown, and follows a switch', () => {
+      stubSystemTheme(ETheme.Dark);
+      const { result } = renderHook(() => useTheme());
+      expect(meta.content).toBe('#13110f');
+
+      act(() => result.current.toggleTheme());
+
+      expect(meta.content).toBe('#faf7f0');
+    });
+  });
 });

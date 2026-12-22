@@ -100,6 +100,9 @@ export default defineConfig([
       'import-x/avoid-barrel-files': ['error', { amountOfExportsToConsiderModuleAsBarrel: 0 }],
       // Catches import cycles.
       'import-x/no-cycle': 'error',
+      // Vite plugins serve `virtual:` modules, which exist only in the build. Their types come from
+      // `types` in tsconfig.app.json, so tsc still checks them.
+      'import-x/no-unresolved': ['error', { ignore: ['^virtual:'] }],
       // docs/coding-guidelines.md, "Import order".
       'import-x/order': [
         'error',

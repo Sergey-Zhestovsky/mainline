@@ -101,10 +101,14 @@ export default defineConfig({
       urlPath: THIRD_PARTY_LICENSES_URL,
     }),
     VitePWA({
+      // A new version takes over open tabs at once. src/service-worker.ts registers the worker and
+      // reloads the page then. As it imports the plugin's register module, the plugin injects none.
       registerType: 'autoUpdate',
       // Icons are precached by globPatterns below; don't add them a second time.
       includeManifestIcons: false,
       manifest: {
+        // Keeps the installed app the same app if start_url ever changes.
+        id: '/',
         name: 'Mainline',
         short_name: 'Mainline',
         description: 'Drill the chess openings from your own PGN repertoire.',

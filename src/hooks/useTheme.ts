@@ -27,6 +27,18 @@ const readSystemTheme = () => {
 };
 
 /**
+ * Gives the browser's and the installed app's title bar the page background of the theme now set
+ * on `<html>`, as the script in index.html does before the first paint.
+ */
+const updateThemeColor = () => {
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (!meta) return;
+
+  const background = getComputedStyle(document.documentElement).getPropertyValue('--mn-bg').trim();
+  if (background) meta.setAttribute('content', background);
+};
+
+/**
  * Reads the theme and gives the function that switches it. Keeps `data-theme` on `<html>` in step,
  * so call it once, in the app header.
  */
@@ -37,6 +49,7 @@ export function useTheme(): IUseThemeResult {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+    updateThemeColor();
   }, [theme]);
 
   const toggleTheme = useCallback(() => {
