@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { LEARN_PRACTICE_RUNS } from '@/core/training/constants';
 import { canStartLearning } from '@/core/training/session';
 import {
@@ -8,6 +10,7 @@ import {
   type ISession,
   type TSessionAction,
 } from '@/core/training/types';
+import { AutoHeight } from '@/ui/AutoHeight/AutoHeight';
 import { Button } from '@/ui/Button/Button';
 import {
   ArrowRightIcon,
@@ -15,6 +18,7 @@ import {
   FlagIcon,
   GraduationCapIcon,
   LightbulbIcon,
+  PlayIcon,
   RetryIcon,
   SkipForwardIcon,
 } from '@/ui/icons/icons';
@@ -44,31 +48,8 @@ export function TrainingActions({ session, attempt, dispatch, onFinish }: ITrain
   const isLearning = attempt.learn?.step === ELearnStep.Learning;
   const isWrong = phase === EAttemptPhase.Wrong;
   const isComplete = phase === EAttemptPhase.Complete;
-
-  if (isDrillDone(attempt)) {
-    const isLastTask = session.tasks.every((task) => task.done);
-
-    return (
-      <div className="flex flex-wrap gap-3">
-        <Button
-          variant="secondary"
-          icon={RetryIcon}
-          onClick={() => dispatch({ type: 'retryDrill' })}
-        >
-          Retry drill
-        </Button>
-        {isLastTask ? (
-          <Button icon={FlagIcon} onClick={onFinish}>
-            Finish session
-          </Button>
-        ) : (
-          <Button icon={ArrowRightIcon} onClick={() => dispatch({ type: 'nextDrill' })}>
-            Next drill
-          </Button>
-        )}
-      </div>
-    );
-  }
+  const isDrillComplete = isDrillDone(attempt);
+  const isLastTask = session.tasks.every((task) => task.done);
 
   // After a wrong move, Hint first takes the wrong move back, since hints are for the move to play.
   const handleHint = () => {
@@ -76,26 +57,71 @@ export function TrainingActions({ session, attempt, dispatch, onFinish }: ITrain
     dispatch({ type: 'hint' });
   };
 
-  return (
-    <div className="flex flex-wrap gap-3">
-      {isComplete && (
-        <Button onClick={() => dispatch({ type: 'continueLearning' })}>
-          {nameNextRun(attempt)}
-        </Button>
-      )}
-      {isWrong && (
+  let mainAction: ReactNode = null;
+
+  if (isDrillComplete) {
+    mainAction = isLastTask ? (
+      <Button key="finish" size="large" icon={FlagIcon} className="w-full" onClick={onFinish}>
+        Finish session
+      </Button>
+    ) : (
+      <Button
+        key="nextDrill"
+        size="large"
+        icon={ArrowRightIcon}
+        className="w-full"
+        onClick={() => dispatch({ type: 'nextDrill' })}
+      >
+        Next drill
+      </Button>
+    );
+  } else if (isComplete) {
+    mainAction = (
+      <Button
+        key="continueLearning"
+        size="large"
+        icon={PlayIcon}
+        className="w-full"
+        onClick={() => dispatch({ type: 'continueLearning' })}
+      >
+        {nameNextRun(attempt)}
+      </Button>
+    );
+  } else if (isWrong) {
+    mainAction = (
+      <Button
+        key="retry"
+        size="large"
+        tone="danger"
+        icon={RetryIcon}
+        className="w-full"
+        onClick={() => dispatch({ type: 'retry' })}
+      >
+        Retry
+      </Button>
+    );
+  }
+
+  const canHint = !isComplete && !isLearning;
+  const canLearn = canStartLearning(session);
+  const canPractice = isPracticing(attempt);
+  const hasOtherActions = isDrillComplete || canHint || canLearn || canPractice;
+
+  const otherActions = isDrillComplete ? (
+    <Button
+      key="retryDrill"
+      variant="text"
+      icon={RetryIcon}
+      onClick={() => dispatch({ type: 'retryDrill' })}
+    >
+      Retry drill
+    </Button>
+  ) : (
+    <>
+      {canHint && (
         <Button
-          variant="secondary"
-          tone="danger"
-          icon={RetryIcon}
-          onClick={() => dispatch({ type: 'retry' })}
-        >
-          Retry
-        </Button>
-      )}
-      {!isComplete && !isLearning && (
-        <Button
-          variant="secondary"
+          key="hint"
+          variant="text"
           icon={LightbulbIcon}
           disabled={phase === EAttemptPhase.AppToMove || hint?.level === EHintLevel.Arrow}
           onClick={handleHint}
@@ -103,29 +129,49 @@ export function TrainingActions({ session, attempt, dispatch, onFinish }: ITrain
           {hint ? 'Show the move' : 'Hint'}
         </Button>
       )}
-      {canStartLearning(session) && (
+      {canLearn && (
         <Button
-          variant="secondary"
+          key="learn"
+          variant="text"
           icon={GraduationCapIcon}
           onClick={() => dispatch({ type: 'learn' })}
         >
           Learn
         </Button>
       )}
-      {isPracticing(attempt) && (
+      {canPractice && (
         <>
           <Button
-            variant="secondary"
+            key="showAgain"
+            variant="text"
             icon={EyeIcon}
             onClick={() => dispatch({ type: 'showAgain' })}
           >
             Show again
           </Button>
-          <Button variant="text" icon={SkipForwardIcon} onClick={() => dispatch({ type: 'skip' })}>
+          <Button
+            key="skip"
+            variant="text"
+            icon={SkipForwardIcon}
+            onClick={() => dispatch({ type: 'skip' })}
+          >
             Skip
           </Button>
         </>
       )}
+    </>
+  );
+
+  return (
+    <div className="flex flex-col">
+      <AutoHeight anchor="bottom">
+        {mainAction && <div className="pb-4">{mainAction}</div>}
+      </AutoHeight>
+      <AutoHeight>
+        {hasOtherActions && (
+          <div className="flex flex-wrap justify-center gap-2">{otherActions}</div>
+        )}
+      </AutoHeight>
     </div>
   );
 }
