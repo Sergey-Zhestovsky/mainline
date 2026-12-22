@@ -7,6 +7,7 @@
     <link rel="apple-touch-icon" href="/mainline-icon-180x180.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Drill the chess openings from your own PGN repertoire." />
+    <meta name="theme-color" content="#13110f" />
     <title>Mainline</title>
 
     <script>
@@ -22,6 +23,12 @@
 
         if (!theme) theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
         document.documentElement.dataset.theme = theme;
+
+        // The browser's and the installed app's title bar take the page background, --mn-bg in
+        // src/styles/app.css. The CSS isn't loaded yet, so the colors are written out here.
+        document
+          .querySelector('meta[name="theme-color"]')
+          .setAttribute('content', theme === 'light' ? '#faf7f0' : '#13110f');
       })();
     </script>
   </head>

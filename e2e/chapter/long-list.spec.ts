@@ -93,6 +93,8 @@ test.describe('A chapter with a long list of drills', () => {
   test("locks the page while a row's start dropdown is open", async ({ chapter, home, page }) => {
     await chapter.drillTrainButton(FIRST_DRILL).click();
     await expect(home.startPopover).toBeVisible();
+    // The lock lands a frame or two after the dropdown shows. A scroll before it would move the page.
+    await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
 
     await page.mouse.wheel(0, 5000);
     // A wheel scroll starts within a frame or two, so after two frames the page would have moved.

@@ -233,6 +233,9 @@ importers:
       valibot:
         specifier: ~1.6.0
         version: 1.6.0(typescript@6.0.3)
+      workbox-window:
+        specifier: ~7.4.1
+        version: 7.4.1
     devDependencies:
       '@eslint/js':
         specifier: ~10.0.1
