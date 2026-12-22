@@ -1,5 +1,5 @@
 import type { Key } from '@lichess-org/chessground/types';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 import {
   EAttemptPhase,
@@ -97,10 +97,20 @@ export function Board({ attempt, onAction, className }: IBoardProps) {
     [attempt, pendingPromotion, onAction],
   );
 
+  // A move made by clicking squares lands when the press starts, so the click that ends the same
+  // press would undo it at once. Only a click whose press started on the attempt shown now counts.
+  const pressedAttemptRef = useRef<IAttempt | null>(null);
   const isWrong = attempt.phase === EAttemptPhase.Wrong;
 
   return (
-    <div onClickCapture={isWrong ? () => onAction({ type: 'retry' }) : undefined}>
+    <div
+      onPointerDownCapture={() => {
+        pressedAttemptRef.current = attempt;
+      }}
+      onClickCapture={() => {
+        if (isWrong && pressedAttemptRef.current === attempt) onAction({ type: 'retry' });
+      }}
+    >
       <ChessBoard
         fen={view.fen}
         orientation={view.orientation}

@@ -59,8 +59,24 @@ describe('Board', () => {
     });
     expect(container.querySelector('.mn-board-badge-bad')).toBeInTheDocument();
 
-    fireEvent.click(container.querySelector('cg-board')!);
+    const board = container.querySelector('cg-board')!;
+    fireEvent.pointerDown(board);
+    fireEvent.click(board);
     expect(onAction).toHaveBeenCalledWith({ type: 'retry' });
+  });
+
+  it('keeps a wrong move made by clicking squares, though the click ends after it lands', () => {
+    const onAction = vi.fn();
+    const { container, rerender } = render(
+      <Board attempt={start.currentAttempt!} onAction={onAction} />,
+    );
+    const board = container.querySelector('cg-board')!;
+
+    fireEvent.pointerDown(board);
+    rerender(<Board attempt={wrong.currentAttempt!} onAction={onAction} />);
+    fireEvent.click(board);
+
+    expect(onAction).not.toHaveBeenCalled();
   });
 
   it('marks the piece of a hint, then draws its move as an arrow', async () => {
@@ -110,7 +126,9 @@ describe('Board', () => {
     const onAction = vi.fn();
     const { container } = render(<Board attempt={start.currentAttempt!} onAction={onAction} />);
 
-    fireEvent.click(container.querySelector('cg-board')!);
+    const board = container.querySelector('cg-board')!;
+    fireEvent.pointerDown(board);
+    fireEvent.click(board);
     expect(onAction).not.toHaveBeenCalled();
   });
 });
