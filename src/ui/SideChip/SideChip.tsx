@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 
 import { cn } from '@/utils/cn';
 
@@ -8,6 +8,8 @@ export type TSideChipSide = 'white' | 'black' | 'both';
 export interface ISideChipProps extends Omit<ComponentProps<'span'>, 'children'> {
   /** The side to show. */
   side: TSideChipSide;
+  /** Replaces the side's name, such as with "You play Black". */
+  children?: ReactNode;
 }
 
 const labels: Record<TSideChipSide, string> = {
@@ -29,9 +31,9 @@ const dotClasses: Record<TSideChipSide, string> = {
 };
 
 /**
- * Shows a chip naming a chapter's target side.
+ * Shows a chip naming a chapter's target side, or the given text in its colors.
  */
-export function SideChip({ side, className, ...props }: ISideChipProps) {
+export function SideChip({ side, className, children, ...props }: ISideChipProps) {
   return (
     <span
       className={cn(
@@ -45,7 +47,7 @@ export function SideChip({ side, className, ...props }: ISideChipProps) {
         aria-hidden="true"
         className={cn('size-2 flex-none rounded-full border-[1.5px]', dotClasses[side])}
       />
-      {labels[side]}
+      {children ?? labels[side]}
     </span>
   );
 }

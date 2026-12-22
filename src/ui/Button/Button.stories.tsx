@@ -21,7 +21,10 @@ const meta = {
       options: ['primary', 'secondary', 'text'] satisfies TButtonVariant[],
     },
     tone: { control: 'inline-radio', options: ['default', 'danger'] satisfies TButtonTone[] },
-    size: { control: 'inline-radio', options: ['regular', 'small'] satisfies TButtonSize[] },
+    size: {
+      control: 'inline-radio',
+      options: ['regular', 'small', 'large'] satisfies TButtonSize[],
+    },
     disabled: { control: 'boolean' },
     icon: { control: false },
   },
@@ -31,6 +34,9 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+/** The large size, for the one action a screen leads to, such as Next drill. */
+export const Large: Story = { args: { size: 'large', icon: PlayIcon, children: 'Next drill' } };
 
 const samples = [
   { variant: 'primary', tone: 'default', label: 'Start', Icon: PlayIcon },

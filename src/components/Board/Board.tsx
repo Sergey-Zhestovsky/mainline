@@ -1,5 +1,5 @@
 import type { Key } from '@lichess-org/chessground/types';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 import {
   EAttemptPhase,
@@ -9,6 +9,7 @@ import {
   type TAttemptAction,
 } from '@/core/training/types';
 import { buildBoardView, EMoveResult, isPromotionMove, parseBoardMove } from '@/core/training/view';
+import { EAnimationSpeed } from '@/data/settings/settings.types';
 import {
   ChessBoard,
   type IChessBoardArrow,
@@ -18,11 +19,21 @@ import {
 } from '@/ui/ChessBoard/ChessBoard';
 import { cn } from '@/utils/cn';
 
+import { useBoardSounds } from './useBoardSounds';
+
 export interface IBoardProps {
   /** The attempt to show and play. */
   attempt: IAttempt;
   /** Called with each action the user takes on the board. */
   onAction: (action: TAttemptAction) => void;
+  /** Shows the attempt without letting the user move or undo a wrong move. */
+  isLocked?: boolean;
+  /** How fast pieces move. Defaults to normal. */
+  animationSpeed?: EAnimationSpeed;
+  /** Shows dots on the squares a picked-up piece may go to. Defaults to true. */
+  showMoveHints?: boolean;
+  /** Plays a sound for each move, a wrong move and a finished drill. Defaults to false. */
+  playSounds?: boolean;
   /** Classes added to the board's frame. */
   className?: string;
 }
@@ -41,11 +52,28 @@ const RESULT_KINDS = {
   [EMoveResult.Wrong]: 'bad',
 } as const satisfies Record<EMoveResult, TSquareMark & IChessBoardBadge['kind']>;
 
+/** How long a piece takes to slide to its square at each speed, in ms. */
+const ANIMATION_MS: Record<EAnimationSpeed, number> = {
+  [EAnimationSpeed.Off]: 0,
+  [EAnimationSpeed.Normal]: 200,
+  [EAnimationSpeed.Fast]: 100,
+};
+
 /**
  * Renders the training board. It shows an attempt and turns the user's moves into its actions.
  * After a wrong move, a click anywhere on the board undoes it.
  */
-export function Board({ attempt, onAction, className }: IBoardProps) {
+export function Board({
+  attempt,
+  onAction,
+  isLocked = false,
+  animationSpeed = EAnimationSpeed.Normal,
+  showMoveHints = true,
+  playSounds = false,
+  className,
+}: IBoardProps) {
+  useBoardSounds(attempt, playSounds && !isLocked);
+
   const view = useMemo(() => buildBoardView(attempt), [attempt]);
   const [promotion, setPromotion] = useState<IPendingPromotion | null>(null);
   const pendingPromotion = promotion?.attempt === attempt ? promotion : null;
@@ -97,20 +125,32 @@ export function Board({ attempt, onAction, className }: IBoardProps) {
     [attempt, pendingPromotion, onAction],
   );
 
-  const isWrong = attempt.phase === EAttemptPhase.Wrong;
+  // A move made by clicking squares lands when the press starts, so the click that ends the same
+  // press would undo it at once. Only a click whose press started on the attempt shown now counts.
+  const pressedAttemptRef = useRef<IAttempt | null>(null);
+  const isWrong = !isLocked && attempt.phase === EAttemptPhase.Wrong;
 
   return (
-    <div onClickCapture={isWrong ? () => onAction({ type: 'retry' }) : undefined}>
+    <div
+      onPointerDownCapture={() => {
+        pressedAttemptRef.current = attempt;
+      }}
+      onClickCapture={() => {
+        if (isWrong && pressedAttemptRef.current === attempt) onAction({ type: 'retry' });
+      }}
+    >
       <ChessBoard
         fen={view.fen}
         orientation={view.orientation}
         lastMove={view.lastMove ?? undefined}
         destinations={view.destinations}
+        showDestinations={showMoveHints}
+        animationMs={ANIMATION_MS[animationSpeed]}
         check={view.check ?? undefined}
         marks={marks}
         arrows={arrows}
         badges={badges}
-        movableColor={view.movable ?? 'none'}
+        movableColor={isLocked ? 'none' : (view.movable ?? 'none')}
         onMove={handleMove}
         promotion={
           pendingPromotion && view.movable

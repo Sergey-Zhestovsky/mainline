@@ -8,4 +8,10 @@ describe('SideChip', () => {
     render(<SideChip side="both" />);
     expect(screen.getByText('Both')).toBeInTheDocument();
   });
+
+  it('shows the given text instead of the name', () => {
+    render(<SideChip side="black">You play Black</SideChip>);
+    expect(screen.getByText('You play Black')).toBeInTheDocument();
+    expect(screen.queryByText('Black')).not.toBeInTheDocument();
+  });
 });

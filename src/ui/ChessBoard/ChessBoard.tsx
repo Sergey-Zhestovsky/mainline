@@ -58,6 +58,13 @@ export interface IChessBoardProps {
   selected?: Key;
   /** Where each piece may go. Left out, any piece goes anywhere. */
   destinations?: Map<Key, Key[]>;
+  /** Shows dots on the squares a picked-up piece may go to. Defaults to true. */
+  showDestinations?: boolean;
+  /**
+   * How long a piece takes to slide to its square, in ms. 0 turns the animation off, and so does
+   * the system's reduced-motion setting. Defaults to 200.
+   */
+  animationMs?: number;
   /** The side whose king is in check. */
   check?: Color;
   /** Colors on squares. */
@@ -107,6 +114,8 @@ const ROLE_NAMES: Record<TPromotionRole, string> = {
   bishop: 'Bishop',
   knight: 'Knight',
 };
+
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
 /** Reads the side to move from the FEN's second field. */
 const turnColor = (fen: string): Color => (fen.split(' ')[1] === 'b' ? 'black' : 'white');
@@ -245,6 +254,8 @@ export function ChessBoard({
   lastMove,
   selected,
   destinations,
+  showDestinations = true,
+  animationMs = 200,
   check,
   marks,
   arrows,
@@ -304,6 +315,16 @@ export function ChessBoard({
   }, []);
 
   useEffect(() => {
+    const isReduced = window.matchMedia?.(REDUCED_MOTION_QUERY).matches ?? false;
+    const duration = isReduced ? 0 : animationMs;
+
+    apiRef.current?.set({
+      animation: { enabled: duration > 0, duration },
+      movable: { showDests: showDestinations },
+    });
+  }, [animationMs, showDestinations]);
+
+  useEffect(() => {
     if (orientationRef.current === orientation) return;
     orientationRef.current = orientation;
     apiRef.current?.set({ orientation });
@@ -355,7 +376,15 @@ export function ChessBoard({
       )}
     >
       <div ref={areaRef} className="mn-board-area">
-        <div ref={elementRef} className="cg-wrap" />
+        {/* chessground keeps the board's place on screen and measures it again only on a scroll
+            or a resize. Content above can push the board down without either, and the press
+            would then land on the wrong square. Pointer down comes before chessground's own
+            mouse and touch events, so the press reads a fresh place. */}
+        <div
+          ref={elementRef}
+          className="cg-wrap"
+          onPointerDownCapture={() => apiRef.current?.state.dom.bounds.clear()}
+        />
 
         {badges && badges.length > 0 && (
           <div className="mn-board-overlay">

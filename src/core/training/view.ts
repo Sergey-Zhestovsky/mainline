@@ -1,4 +1,4 @@
-import { normalizeMove, type Position } from 'chessops/chess';
+import { castlingSide, normalizeMove, type Position } from 'chessops/chess';
 import { chessgroundDests } from 'chessops/compat';
 import { makeFen } from 'chessops/fen';
 import { makeSan } from 'chessops/san';
@@ -16,6 +16,21 @@ import {
   type ISession,
   type TPromotionRole,
 } from './types';
+
+/** What a move does, as far as its sound goes. */
+export enum EMoveKind {
+  Quiet = 'quiet',
+  Capture = 'capture',
+  Castle = 'castle',
+  /** Gives check. It wins over capture and castling. */
+  Check = 'check',
+}
+
+/** The last move on the board: who played it and what it did. */
+export interface ILastMove {
+  side: ESide;
+  kind: EMoveKind;
+}
 
 export enum EMoveResult {
   Correct = 'correct',
@@ -73,14 +88,18 @@ export interface ISessionProgress {
   maxMoveCount: number;
 }
 
-/** The author's comment on a move, with the move it belongs to, for a line such as "White · 6.Be3". */
-export interface IMoveComment {
+/** One move with its number, for text such as "6...e5". */
+export interface IMoveView {
   /** The side that played the move. */
   side: ESide;
   /** The move's number, as in the move list. */
   moveNumber: number;
   /** The move as written in the move list, such as "Be3". */
   san: string;
+}
+
+/** The author's comment on a move, with the move it belongs to, for a line such as "White · 6.Be3". */
+export interface IMoveComment extends IMoveView {
   /** The comment itself. */
   text: string;
 }
@@ -149,6 +168,61 @@ export const buildBoardView = (attempt: IAttempt): IBoardView => {
     check: position.isCheck() ? convertColorToSide(position.turn) : null,
     hint: buildHintView(attempt, position),
   };
+};
+
+/**
+ * Names the move the board shows last: the wrong move while it is on the board, otherwise the last
+ * move played. Returns null before the first move.
+ */
+export const buildLastMoveView = (attempt: IAttempt): IMoveView | null => {
+  const wrongMove = attempt.phase === EAttemptPhase.Wrong ? attempt.wrongMove : null;
+  const uci = wrongMove ?? attempt.played.at(-1);
+  const move = uci ? parseUci(uci) : undefined;
+  if (!move) return null;
+
+  const start = createPosition(attempt.startFen);
+  const before = wrongMove ? attempt.played : attempt.played.slice(0, -1);
+  const position = playUcis(start, before);
+
+  return {
+    side: convertColorToSide(position.turn),
+    moveNumber: getMoveNumber(start, before.length),
+    san: makeSan(position, normalizeMove(position, move)),
+  };
+};
+
+/**
+ * Describes the last move the board shows: the side that played it, and whether it took a piece,
+ * castled or gave check. That is the wrong move while it is on the board, otherwise the last move
+ * played. Returns null before the first move.
+ */
+export const describeLastMove = (attempt: IAttempt): ILastMove | null => {
+  const wrongMove = attempt.phase === EAttemptPhase.Wrong ? attempt.wrongMove : null;
+  const uci = wrongMove ?? attempt.played.at(-1);
+  const move = uci ? parseUci(uci) : undefined;
+  if (!move) return null;
+
+  const before = wrongMove ? attempt.played : attempt.played.slice(0, -1);
+  const position = playUcis(createPosition(attempt.startFen), before);
+  const side = convertColorToSide(position.turn);
+  const normalized = normalizeMove(position, move);
+  const isCastle = castlingSide(position, normalized) !== undefined;
+
+  // Chessops writes castling as the king taking its own rook, so that is not a capture.
+  const isCapture =
+    isNormal(normalized) &&
+    !isCastle &&
+    (position.board.has(normalized.to) ||
+      (position.board.get(normalized.from)?.role === 'pawn' &&
+        normalized.to === position.epSquare));
+
+  position.play(normalized);
+
+  let kind = EMoveKind.Quiet;
+  if (position.isCheck()) kind = EMoveKind.Check;
+  else if (isCastle) kind = EMoveKind.Castle;
+  else if (isCapture) kind = EMoveKind.Capture;
+  return { side, kind };
 };
 
 /**

@@ -22,6 +22,17 @@ describe('Button', () => {
     expect(button.firstElementChild?.tagName).toBe('svg');
   });
 
+  it('draws the large size with bigger text and icon', () => {
+    render(
+      <Button size="large" icon={PlayIcon}>
+        Next drill
+      </Button>,
+    );
+    const button = screen.getByRole('button', { name: 'Next drill' });
+    expect(button).toHaveClass('text-body-lg/[1.5]');
+    expect(button.firstElementChild).toHaveAttribute('width', '20');
+  });
+
   it('ignores clicks while disabled', async () => {
     const onClick = vi.fn();
     render(

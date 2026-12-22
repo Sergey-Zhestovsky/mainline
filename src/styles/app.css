@@ -34,29 +34,32 @@
   --mn-on-accent: #13110d;
   --mn-outline: rgb(250 247 240 / 0.55);
   /* Controls */
-  --mn-chip: rgb(225 220 201 / 0.12);
+  --mn-chip: #35312c;
   --mn-scrim: rgb(8 7 6 / 0.72);
   --mn-field-bg: rgb(12 11 9 / 0.6);
   --mn-field-border: #3e3630;
   --mn-track: rgb(225 220 201 / 0.28);
   --mn-seg-bg: rgb(12 11 9 / 0.6);
   --mn-toast-bg: #35312c;
+  /* Move list: every other row, and the last move played */
+  --mn-move-list-stripe: #161412;
+  --mn-move-list-last: #292725;
   --mn-board-frame: transparent;
   /* Feedback: correct (ok), wrong (bad), hint, learn, neutral */
-  --mn-ok: #00cdbe;
+  --mn-ok: #2dd157;
   --mn-on-ok: #171c22;
-  --mn-ok-tint: #153d53;
-  --mn-ok-text: #00cdbe;
-  --mn-bad: #b42d31;
+  --mn-ok-tint: #213b27;
+  --mn-ok-text: #2dd157;
+  --mn-bad: #c32e34;
   --mn-on-bad: #ffffff;
   --mn-bad-tint: #442a2a;
   --mn-bad-text: #ff9b9e;
   --mn-hint: #0372ff;
   --mn-on-hint: #faf7f0;
-  --mn-hint-tint: #15305c;
+  --mn-hint-tint: #223350;
   --mn-learn: #fcb22b;
   --mn-on-learn: #171c22;
-  --mn-learn-tint: #414134;
+  --mn-learn-tint: #3e3a26;
   --mn-learn-text: #fcb22b;
   --mn-neutral: #e1dcc9;
   --mn-on-neutral: #13110f;
@@ -91,7 +94,7 @@
 
 [data-theme='light'] {
   --mn-bg: #faf7f0;
-  --mn-surface: #fffdfa;
+  --mn-surface: #fefcf8;
   --mn-sunken: #f1ece1;
   --mn-border: #e1d1c0;
   --mn-text: #171c22;
@@ -100,18 +103,20 @@
   --mn-accent: #995f2f;
   --mn-on-accent: #faf7f0;
   --mn-outline: #171c22;
-  --mn-chip: rgb(23 28 34 / 0.07);
+  --mn-chip: #efedea;
   --mn-scrim: rgb(23 28 34 / 0.45);
   --mn-field-bg: #ffffff;
   --mn-field-border: #e1d1c0;
   --mn-track: rgb(23 28 34 / 0.18);
   --mn-seg-bg: rgb(23 28 34 / 0.07);
   --mn-toast-bg: #fffdfa;
+  --mn-move-list-stripe: #e9e5da;
+  --mn-move-list-last: #dcd8cf;
   --mn-board-frame: rgb(23 28 34 / 0.2);
-  --mn-ok: #016861;
+  --mn-ok: #1d7635;
   --mn-on-ok: #ffffff;
-  --mn-ok-tint: #b8f5ef;
-  --mn-ok-text: #016861;
+  --mn-ok-tint: #d6f2d9;
+  --mn-ok-text: #1d7635;
   --mn-bad: #b3261e;
   --mn-on-bad: #ffffff;
   --mn-bad-tint: #fbe3e1;
@@ -169,6 +174,8 @@
   --color-on-accent: var(--mn-on-accent);
   --color-outline: var(--mn-outline);
   --color-chip: var(--mn-chip);
+  --color-move-list-stripe: var(--mn-move-list-stripe);
+  --color-move-list-last: var(--mn-move-list-last);
   --color-scrim: var(--mn-scrim);
   --color-field-bg: var(--mn-field-bg);
   --color-field-border: var(--mn-field-border);

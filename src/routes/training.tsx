@@ -1,5 +1,6 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 
+import { TrainingSession } from '@/components/TrainingSession/TrainingSession';
 import { sessionRepository } from '@/data/repositories';
 
 export const Route = createFileRoute('/training')({
@@ -21,12 +22,7 @@ export const Route = createFileRoute('/training')({
   component: TrainingPage,
 });
 
-/** Marks where the board goes. Later it will play the saved session. */
+/** Plays the saved session. */
 function TrainingPage() {
-  return (
-    <div className="mx-auto flex w-full max-w-300 flex-col gap-2 px-6 py-12 md:px-12">
-      <h1 className="font-serif text-h1">Training</h1>
-      <p className="text-body-lg text-muted">The board for your session will be here.</p>
-    </div>
-  );
+  return <TrainingSession initial={Route.useLoaderData()} />;
 }

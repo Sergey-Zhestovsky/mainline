@@ -3,6 +3,7 @@ import { test as base } from '@playwright/test';
 import { ChapterPage } from './chapter-page';
 import { installFaultHooks } from './faults';
 import { HomePage } from './home-page';
+import { TrainingPage } from './training-page';
 
 /** The page objects every test gets. */
 interface IPageFixtures {
@@ -10,6 +11,8 @@ interface IPageFixtures {
   home: HomePage;
   /** The Chapter page's object, for the same page. */
   chapter: ChapterPage;
+  /** The Training page's object, for the same page. */
+  training: TrainingPage;
 }
 
 /**
@@ -26,6 +29,9 @@ export const test = base.extend<IPageFixtures>({
   },
   chapter: async ({ page }, use) => {
     await use(new ChapterPage(page));
+  },
+  training: async ({ page }, use) => {
+    await use(new TrainingPage(page));
   },
 });
 
