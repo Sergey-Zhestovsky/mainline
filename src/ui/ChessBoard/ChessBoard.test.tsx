@@ -1,8 +1,28 @@
+import type { Api } from '@lichess-org/chessground/api';
+import type { Key } from '@lichess-org/chessground/types';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ChessBoard } from './ChessBoard';
+
+// Passes every call through, keeping the last instance so tests can read its state.
+const { apis } = vi.hoisted(() => ({ apis: [] as Api[] }));
+
+vi.mock('@lichess-org/chessground', async (importOriginal) => {
+  const original = await importOriginal<typeof import('@lichess-org/chessground')>();
+
+  return {
+    ...original,
+    Chessground: (...args: Parameters<typeof original.Chessground>) => {
+      const api = original.Chessground(...args);
+      apis.push(api);
+      return api;
+    },
+  };
+});
+
+const lastApi = () => apis.at(-1);
 
 describe('ChessBoard', () => {
   it('shows the start position by default', () => {
@@ -56,6 +76,44 @@ describe('ChessBoard', () => {
     });
     expect(container.querySelectorAll('square.selected')).toHaveLength(1);
     expect(container.querySelectorAll('square.move-dest')).toHaveLength(2);
+  });
+
+  it('hides the legal-move dots when asked, and shows them again', async () => {
+    const destinations = new Map([['h7', ['h6', 'h5']]]) satisfies Map<Key, Key[]>;
+    const { container, rerender } = render(
+      <ChessBoard selected="h7" destinations={destinations} showDestinations={false} />,
+    );
+
+    await waitFor(() => {
+      expect(container.querySelectorAll('square.selected')).toHaveLength(1);
+    });
+    expect(container.querySelectorAll('square.move-dest')).toHaveLength(0);
+
+    rerender(<ChessBoard selected="h7" destinations={destinations} />);
+    await waitFor(() => {
+      expect(container.querySelectorAll('square.move-dest')).toHaveLength(2);
+    });
+  });
+
+  it('sets how long pieces slide, and turns sliding off at 0', () => {
+    const { rerender } = render(<ChessBoard />);
+    expect(lastApi()?.state.animation).toMatchObject({ enabled: true, duration: 200 });
+
+    rerender(<ChessBoard animationMs={100} />);
+    expect(lastApi()?.state.animation).toMatchObject({ enabled: true, duration: 100 });
+
+    rerender(<ChessBoard animationMs={0} />);
+    expect(lastApi()?.state.animation.enabled).toBe(false);
+  });
+
+  it('turns sliding off under reduced motion', () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === '(prefers-reduced-motion: reduce)',
+    }));
+    render(<ChessBoard animationMs={300} />);
+
+    expect(lastApi()?.state.animation.enabled).toBe(false);
+    vi.unstubAllGlobals();
   });
 
   it('colors the squares it is given', async () => {

@@ -76,7 +76,12 @@ export function TrainingSession({ initial }: ITrainingSessionProps) {
           aria-label="Board"
           className="flex w-[min(calc(100cqw-500px-var(--gap)),calc(100dvh-var(--header-height)-132px))] flex-none flex-col gap-4 self-start"
         >
-          <Board attempt={attempt} onAction={dispatch} />
+          <Board
+            attempt={attempt}
+            onAction={dispatch}
+            animationSpeed={settings.animation}
+            showMoveHints={settings.moveHints}
+          />
           <SessionBar
             drillNumber={progress.drillNumber}
             doneCount={doneCount}

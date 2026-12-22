@@ -9,6 +9,7 @@ import {
   type TAttemptAction,
 } from '@/core/training/types';
 import { buildBoardView, EMoveResult, isPromotionMove, parseBoardMove } from '@/core/training/view';
+import { EAnimationSpeed } from '@/data/settings/settings.types';
 import {
   ChessBoard,
   type IChessBoardArrow,
@@ -23,6 +24,10 @@ export interface IBoardProps {
   attempt: IAttempt;
   /** Called with each action the user takes on the board. */
   onAction: (action: TAttemptAction) => void;
+  /** How fast pieces move. Defaults to normal. */
+  animationSpeed?: EAnimationSpeed;
+  /** Shows dots on the squares a picked-up piece may go to. Defaults to true. */
+  showMoveHints?: boolean;
   /** Classes added to the board's frame. */
   className?: string;
 }
@@ -41,11 +46,24 @@ const RESULT_KINDS = {
   [EMoveResult.Wrong]: 'bad',
 } as const satisfies Record<EMoveResult, TSquareMark & IChessBoardBadge['kind']>;
 
+/** How long a piece takes to slide to its square at each speed, in ms. */
+const ANIMATION_MS: Record<EAnimationSpeed, number> = {
+  [EAnimationSpeed.Off]: 0,
+  [EAnimationSpeed.Normal]: 200,
+  [EAnimationSpeed.Fast]: 100,
+};
+
 /**
  * Renders the training board. It shows an attempt and turns the user's moves into its actions.
  * After a wrong move, a click anywhere on the board undoes it.
  */
-export function Board({ attempt, onAction, className }: IBoardProps) {
+export function Board({
+  attempt,
+  onAction,
+  animationSpeed = EAnimationSpeed.Normal,
+  showMoveHints = true,
+  className,
+}: IBoardProps) {
   const view = useMemo(() => buildBoardView(attempt), [attempt]);
   const [promotion, setPromotion] = useState<IPendingPromotion | null>(null);
   const pendingPromotion = promotion?.attempt === attempt ? promotion : null;
@@ -116,6 +134,8 @@ export function Board({ attempt, onAction, className }: IBoardProps) {
         orientation={view.orientation}
         lastMove={view.lastMove ?? undefined}
         destinations={view.destinations}
+        showDestinations={showMoveHints}
+        animationMs={ANIMATION_MS[animationSpeed]}
         check={view.check ?? undefined}
         marks={marks}
         arrows={arrows}
