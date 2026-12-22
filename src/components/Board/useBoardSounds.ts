@@ -20,6 +20,6 @@ export function useBoardSounds(attempt: IAttempt, isEnabled: boolean) {
     const prev = prevRef.current;
     prevRef.current = attempt;
     if (!isEnabled || prev === attempt) return;
-    playSounds(pickBoardSounds(prev, attempt));
+    void playSounds(pickBoardSounds(prev, attempt));
   }, [attempt, isEnabled]);
 }

@@ -35,18 +35,48 @@ const watchSlides = async (page: Page) => {
 const readSawSlide = (page: Page) => page.evaluate(() => document.body.dataset.sawSlide === 'true');
 
 /**
- * Records the file name of every sound the page starts, in the order it starts them. The sound
- * still plays, so a missing file would still fail to load.
+ * Records the file name of every sound the page starts, in the order it starts them. Each decoded
+ * sound is named after the file it was fetched from. The sound still plays, so a missing or broken
+ * file would still fail.
  */
 const recordSounds = async (page: Page) => {
   await page.addInitScript(() => {
-    const play = HTMLMediaElement.prototype.play;
     const played: string[] = [];
+    const names = new WeakMap<object, string>();
     Object.assign(window, { playedSounds: played });
 
-    HTMLMediaElement.prototype.play = function () {
-      played.push(this.src.split('/').pop() ?? '');
-      return play.call(this);
+    const fetchFile = window.fetch;
+
+    window.fetch = async (...args: Parameters<typeof fetch>) => {
+      const response = await fetchFile(...args);
+      const url = args[0] instanceof Request ? args[0].url : String(args[0]);
+      if (!url.includes('/sounds/')) return response;
+
+      const readData = response.arrayBuffer.bind(response);
+
+      response.arrayBuffer = async () => {
+        const data = await readData();
+        names.set(data, url.split('/').pop() ?? '');
+        return data;
+      };
+
+      return response;
+    };
+
+    const decode = AudioContext.prototype.decodeAudioData;
+
+    AudioContext.prototype.decodeAudioData = async function (data: ArrayBuffer) {
+      const name = names.get(data);
+      const buffer = await decode.call(this, data);
+      if (name) names.set(buffer, name);
+      return buffer;
+    };
+
+    const start = AudioBufferSourceNode.prototype.start;
+
+    AudioBufferSourceNode.prototype.start = function (...args: Parameters<typeof start>) {
+      played.push((this.buffer && names.get(this.buffer)) ?? 'unknown');
+      start.apply(this, args);
     };
   });
 };

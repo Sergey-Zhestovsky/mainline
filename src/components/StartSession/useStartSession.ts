@@ -131,7 +131,9 @@ export function useStartSession(): IUseStartSessionResult {
       return;
     }
 
-    if (settings.sound) playSounds([ESound.SessionStart]);
+    if (settings.sound) {
+      void playSounds([ESound.SessionStart]);
+    }
   };
 
   const requestStart = async (request: IStartSessionRequest) => {
