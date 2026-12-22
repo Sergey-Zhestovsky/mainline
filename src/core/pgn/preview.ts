@@ -1,6 +1,6 @@
 import { makeBoardFen } from 'chessops/fen';
 
-import { createPosition, playUcis } from '@/core/chess/chess';
+import { createPosition, playUcis, splitUci } from '@/core/chess/chess';
 
 import type { IBoardPreview, IDrill } from './types';
 
@@ -14,6 +14,6 @@ export const buildBoardPreview = (drill: Pick<IDrill, 'startFen' | 'plies'>): IB
 
   return {
     fen: makeBoardFen(position.board),
-    lastMove: lastUci ? [lastUci.slice(0, 2), lastUci.slice(2, 4)] : null,
+    lastMove: lastUci ? splitUci(lastUci) : null,
   };
 };

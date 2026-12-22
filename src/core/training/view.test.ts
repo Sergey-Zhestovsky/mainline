@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
+import { ESide } from '@/core/chess/types';
 import { parsePgn } from '@/core/pgn/pgn';
-import { ESide, type IDrill } from '@/core/pgn/types';
+import type { IDrill } from '@/core/pgn/types';
 
 import { reduceSession, startSession } from './session';
 import {
   EAttemptPhase,
   EHintLevel,
+  EMoveKind,
+  EMoveResult,
   ESessionOrder,
   ESessionType,
   ETargetSide,
@@ -19,8 +22,6 @@ import {
   buildLastMoveView,
   buildSessionProgress,
   describeLastMove,
-  EMoveKind,
-  EMoveResult,
   findMoveComments,
   isPromotionMove,
   parseBoardMove,

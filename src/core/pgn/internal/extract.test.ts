@@ -1,7 +1,9 @@
 import { parsePgn as buildGames, emptyHeaders } from 'chessops/pgn';
 import { describe, expect, it } from 'vitest';
 
-import { EPgnErrorCode, ESide } from '../types';
+import { ESide } from '@/core/chess/types';
+
+import { EPgnErrorCode } from '../types';
 import { extractDrills } from './extract';
 
 const extract = (text: string) => extractDrills(buildGames(text, emptyHeaders)[0]!);

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
+import { ESide } from '@/core/chess/types';
 import { parsePgn } from '@/core/pgn/pgn';
-import { ESide, type IPly } from '@/core/pgn/types';
+import type { IPly } from '@/core/pgn/types';
 
 import { reduceAttempt, startAttempt } from './attempt';
 import {

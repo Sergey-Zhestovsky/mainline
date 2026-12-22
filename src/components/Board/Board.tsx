@@ -5,10 +5,11 @@ import {
   EAttemptPhase,
   EHintLevel,
   ELearnStep,
+  EMoveResult,
   type IAttempt,
   type TAttemptAction,
 } from '@/core/training/types';
-import { buildBoardView, EMoveResult, isPromotionMove, parseBoardMove } from '@/core/training/view';
+import { buildBoardView, isPromotionMove, parseBoardMove } from '@/core/training/view';
 import { EAnimationSpeed } from '@/data/settings/settings.types';
 import {
   ChessBoard,

@@ -3,8 +3,10 @@ import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import { ESide } from '@/core/chess/types';
+
 import { parsePgn } from './pgn';
-import { EPgnErrorCode, ESide } from './types';
+import { EPgnErrorCode } from './types';
 
 interface IExpectedLine {
   san: string;

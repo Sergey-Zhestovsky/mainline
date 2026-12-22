@@ -1,4 +1,5 @@
-import { ESide, type IDrill } from '@/core/pgn/types';
+import { ESide } from '@/core/chess/types';
+import type { IDrill } from '@/core/pgn/types';
 import { isLearnDone } from '@/core/training/attempt';
 import { LEARN_PRACTICE_RUNS } from '@/core/training/constants';
 import {
@@ -6,14 +7,11 @@ import {
   EHintLevel,
   ELearnStep,
   type IAttempt,
-  type ISession,
-} from '@/core/training/types';
-import {
-  buildHintView,
-  buildLastMoveView,
   type IMoveView,
+  type ISession,
   type ISessionProgress,
-} from '@/core/training/view';
+} from '@/core/training/types';
+import { buildHintView, buildLastMoveView } from '@/core/training/view';
 import { formatCount } from '@/utils/format-count';
 
 /** The kind of message the status panel shows. It sets the alert's color and icon. */
