@@ -376,7 +376,15 @@ export function ChessBoard({
       )}
     >
       <div ref={areaRef} className="mn-board-area">
-        <div ref={elementRef} className="cg-wrap" />
+        {/* chessground keeps the board's place on screen and measures it again only on a scroll
+            or a resize. Content above can push the board down without either, and the press
+            would then land on the wrong square. Pointer down comes before chessground's own
+            mouse and touch events, so the press reads a fresh place. */}
+        <div
+          ref={elementRef}
+          className="cg-wrap"
+          onPointerDownCapture={() => apiRef.current?.state.dom.bounds.clear()}
+        />
 
         {badges && badges.length > 0 && (
           <div className="mn-board-overlay">

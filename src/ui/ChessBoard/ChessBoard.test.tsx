@@ -1,6 +1,6 @@
 import type { Api } from '@lichess-org/chessground/api';
 import type { Key } from '@lichess-org/chessground/types';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -114,6 +114,15 @@ describe('ChessBoard', () => {
 
     expect(lastApi()?.state.animation.enabled).toBe(false);
     vi.unstubAllGlobals();
+  });
+
+  it('measures the board again at the start of each press', () => {
+    const { container } = render(<ChessBoard />);
+    const clear = vi.spyOn(lastApi()!.state.dom.bounds, 'clear');
+
+    fireEvent.pointerDown(container.querySelector('cg-board')!);
+
+    expect(clear).toHaveBeenCalledOnce();
   });
 
   it('colors the squares it is given', async () => {
