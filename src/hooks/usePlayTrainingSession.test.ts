@@ -15,6 +15,7 @@ import {
   type ISession,
   type ISessionStartInput,
 } from '@/core/training/types';
+import { ERepositoryErrorCode, RepositoryError } from '@/data/errors';
 import { database, sessionRepository } from '@/data/repositories';
 import { SessionRepository } from '@/data/session/session-repository';
 import { DEFAULT_SETTINGS } from '@/data/settings/settings.schema';
@@ -53,6 +54,17 @@ const renderPlay = (initial: ISession, replyDelayMs = DEFAULT_SETTINGS.replyDela
     wrapper,
     initialProps: { session: initial },
   });
+};
+
+/** Makes every save fail with the given code, or work again with null. */
+const mockSaveError = (code: ERepositoryErrorCode | null) => {
+  const save = vi.spyOn(sessionRepository, 'save');
+
+  if (code) {
+    save.mockRejectedValue(new RepositoryError(code, 'Save failed.'));
+  } else {
+    save.mockResolvedValue();
+  }
 };
 
 describe('usePlayTrainingSession', () => {
@@ -148,7 +160,6 @@ describe('usePlayTrainingSession', () => {
         const row = await database.session.get('current');
         expect(row?.current?.hint).not.toBeNull();
       });
-      expect(result.current.saveError).toBeNull();
     });
 
     it('reports a session another tab took over', async () => {
@@ -160,6 +171,61 @@ describe('usePlayTrainingSession', () => {
       act(() => result.current.dispatch({ type: 'hint' }));
 
       await waitFor(() => expect(result.current.isTakenOver).toBe(true));
+    });
+  });
+
+  describe('failed saves', () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('keeps the same error while saves fail the same way', async () => {
+      const first = new RepositoryError(ERepositoryErrorCode.StorageFull, 'First.');
+      const second = new RepositoryError(ERepositoryErrorCode.StorageFull, 'Second.');
+      const save = vi
+        .spyOn(sessionRepository, 'save')
+        .mockRejectedValueOnce(first)
+        .mockRejectedValueOnce(second);
+      const { result } = renderPlay(AS_WHITE);
+
+      act(() => result.current.dispatch({ type: 'hint' }));
+      await waitFor(() => expect(result.current.saveError).toBe(first));
+
+      act(() => result.current.dispatch({ type: 'hint' }));
+      // The hook handles the second failure before this test does, as it awaited it first.
+      await act(async () => {
+        await (save.mock.results[1]?.value as Promise<void>).catch(() => {});
+      });
+
+      expect(result.current.saveError).toBe(first);
+    });
+
+    it('changes the error when saves fail in a new way', async () => {
+      mockSaveError(ERepositoryErrorCode.Unknown);
+      const { result } = renderPlay(AS_WHITE);
+
+      act(() => result.current.dispatch({ type: 'hint' }));
+      await waitFor(() =>
+        expect(result.current.saveError?.code).toBe(ERepositoryErrorCode.Unknown),
+      );
+
+      mockSaveError(ERepositoryErrorCode.StorageFull);
+      act(() => result.current.dispatch({ type: 'hint' }));
+      await waitFor(() => {
+        expect(result.current.saveError?.code).toBe(ERepositoryErrorCode.StorageFull);
+      });
+    });
+
+    it('clears the error after a save that works', async () => {
+      mockSaveError(ERepositoryErrorCode.Unknown);
+      const { result } = renderPlay(AS_WHITE);
+
+      act(() => result.current.dispatch({ type: 'hint' }));
+      await waitFor(() => expect(result.current.saveError).not.toBeNull());
+
+      mockSaveError(null);
+      act(() => result.current.dispatch({ type: 'hint' }));
+      await waitFor(() => expect(result.current.saveError).toBeNull());
     });
   });
 });
