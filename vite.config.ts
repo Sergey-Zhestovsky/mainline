@@ -12,6 +12,9 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
+import { thirdPartyLicenses } from './scripts/third-party-licenses';
+import { SOURCE_URL, THIRD_PARTY_LICENSES_URL } from './src/utils/source-links';
+
 // The Latin subsets cover all Latin text, every weight included (variable fonts).
 const PRELOAD_FONTS = [
   '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2',
@@ -92,6 +95,11 @@ export default defineConfig({
     react(),
     tailwindcss(),
     preloadFonts(),
+    thirdPartyLicenses({
+      root: fileURLToPath(new URL('.', import.meta.url)),
+      sourceUrl: SOURCE_URL,
+      urlPath: THIRD_PARTY_LICENSES_URL,
+    }),
     VitePWA({
       registerType: 'autoUpdate',
       // Icons are precached by globPatterns below; don't add them a second time.
@@ -118,8 +126,13 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,mp3}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,mp3,txt}'],
         navigateFallback: 'index.html',
+        // Opening the license notices in a new tab is a navigation. Without this, the service
+        // worker could answer it with the app's index.html, which shows the 404 page.
+        navigateFallbackDenylist: [
+          new RegExp(`^${THIRD_PARTY_LICENSES_URL.replaceAll('.', '\\.')}$`),
+        ],
       },
     }),
   ],

@@ -4,7 +4,7 @@ import { Button } from '@/ui/Button/Button';
 import { ExternalLinkIcon } from '@/ui/icons/icons';
 import { Logo } from '@/ui/Logo/Logo';
 import { Modal, ModalClose } from '@/ui/Modal/Modal';
-import { SOURCE_URL } from '@/utils/source-links';
+import { SOURCE_URL, THIRD_PARTY_LICENSES_URL } from '@/utils/source-links';
 
 export interface IAboutDialogProps {
   /** Whether it is open. */
@@ -28,7 +28,7 @@ function ExternalLinkItem({ href, children }: IExternalLinkItemProps) {
         href={href}
         target="_blank"
         rel="noreferrer"
-        className="inline-flex items-center gap-1.5 text-body font-semibold text-link underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link"
+        className="inline-flex items-center gap-1.5 text-title-sm text-link underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link"
       >
         {children}
         <ExternalLinkIcon size={14} />
@@ -66,11 +66,12 @@ export function AboutDialog({ open, onOpenChange }: IAboutDialogProps) {
         never leave this browser.
       </p>
 
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-2.5 rounded bg-sunken px-4 py-3.5">
         <ExternalLinkItem href={SOURCE_URL}>Source code on GitHub</ExternalLinkItem>
         <ExternalLinkItem href={`${SOURCE_URL}/blob/main/LICENSE`}>
           License: GPL-3.0
         </ExternalLinkItem>
+        <ExternalLinkItem href={THIRD_PARTY_LICENSES_URL}>Third-party licenses</ExternalLinkItem>
       </ul>
 
       <p className="text-help text-muted">
