@@ -165,6 +165,7 @@ test.describe('Training session', () => {
       await training.dragMove('e2', 'e4');
 
       await expect(training.saveError).toBeVisible();
+      await expect(page.getByText('Site storage is full.')).toBeVisible();
       await expect(training.playedMoves).toHaveText(['e4', 'e5']);
       await training.dragMove('g1', 'f3');
       await expect(training.status).toContainText('Session complete');

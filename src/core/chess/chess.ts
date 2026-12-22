@@ -34,7 +34,7 @@ export const playUcis = (position: Position, ucis: readonly string[]): Position 
     const normalized = move && normalizeMove(next, move);
 
     if (!normalized || !next.isLegal(normalized)) {
-      throw new Error(`Illegal move: ${uci}`);
+      throw new Error(`Illegal move: ${uci}.`);
     }
 
     next.play(normalized);

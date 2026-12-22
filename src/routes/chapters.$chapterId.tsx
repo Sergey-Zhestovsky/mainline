@@ -10,6 +10,7 @@ import { StartSessionProvider } from '@/components/StartSession/StartSessionProv
 import { StartSessionTrigger } from '@/components/StartSession/StartSessionTrigger';
 import { ESessionType } from '@/core/training/types';
 import type { IChapterRecord } from '@/data/chapter/chapter.types';
+import { describeStorageError } from '@/data/errors';
 import { useChapter } from '@/hooks/useChapter';
 import { useChapters } from '@/hooks/useChapters';
 import { Button } from '@/ui/Button/Button';
@@ -53,9 +54,13 @@ function ChapterPage() {
     try {
       await removeChapter(deleting.id);
       await navigate({ to: '/', search: homeSearch });
-    } catch {
+    } catch (error) {
       setIsLeaving(false);
-      toast.show({ tone: 'error', title: `"${deleting.name}" could not be deleted.` });
+      toast.show({
+        tone: 'error',
+        title: `"${deleting.name}" could not be deleted`,
+        description: describeStorageError(error),
+      });
     }
   };
 

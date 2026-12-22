@@ -118,7 +118,7 @@ test.describe('Delete and export from the Chapter page', () => {
 
       await chapter.deleteDrill('1.e4 c5 2.c3');
 
-      await expect(home.toast('The drill could not be deleted.')).toBeVisible();
+      await expect(home.toast('The drill could not be deleted')).toBeVisible();
       await expect(chapter.drillRows).toHaveCount(3);
 
       await chapter.reload();
@@ -166,7 +166,9 @@ test.describe('Delete and export from the Chapter page', () => {
       await chapter.clickChapterMenuItem('Delete chapter…');
       await page.getByRole('button', { name: 'Delete chapter' }).click();
 
-      await expect(home.toast('"Italian Game" could not be deleted.')).toBeVisible();
+      await expect(home.toast('"Italian Game" could not be deleted')).toContainText(
+        'Something went wrong. Try again.',
+      );
       await expect(chapter.heading).toHaveText('Italian Game');
       await expect(chapter.drillRows).toHaveCount(3);
     });

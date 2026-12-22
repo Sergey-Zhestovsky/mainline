@@ -44,7 +44,7 @@ export const checkSyntax = (text: string): IPgnError | null => {
     const { line, column } = error.location.start;
     return {
       code: EPgnErrorCode.Syntax,
-      message: `Line ${line}, column ${column}: unexpected ${describeFound(error.found)}`,
+      message: `Line ${line}, column ${column}: unexpected ${describeFound(error.found)}.`,
       line,
       column,
     };

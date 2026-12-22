@@ -40,10 +40,9 @@ export function DiscardSessionDialog({
           Your saved session: {shownProgress.done} of {shownProgress.total} drills done.
         </p>
       )}
-      <Alert
-        tone="warning"
-        title="Your saved session will be discarded. Only one session is saved at a time."
-      />
+      <Alert tone="warning" title="Your saved session will be discarded">
+        Only one session is saved at a time.
+      </Alert>
     </ConfirmDialog>
   );
 }

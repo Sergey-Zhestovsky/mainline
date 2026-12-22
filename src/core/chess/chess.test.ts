@@ -58,7 +58,7 @@ describe('chess', () => {
     });
 
     it('throws on an illegal move', () => {
-      expect(() => playUcis(createPosition(START), ['e2e5'])).toThrow('Illegal move: e2e5');
+      expect(() => playUcis(createPosition(START), ['e2e5'])).toThrow('Illegal move: e2e5.');
     });
   });
 });

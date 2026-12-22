@@ -158,7 +158,8 @@ test.describe('Start a session from Home', () => {
 
       const warning = page.getByRole('alertdialog', { name: 'Start a new session?' });
       await expect(warning).toContainText('0 of 1 drills done');
-      await expect(warning).toContainText('Your saved session will be discarded.');
+      await expect(warning).toContainText('Your saved session will be discarded');
+      await expect(warning).toContainText('Only one session is saved at a time.');
 
       await warning.getByRole('button', { name: 'Cancel' }).click();
       await expect(warning).toBeHidden();

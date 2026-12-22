@@ -81,7 +81,7 @@ export function ChapterDrills({ chapter }: IChapterDrillsProps) {
       } catch {
         toast.show({
           tone: 'error',
-          title: 'The drill could not be exported.',
+          title: 'The drill could not be exported',
           description: 'Something went wrong. Try again.',
         });
       }
@@ -104,7 +104,7 @@ export function ChapterDrills({ chapter }: IChapterDrillsProps) {
     } catch (deleteError) {
       toast.show({
         tone: 'error',
-        title: 'The drill could not be deleted.',
+        title: 'The drill could not be deleted',
         description: describeSaveError(deleteError),
       });
     }

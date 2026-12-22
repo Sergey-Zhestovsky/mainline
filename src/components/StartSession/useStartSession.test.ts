@@ -146,7 +146,7 @@ describe('useStartSession', () => {
     expect(startTraining).not.toHaveBeenCalled();
     expect(showToast).toHaveBeenCalledWith({
       tone: 'error',
-      title: '"Open games" could not be read.',
+      title: '"Open games" could not be read',
       description: 'The drills you picked are no longer in it.',
     });
   });
@@ -169,7 +169,7 @@ describe('useStartSession', () => {
 
     expect(startTraining).not.toHaveBeenCalled();
     expect(showToast).toHaveBeenCalledWith(
-      expect.objectContaining({ tone: 'error', title: '"Open games" could not be read.' }),
+      expect.objectContaining({ tone: 'error', title: '"Open games" could not be read' }),
     );
   });
 

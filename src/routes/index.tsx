@@ -16,6 +16,7 @@ import { StartSessionTrigger } from '@/components/StartSession/StartSessionTrigg
 import { ESessionType, ETargetSide } from '@/core/training/types';
 import type { IChapterRecord } from '@/data/chapter/chapter.types';
 import { EHomeView } from '@/data/device-prefs/device-prefs.types';
+import { describeStorageError } from '@/data/errors';
 import { useChapters } from '@/hooks/useChapters';
 import { useDevicePref } from '@/hooks/useDevicePref';
 import { useHeightVariable } from '@/hooks/useHeightVariable';
@@ -219,8 +220,12 @@ function HomePage() {
     try {
       await removeChapter(chapter.id);
       setSelected([chapter.id], false);
-    } catch {
-      toast.show({ tone: 'error', title: `"${chapter.name}" could not be deleted.` });
+    } catch (error) {
+      toast.show({
+        tone: 'error',
+        title: `"${chapter.name}" could not be deleted`,
+        description: describeStorageError(error),
+      });
     }
   };
 

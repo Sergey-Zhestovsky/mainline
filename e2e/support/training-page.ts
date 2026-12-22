@@ -49,7 +49,7 @@ export class TrainingPage {
     this.retryDrillButton = this.panel.getByRole('button', { name: 'Retry drill' });
     this.endButton = this.board.getByRole('button', { name: 'End session' });
     this.endDialog = page.getByRole('alertdialog', { name: 'End this session?' });
-    this.saveError = page.getByText('The session could not be saved.');
+    this.saveError = page.getByText('The session could not be saved');
     this.takenOver = page.getByText('Session open in another tab');
     this.cgBoard = this.board.locator('cg-board');
   }

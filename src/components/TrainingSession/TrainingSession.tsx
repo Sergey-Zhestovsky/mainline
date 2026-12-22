@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Board } from '@/components/Board/Board';
 import type { ISession } from '@/core/training/types';
 import { buildSessionProgress } from '@/core/training/view';
+import { describeStorageError } from '@/data/errors';
 import { usePlayTrainingSession } from '@/hooks/usePlayTrainingSession';
 import { useSettings } from '@/hooks/useSettings';
 import { useTrainingSession } from '@/hooks/useTrainingSession';
@@ -79,7 +80,11 @@ export function TrainingSession({ initial }: ITrainingSessionProps) {
     // as it fits: no wider than that width and no taller than the screen under the header. 132px is
     // the page's top and bottom padding, the progress bar and the gap below it.
     <div className="@container flex w-full flex-col gap-4 px-6 pt-6 pb-12 [--gap:--spacing(6)] lg:px-12 lg:[--gap:--spacing(10)]">
-      {saveError && <Alert tone="error" title="The session could not be saved." />}
+      {saveError && (
+        <Alert tone="error" title="The session could not be saved">
+          {describeStorageError(saveError)}
+        </Alert>
+      )}
       <div className="flex items-stretch justify-center gap-(--gap)">
         <section
           aria-label="Board"

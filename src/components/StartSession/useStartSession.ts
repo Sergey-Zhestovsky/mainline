@@ -149,7 +149,7 @@ export function useStartSession(): IUseStartSessionResult {
     if (!read.ok) {
       toast.show({
         tone: 'error',
-        title: `"${read.chapter.name}" could not be read.`,
+        title: `"${read.chapter.name}" could not be read`,
         description: read.message,
       });
 

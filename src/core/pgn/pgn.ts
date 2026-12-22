@@ -24,7 +24,7 @@ export const parsePgn = (text: string): TPgnResult => {
 
   // pgn-parser reports where an error is. Chessops builds the tree, because it keeps comments raw.
   const games = buildGames(pgn, emptyHeaders);
-  if (games.length > 1) throw new Error(`PGN parsers disagree: ${games.length} games`);
+  if (games.length > 1) throw new Error(`PGN parsers disagree: ${games.length} games.`);
 
   const game = games[0];
   if (!game?.moves.children.length) return buildNoMovesResponse();

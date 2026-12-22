@@ -24,7 +24,10 @@ export const validateRow = <T>(
   const result = v.safeParse(schema, row);
 
   if (!result.success) {
-    throw new RepositoryError(code, `Refused to write invalid data: ${v.summarize(result.issues)}`);
+    throw new RepositoryError(
+      code,
+      `Refused to write invalid data: ${v.summarize(result.issues)}.`,
+    );
   }
 
   return result.output;

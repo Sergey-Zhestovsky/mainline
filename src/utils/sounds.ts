@@ -82,7 +82,7 @@ const loadSound = async (sound: ESound) => {
   if (!buffer) {
     buffer = fetch(`${import.meta.env.BASE_URL}sounds/${sound}.mp3`)
       .then((response) => {
-        if (!response.ok) throw new Error(`Sound not found: ${sound}`);
+        if (!response.ok) throw new Error(`Sound not found: ${sound}.`);
         return response.arrayBuffer();
       })
       .then((data) => getContext().decodeAudioData(data))

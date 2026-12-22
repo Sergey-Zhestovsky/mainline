@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { ERepositoryErrorCode, RepositoryError, toRepositoryError } from './errors';
+import {
+  describeStorageError,
+  ERepositoryErrorCode,
+  RepositoryError,
+  toRepositoryError,
+} from './errors';
 
 const namedError = (name: string, extra: object = {}) => {
   return Object.assign(new Error(name), { name }, extra);
@@ -46,6 +51,17 @@ describe('errors', () => {
         expect(result).toBeInstanceOf(RepositoryError);
         expect(result).toMatchObject({ code: ERepositoryErrorCode.Unknown, cause: error });
       }
+    });
+  });
+
+  describe('describeStorageError', () => {
+    it('says when site storage is full', () => {
+      const error = new RepositoryError(ERepositoryErrorCode.StorageFull, 'Storage is full.');
+      expect(describeStorageError(error)).toBe('Site storage is full.');
+    });
+
+    it('asks to try again for any other failure', () => {
+      expect(describeStorageError(new Error('Boom.'))).toBe('Something went wrong. Try again.');
     });
   });
 });

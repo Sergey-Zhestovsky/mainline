@@ -63,7 +63,9 @@ test.describe('Delete and export a chapter', () => {
       await home.clickChapterMenuItem('Italian Game', 'Delete chapter…');
       await home.confirmDialog.getByRole('button', { name: 'Delete chapter' }).click();
 
-      await expect(home.toast('"Italian Game" could not be deleted.')).toBeVisible();
+      await expect(home.toast('"Italian Game" could not be deleted')).toContainText(
+        'Something went wrong. Try again.',
+      );
       await expect(home.row('Italian Game')).toBeVisible();
       await expect(home.countLine).toHaveText('2 chapters · 4 drills');
     });

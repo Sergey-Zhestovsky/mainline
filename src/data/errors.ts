@@ -92,3 +92,12 @@ export const toRepositoryError = (error: unknown): RepositoryError => {
     cause: error,
   });
 };
+
+/** Explains a failed save or delete in one sentence, for an alert or a toast. */
+export const describeStorageError = (error: unknown) => {
+  if (error instanceof RepositoryError && error.code === ERepositoryErrorCode.StorageFull) {
+    return 'Site storage is full.';
+  }
+
+  return 'Something went wrong. Try again.';
+};
