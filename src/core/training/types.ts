@@ -1,4 +1,7 @@
-import type { ESide, IDrill, IPly } from '@/core/pgn/types';
+import type { Role, SquareName } from 'chessops/types';
+
+import type { ESide } from '@/core/chess/types';
+import type { IDrill, IPly } from '@/core/pgn/types';
 
 /** The side a chapter is trained from. A Both chapter can be trained from either side. */
 export enum ETargetSide {
@@ -86,9 +89,6 @@ export interface IHint {
   /** The move hinted, in UCI. */
   uci: string;
 }
-
-/** A piece a pawn may become. */
-export type TPromotionRole = 'queen' | 'rook' | 'bishop' | 'knight';
 
 export enum ELearnStep {
   /** Every user move is shown in advance as an arrow. */
@@ -184,3 +184,90 @@ export type TSessionEvent =
 
 /** The plies of each candidate task's drill, by task id. An attempt checks moves against them. */
 export type TCandidateLines = ReadonlyMap<number, readonly IPly[]>;
+
+/** What a move does, as far as its sound goes. */
+export enum EMoveKind {
+  Quiet = 'quiet',
+  Capture = 'capture',
+  Castle = 'castle',
+  /** Gives check. It wins over capture and castling. */
+  Check = 'check',
+}
+
+/** The last move on the board: who played it and what it did. */
+export interface ILastMove {
+  side: ESide;
+  kind: EMoveKind;
+}
+
+export enum EMoveResult {
+  Correct = 'correct',
+  Wrong = 'wrong',
+}
+
+/** What the board shows for an attempt. */
+export interface IBoardView {
+  fen: string;
+  /** The user's side is at the bottom. */
+  orientation: ESide;
+  /** The side whose pieces may move. Null locks the board. */
+  movable: ESide | null;
+  /** Where each piece may go. Empty when the board is locked. */
+  destinations: Map<SquareName, SquareName[]>;
+  lastMove: [SquareName, SquareName] | null;
+  /** How the last move went, when the user played it. */
+  result: EMoveResult | null;
+  /** The side in check. */
+  check: ESide | null;
+  /** The hint on the user's next move, while the user is to move. */
+  hint: IHintView | null;
+}
+
+/** What a hint shows: the piece's square, or the whole move, and the words for them. */
+export interface IHintView {
+  level: EHintLevel;
+  /** The square of the piece to move. Castling moves the king. */
+  from: SquareName;
+  /** Where the piece goes. For castling, the king's square. */
+  to: SquareName;
+  /** The piece's name, such as "knight", for "Move the knight". */
+  piece: Role;
+  /** The move as written in the move list, such as "Nf3" or "O-O", for "Play Nf3". */
+  san: string;
+}
+
+/** Where the session stands, for a line such as "Drill 3 of 12". */
+export interface ISessionProgress {
+  /** The task being played, counted from 1. */
+  drillNumber: number;
+  /** The number of tasks in the session. */
+  drillCount: number;
+  /** The candidate tasks still matching the moves played. */
+  lineCount: number;
+  /** The chapter, when every candidate comes from the same one. */
+  chapterName: string | null;
+  /** The side the user plays. */
+  side: ESide;
+  /** The number of the move being played, as in the move list. The last one once complete. */
+  moveNumber: number;
+  /** The number of the last move of the shortest candidate line. */
+  minMoveCount: number;
+  /** The number of the last move of the longest candidate line. Equals the minimum for one line. */
+  maxMoveCount: number;
+}
+
+/** One move with its number, for text such as "6...e5". */
+export interface IMoveView {
+  /** The side that played the move. */
+  side: ESide;
+  /** The move's number, as in the move list. */
+  moveNumber: number;
+  /** The move as written in the move list, such as "Be3". */
+  san: string;
+}
+
+/** The author's comment on a move, with the move it belongs to, for a line such as "White · 6.Be3". */
+export interface IMoveComment extends IMoveView {
+  /** The comment itself. */
+  text: string;
+}

@@ -3,7 +3,7 @@ import { makeFen } from 'chessops/fen';
 import { parseUci } from 'chessops/util';
 import { describe, expect, it } from 'vitest';
 
-import { formatUci, playUcis, createPosition } from './chess';
+import { createPosition, extractFen4, formatUci, getMoveNumber, playUcis, splitUci } from './chess';
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const CASTLING = 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1';
@@ -18,6 +18,40 @@ describe('chess', () => {
 
     it('throws on an invalid FEN', () => {
       expect(() => createPosition('not a fen')).toThrow();
+    });
+  });
+
+  describe('extractFen4', () => {
+    it('keeps pieces, side to move, castling and en passant, and drops the move counters', () => {
+      const fen4 = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -';
+
+      expect(extractFen4(START)).toBe(fen4);
+      expect(extractFen4(START.replace('0 1', '12 40'))).toBe(fen4);
+    });
+
+    it('ignores extra whitespace', () => {
+      expect(extractFen4(`  ${START.replaceAll(' ', '  ')}  `)).toBe(extractFen4(START));
+    });
+  });
+
+  describe('getMoveNumber', () => {
+    it('counts on from the start position, White first', () => {
+      const start = createPosition(START);
+
+      expect([0, 1, 2, 3].map((index) => getMoveNumber(start, index))).toEqual([1, 1, 2, 2]);
+    });
+
+    it('counts a line that starts with Black as if White moved first', () => {
+      const start = createPosition(START.replace(' w ', ' b ').replace('0 1', '0 8'));
+
+      expect([0, 1, 2].map((index) => getMoveNumber(start, index))).toEqual([8, 9, 9]);
+    });
+  });
+
+  describe('splitUci', () => {
+    it('splits a move into its squares, leaving out the promotion piece', () => {
+      expect(splitUci('g1f3')).toEqual(['g1', 'f3']);
+      expect(splitUci('a7a8q')).toEqual(['a7', 'a8']);
     });
   });
 

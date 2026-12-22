@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { parsePgn } from '../pgn';
-import { extendLineKey, extractFen4, finishLineKey, hashFnv1a64, startLineKey } from './line-key';
+import { extendLineKey, finishLineKey, hashFnv1a64, startLineKey } from './line-key';
 
 const START_FEN4 = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -';
 const START_FEN = `${START_FEN4} 0 1`;
@@ -25,13 +25,6 @@ describe('line key', () => {
     it('hashes the UTF-8 bytes, not UTF-16 code units', () => {
       expect(hashFnv1a64('\u00e9')).not.toBe(hashFnv1a64('e\u0301'));
       expect(hashFnv1a64('\u265e')).toMatch(/^[0-9a-f]{16}$/);
-    });
-  });
-
-  describe('extractFen4', () => {
-    it('keeps pieces, side to move, castling and en passant, and drops the move counters', () => {
-      expect(extractFen4(START_FEN)).toBe(START_FEN4);
-      expect(extractFen4(START_FEN.replace('0 1', '12 40'))).toBe(extractFen4(START_FEN));
     });
   });
 

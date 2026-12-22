@@ -1,5 +1,5 @@
-import { EAttemptPhase, type IAttempt } from '@/core/training/types';
-import { describeLastMove, EMoveKind } from '@/core/training/view';
+import { EAttemptPhase, EMoveKind, type IAttempt } from '@/core/training/types';
+import { describeLastMove } from '@/core/training/view';
 import { ESound } from '@/utils/sounds';
 
 /** The sound of each kind of move. A quiet move sounds different for each side. */

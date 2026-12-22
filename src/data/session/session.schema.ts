@@ -1,6 +1,7 @@
 import * as v from 'valibot';
 
-import { EShapeColor, ESide } from '@/core/pgn/types';
+import { ESide } from '@/core/chess/types';
+import { EShapeColor } from '@/core/pgn/types';
 import {
   EAttemptPhase,
   EHintLevel,

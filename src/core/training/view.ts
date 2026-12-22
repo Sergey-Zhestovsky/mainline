@@ -2,122 +2,58 @@ import { castlingSide, normalizeMove, type Position } from 'chessops/chess';
 import { chessgroundDests } from 'chessops/compat';
 import { makeFen } from 'chessops/fen';
 import { makeSan } from 'chessops/san';
-import { isNormal, type Role, type SquareName } from 'chessops/types';
+import { isNormal, type Move } from 'chessops/types';
 import { parseUci } from 'chessops/util';
 
-import { convertColorToSide, createPosition, formatUci, playUcis } from '@/core/chess/chess';
-import type { ESide } from '@/core/pgn/types';
+import {
+  convertColorToSide,
+  createPosition,
+  formatUci,
+  getMoveNumber,
+  playUcis,
+  splitUci,
+} from '@/core/chess/chess';
+import type { TPromotionRole } from '@/core/chess/types';
 
 import {
   EAttemptPhase,
-  type EHintLevel,
   ELearnStep,
+  EMoveKind,
+  EMoveResult,
   type IAttempt,
+  type IBoardView,
+  type IHintView,
+  type ILastMove,
+  type IMoveComment,
+  type IMoveView,
   type ISession,
-  type TPromotionRole,
+  type ISessionProgress,
 } from './types';
 
-/** What a move does, as far as its sound goes. */
-export enum EMoveKind {
-  Quiet = 'quiet',
-  Capture = 'capture',
-  Castle = 'castle',
-  /** Gives check. It wins over capture and castling. */
-  Check = 'check',
+/** The last move the board shows, with the position before it. */
+interface IShownMove {
+  move: Move;
+  /** The position before the move. */
+  position: Position;
 }
 
-/** The last move on the board: who played it and what it did. */
-export interface ILastMove {
-  side: ESide;
-  kind: EMoveKind;
-}
-
-export enum EMoveResult {
-  Correct = 'correct',
-  Wrong = 'wrong',
-}
-
-/** What the board shows for an attempt. */
-export interface IBoardView {
-  fen: string;
-  /** The user's side is at the bottom. */
-  orientation: ESide;
-  /** The side whose pieces may move. Null locks the board. */
-  movable: ESide | null;
-  /** Where each piece may go. Empty when the board is locked. */
-  destinations: Map<SquareName, SquareName[]>;
-  lastMove: [SquareName, SquareName] | null;
-  /** How the last move went, when the user played it. */
-  result: EMoveResult | null;
-  /** The side in check. */
-  check: ESide | null;
-  /** The hint on the user's next move, while the user is to move. */
-  hint: IHintView | null;
-}
-
-/** What a hint shows: the piece's square, or the whole move, and the words for them. */
-export interface IHintView {
-  level: EHintLevel;
-  /** The square of the piece to move. Castling moves the king. */
-  from: SquareName;
-  /** Where the piece goes. For castling, the king's square. */
-  to: SquareName;
-  /** The piece's name, such as "knight", for "Move the knight". */
-  piece: Role;
-  /** The move as written in the move list, such as "Nf3" or "O-O", for "Play Nf3". */
-  san: string;
-}
-
-/** Where the session stands, for a line such as "Drill 3 of 12". */
-export interface ISessionProgress {
-  /** The task being played, counted from 1. */
-  drillNumber: number;
-  /** The number of tasks in the session. */
-  drillCount: number;
-  /** The candidate tasks still matching the moves played. */
-  lineCount: number;
-  /** The chapter, when every candidate comes from the same one. */
-  chapterName: string | null;
-  /** The side the user plays. */
-  side: ESide;
-  /** The number of the move being played, as in the move list. The last one once complete. */
-  moveNumber: number;
-  /** The number of the last move of the shortest candidate line. */
-  minMoveCount: number;
-  /** The number of the last move of the longest candidate line. Equals the minimum for one line. */
-  maxMoveCount: number;
-}
-
-/** One move with its number, for text such as "6...e5". */
-export interface IMoveView {
-  /** The side that played the move. */
-  side: ESide;
-  /** The move's number, as in the move list. */
-  moveNumber: number;
-  /** The move as written in the move list, such as "Be3". */
-  san: string;
-}
-
-/** The author's comment on a move, with the move it belongs to, for a line such as "White · 6.Be3". */
-export interface IMoveComment extends IMoveView {
-  /** The comment itself. */
-  text: string;
-}
-
-/** Splits a UCI move into its from and to squares. */
-const splitUci = (uci: string): [SquareName, SquareName] => {
-  return [uci.slice(0, 2) as SquareName, uci.slice(2, 4) as SquareName];
+/** Plays the attempt's moves from its start position, and then the extra ones given. */
+const replayAttempt = (attempt: IAttempt, extra: readonly string[] = []) => {
+  return playUcis(createPosition(attempt.startFen), [...attempt.played, ...extra]);
 };
 
 /**
- * Numbers a ply as the move list does, counting on from the start position's move number. A line
- * that starts with Black's move counts as if White's move came before it. Pass the start position
- * when it is already set up, since a FEN is set up again on every call.
+ * Finds the last move the board shows: the wrong move while it is on the board, otherwise the last
+ * move played. Returns null before the first move.
  */
-const getMoveNumber = (start: Position | string, plyIndex: number) => {
-  const { turn, fullmoves } = typeof start === 'string' ? createPosition(start) : start;
-  const offset = turn === 'black' ? 1 : 0;
-  return fullmoves + Math.floor((plyIndex + offset) / 2);
+const findShownMove = (attempt: IAttempt): IShownMove | null => {
+  const wrongMove = attempt.phase === EAttemptPhase.Wrong ? attempt.wrongMove : null;
+  const uci = wrongMove ?? attempt.played.at(-1);
+  const move = uci ? parseUci(uci) : undefined;
+  if (!move) return null;
+
+  const before = wrongMove ? attempt.played : attempt.played.slice(0, -1);
+  return { move, position: playUcis(createPosition(attempt.startFen), before) };
 };
 
 /**
@@ -131,7 +67,7 @@ export const buildHintView = (attempt: IAttempt, current?: Position): IHintView 
   const move = parseUci(hint.uci);
   if (!move || !isNormal(move)) return null;
 
-  const position = current ?? playUcis(createPosition(attempt.startFen), attempt.played);
+  const position = current ?? replayAttempt(attempt);
   const piece = position.board.get(move.from);
   if (!piece) return null;
 
@@ -146,8 +82,7 @@ export const buildHintView = (attempt: IAttempt, current?: Position): IHintView 
  */
 export const buildBoardView = (attempt: IAttempt): IBoardView => {
   const wrongMove = attempt.phase === EAttemptPhase.Wrong && attempt.wrongMove;
-  const start = createPosition(attempt.startFen);
-  const position = playUcis(start, wrongMove ? [...attempt.played, wrongMove] : attempt.played);
+  const position = replayAttempt(attempt, wrongMove ? [wrongMove] : []);
   const lastUci = wrongMove || attempt.played.at(-1);
   const isUserToMove = attempt.phase === EAttemptPhase.UserToMove;
 
@@ -175,18 +110,13 @@ export const buildBoardView = (attempt: IAttempt): IBoardView => {
  * move played. Returns null before the first move.
  */
 export const buildLastMoveView = (attempt: IAttempt): IMoveView | null => {
-  const wrongMove = attempt.phase === EAttemptPhase.Wrong ? attempt.wrongMove : null;
-  const uci = wrongMove ?? attempt.played.at(-1);
-  const move = uci ? parseUci(uci) : undefined;
-  if (!move) return null;
+  const shown = findShownMove(attempt);
+  if (!shown) return null;
 
-  const start = createPosition(attempt.startFen);
-  const before = wrongMove ? attempt.played : attempt.played.slice(0, -1);
-  const position = playUcis(start, before);
-
+  const { move, position } = shown;
   return {
     side: convertColorToSide(position.turn),
-    moveNumber: getMoveNumber(start, before.length),
+    moveNumber: position.fullmoves,
     san: makeSan(position, normalizeMove(position, move)),
   };
 };
@@ -197,13 +127,10 @@ export const buildLastMoveView = (attempt: IAttempt): IMoveView | null => {
  * played. Returns null before the first move.
  */
 export const describeLastMove = (attempt: IAttempt): ILastMove | null => {
-  const wrongMove = attempt.phase === EAttemptPhase.Wrong ? attempt.wrongMove : null;
-  const uci = wrongMove ?? attempt.played.at(-1);
-  const move = uci ? parseUci(uci) : undefined;
-  if (!move) return null;
+  const shown = findShownMove(attempt);
+  if (!shown) return null;
 
-  const before = wrongMove ? attempt.played : attempt.played.slice(0, -1);
-  const position = playUcis(createPosition(attempt.startFen), before);
+  const { move, position } = shown;
   const side = convertColorToSide(position.turn);
   const normalized = normalizeMove(position, move);
   const isCastle = castlingSide(position, normalized) !== undefined;
@@ -238,7 +165,7 @@ export const parseBoardMove = (
   const move = parseUci(from + to);
   if (!move || !isNormal(move)) return null;
 
-  const position = playUcis(createPosition(attempt.startFen), attempt.played);
+  const position = replayAttempt(attempt);
 
   // Add the piece after normalizing. Normalizing rewrites castling as a new move without it, and a
   // castling move would then pass as a promotion.

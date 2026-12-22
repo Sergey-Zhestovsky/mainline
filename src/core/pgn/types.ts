@@ -1,7 +1,4 @@
-export enum ESide {
-  White = 'white',
-  Black = 'black',
-}
+import type { ESide } from '@/core/chess/types';
 
 /** The colors of [%cal] and [%csl] shapes, written there as G, R, Y and B. */
 export enum EShapeColor {

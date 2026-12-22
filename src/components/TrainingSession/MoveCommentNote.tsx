@@ -1,4 +1,4 @@
-import type { IMoveComment } from '@/core/training/view';
+import type { IMoveComment } from '@/core/training/types';
 import { MessageIcon } from '@/ui/icons/icons';
 
 import { formatMove, nameSide } from './training-session';

@@ -1,4 +1,5 @@
-import type { ESide, IPly } from '@/core/pgn/types';
+import type { ESide } from '@/core/chess/types';
+import type { IPly } from '@/core/pgn/types';
 import type { ESessionOrder, ESessionType, IAttempt, ISession } from '@/core/training/types';
 
 /** One row of the sessionDrills table. It holds a drill of the saved session as it was at start. */

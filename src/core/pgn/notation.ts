@@ -1,4 +1,5 @@
-import { createPosition } from '@/core/chess/chess';
+import { createPosition, getMoveNumber } from '@/core/chess/chess';
+import { ESide } from '@/core/chess/types';
 
 import type { IDrill } from './types';
 
@@ -19,19 +20,15 @@ export interface IDrillEnd {
   moveCount: number;
 }
 
-/**
- * Numbers each ply of a drill as a move list does. A drill that starts with Black's move counts
- * as if White's move came before it.
- */
+/** Numbers each ply of a drill as a move list does. */
 const numberPlies = (drill: IDrill): INumberedPly[] => {
-  const { turn, fullmoves } = createPosition(drill.startFen);
-  const offset = turn === 'black' ? 1 : 0;
+  const start = createPosition(drill.startFen);
 
   return drill.plies.map((ply, index) => {
     return {
       san: ply.san,
-      moveNumber: fullmoves + Math.floor((index + offset) / 2),
-      isWhite: (index + offset) % 2 === 0,
+      moveNumber: getMoveNumber(start, index),
+      isWhite: ply.color === ESide.White,
     };
   });
 };

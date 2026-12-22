@@ -1,4 +1,5 @@
-import { ESide } from '@/core/pgn/types';
+import { extractFen4 } from '@/core/chess/chess';
+import { ESide } from '@/core/chess/types';
 
 import { isAttemptEvent, isLearnDone, reduceAttempt, startAttempt } from './attempt';
 import {
@@ -17,9 +18,6 @@ import {
   type TSessionEvent,
 } from './types';
 import { pickItem } from './utils';
-
-/** Cuts a FEN to its first four fields, so move counters don't make two positions differ. */
-const trimFenCounters = (fen: string) => fen.split(' ').slice(0, 4).join(' ');
 
 /** Lists the sides a chapter's drills are trained from. */
 const listTaskSides = (chapterSide: ETargetSide, sidePick: ETargetSide): ESide[] => {
@@ -87,10 +85,10 @@ const startNextAttempt = (session: ISession, random: number): ISession => {
   }
 
   const picked = pickItem(undoneTasks, random);
-  const startFen = trimFenCounters(picked.drill.startFen);
+  const startFen = extractFen4(picked.drill.startFen);
   const candidates = undoneTasks.filter((task) => {
     if (task.side !== picked.side) return false;
-    return trimFenCounters(task.drill.startFen) === startFen;
+    return extractFen4(task.drill.startFen) === startFen;
   });
 
   return {

@@ -1,4 +1,4 @@
-import type { ESide } from '@/core/pgn/types';
+import type { ESide } from '@/core/chess/types';
 
 import { LEARN_PRACTICE_RUNS } from './constants';
 import {

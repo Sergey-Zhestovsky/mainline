@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
+import { ESide } from '@/core/chess/types';
 import { parsePgn } from '@/core/pgn/pgn';
-import { ESide, type IDrill } from '@/core/pgn/types';
+import type { IDrill } from '@/core/pgn/types';
 
 import { LEARN_PRACTICE_RUNS } from './constants';
 import { canStartLearning, reduceSession, startSession } from './session';

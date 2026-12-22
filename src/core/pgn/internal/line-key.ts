@@ -3,6 +3,8 @@
 //
 // key = FNV-1a 64(extractFen4(startFen) + '|' + uci.join(' ')), as 16 lowercase hex characters.
 
+import { extractFen4 } from '@/core/chess/chess';
+
 const FNV_OFFSET = 0xcbf29ce484222325n;
 const FNV_PRIME = 0x100000001b3n;
 const MASK_64 = 0xffffffffffffffffn;
@@ -30,12 +32,6 @@ const formatHex = (state: TLineKeyState) => state.toString(16).padStart(16, '0')
 
 /** Hashes the UTF-8 bytes of `text` with 64-bit FNV-1a, as 16 lowercase hex characters. */
 export const hashFnv1a64 = (text: string) => formatHex(updateHash(FNV_OFFSET, text));
-
-/**
- * Keeps the first four FEN fields: pieces, side to move, castling and en passant. Move counters are
- * left out, so they never make two identical lines differ.
- */
-export const extractFen4 = (fen: string) => fen.trim().split(/\s+/).slice(0, 4).join(' ');
 
 /** Starts a line's key from its start position, before any move. */
 export const startLineKey = (startFen: string) =>
