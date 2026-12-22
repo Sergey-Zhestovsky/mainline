@@ -91,6 +91,7 @@ export function TrainingSession({ initial }: ITrainingSessionProps) {
             isLocked={isSessionDone}
             animationSpeed={settings.animation}
             showMoveHints={settings.moveHints}
+            playSounds={settings.sound}
           />
           <SessionBar
             drillNumber={progress.drillNumber}

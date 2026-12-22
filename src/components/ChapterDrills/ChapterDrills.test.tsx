@@ -13,6 +13,8 @@ import { summarizePgn } from '@/core/pgn/pgn-summary';
 import { ETargetSide } from '@/core/training/types';
 import type { IChapterRecord } from '@/data/chapter/chapter.types';
 import { chapterRepository, database } from '@/data/repositories';
+import { DEFAULT_SETTINGS } from '@/data/settings/settings.schema';
+import { SettingsContext } from '@/hooks/useSettings';
 
 import { ChapterDrills } from './ChapterDrills';
 
@@ -42,12 +44,14 @@ const createChapter = async (pgn = PGN): Promise<IChapterRecord> => {
   });
 };
 
-/** Shows the chapter's drills, inside the provider the page wraps them in. */
+/** Shows the chapter's drills, inside the providers the page and the app wrap them in. */
 const renderDrills = (chapter: IChapterRecord) => {
   return render(
-    <StartSessionProvider>
-      <ChapterDrills chapter={chapter} />
-    </StartSessionProvider>,
+    <SettingsContext value={{ settings: DEFAULT_SETTINGS, setSettings: vi.fn() }}>
+      <StartSessionProvider>
+        <ChapterDrills chapter={chapter} />
+      </StartSessionProvider>
+    </SettingsContext>,
   );
 };
 

@@ -10,6 +10,7 @@ import { ESessionOrder, ESessionType, ETargetSide } from '@/core/training/types'
 import type { IChapterRecord } from '@/data/chapter/chapter.types';
 import { ERepositoryErrorCode, RepositoryError } from '@/data/errors';
 import { sessionRepository } from '@/data/repositories';
+import { ESound, playSounds } from '@/utils/sounds';
 
 import { useStartSession } from './useStartSession';
 
@@ -18,6 +19,18 @@ const showToast = vi.fn();
 
 vi.mock('@/hooks/useTrainingSession', () => ({
   useTrainingSession: () => ({ start: startTraining, end: vi.fn() }),
+}));
+
+/** The sound setting the hook reads. */
+const settings = { sound: true };
+
+vi.mock('@/hooks/useSettings', () => ({
+  useSettings: () => ({ settings, setSettings: vi.fn() }),
+}));
+
+vi.mock('@/utils/sounds', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/utils/sounds')>()),
+  playSounds: vi.fn(),
 }));
 
 vi.mock('@/ui/Toast/useToast', () => ({
@@ -66,6 +79,8 @@ describe('useStartSession', () => {
   beforeEach(async () => {
     startTraining.mockReset();
     showToast.mockReset();
+    vi.mocked(playSounds).mockClear();
+    settings.sound = true;
     await sessionRepository.clear();
   });
 
@@ -171,6 +186,25 @@ describe('useStartSession', () => {
       title: 'The session could not be started',
       description: 'Site storage is full.',
     });
+    expect(playSounds).not.toHaveBeenCalled();
+  });
+
+  it('plays the session-start sound once the session starts', async () => {
+    const { result } = renderHook(() => useStartSession());
+
+    await act(() => result.current.requestStart(createRequest()));
+
+    expect(playSounds).toHaveBeenCalledWith([ESound.SessionStart]);
+  });
+
+  it('plays no sound when sounds are off', async () => {
+    settings.sound = false;
+    const { result } = renderHook(() => useStartSession());
+
+    await act(() => result.current.requestStart(createRequest()));
+
+    expect(startTraining).toHaveBeenCalled();
+    expect(playSounds).not.toHaveBeenCalled();
   });
 
   it('shows a toast and starts nothing when the PGN parser fails', async () => {

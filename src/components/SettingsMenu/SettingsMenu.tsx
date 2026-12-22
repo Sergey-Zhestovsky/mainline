@@ -108,7 +108,7 @@ export function SettingsMenu() {
         <SettingRow
           labelId={`${ids}-sound`}
           label="Sounds"
-          help="Move, correct, wrong and illegal-move sounds."
+          help="Session start, move, correct, wrong and drill-done sounds."
         >
           <Switch
             aria-labelledby={`${ids}-sound`}

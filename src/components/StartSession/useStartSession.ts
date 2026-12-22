@@ -11,8 +11,10 @@ import type { IChapterRecord } from '@/data/chapter/chapter.types';
 import { ERepositoryErrorCode, RepositoryError } from '@/data/errors';
 import { sessionRepository } from '@/data/repositories';
 import type { ISavedSessionProgress, TSavedSessionProgress } from '@/data/session/session.types';
+import { useSettings } from '@/hooks/useSettings';
 import { useTrainingSession } from '@/hooks/useTrainingSession';
 import { useToast } from '@/ui/Toast/useToast';
+import { ESound, playSounds } from '@/utils/sounds';
 
 /** What the user asked to train, with the choices from the start dropdown. */
 export interface IStartSessionRequest {
@@ -103,6 +105,7 @@ const describeStartError = (error: unknown) => {
  */
 export function useStartSession(): IUseStartSessionResult {
   const training = useTrainingSession();
+  const { settings } = useSettings();
   const toast = useToast();
   const [pendingStart, setPendingStart] = useState<IPendingStart | null>(null);
 
@@ -125,7 +128,10 @@ export function useStartSession(): IUseStartSessionResult {
       });
     } catch (error) {
       showStartFailed(error);
+      return;
     }
+
+    if (settings.sound) playSounds([ESound.SessionStart]);
   };
 
   const requestStart = async (request: IStartSessionRequest) => {

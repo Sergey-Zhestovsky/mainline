@@ -18,6 +18,8 @@ import {
   buildHintView,
   buildLastMoveView,
   buildSessionProgress,
+  describeLastMove,
+  EMoveKind,
   EMoveResult,
   findMoveComments,
   isPromotionMove,
@@ -454,6 +456,74 @@ describe('board view', () => {
     it('names the wrong move while it is on the board', () => {
       const session = play(startDrills(ITALIAN, ETargetSide.White), move('d2d4'));
       expect(lastMoveOf(session)).toEqual({ side: ESide.White, moveNumber: 1, san: 'd4' });
+    });
+  });
+
+  describe('describeLastMove', () => {
+    /** Describes the last move on the board of a session's current attempt. */
+    const describedLastMoveOf = (session: ISession) => describeLastMove(session.currentAttempt!);
+
+    /** Starts a one-line drill as White and plays it up to its last move, then that move. */
+    const playLine = (pgn: string, ucis: string[]) => {
+      return play(
+        startDrills(pgn, ETargetSide.White),
+        ...ucis.flatMap((uci, i) => (i % 2 === 0 ? [move(uci)] : [reply()])),
+      );
+    };
+
+    it('describes nothing before the first move', () => {
+      expect(describedLastMoveOf(startDrills(ITALIAN, ETargetSide.White))).toBeNull();
+    });
+
+    it("tells the user's move from the app's", () => {
+      const afterE4 = play(startDrills(ITALIAN, ETargetSide.White), move('e2e4'));
+      expect(describedLastMoveOf(afterE4)).toEqual({ side: ESide.White, kind: EMoveKind.Quiet });
+      expect(describedLastMoveOf(play(afterE4, reply()))).toEqual({
+        side: ESide.Black,
+        kind: EMoveKind.Quiet,
+      });
+    });
+
+    it('describes castling, not as the king taking its rook', () => {
+      const session = play(beforeCastling(), move('e1g1'));
+      expect(describedLastMoveOf(session)?.kind).toBe(EMoveKind.Castle);
+    });
+
+    it('describes a capture', () => {
+      const session = playLine('1. e4 d5 2. exd5 *', ['e2e4', 'd7d5', 'e4d5']);
+      expect(describedLastMoveOf(session)?.kind).toBe(EMoveKind.Capture);
+    });
+
+    it('describes an en passant capture', () => {
+      const session = playLine('1. e4 a6 2. e5 d5 3. exd6 *', [
+        'e2e4',
+        'a7a6',
+        'e4e5',
+        'd7d5',
+        'e5d6',
+      ]);
+      expect(describedLastMoveOf(session)?.kind).toBe(EMoveKind.Capture);
+    });
+
+    it('describes a capture that gives check as a check', () => {
+      const session = playLine('1. e4 e5 2. Qh5 Nc6 3. Qxf7+ *', [
+        'e2e4',
+        'e7e5',
+        'd1h5',
+        'b8c6',
+        'h5f7',
+      ]);
+      expect(describedLastMoveOf(session)?.kind).toBe(EMoveKind.Check);
+    });
+
+    it('describes the wrong move while it is on the board', () => {
+      const session = play(
+        startDrills(ITALIAN, ETargetSide.White),
+        move('e2e4'),
+        reply(),
+        move('d2d4'),
+      );
+      expect(describedLastMoveOf(session)).toEqual({ side: ESide.White, kind: EMoveKind.Quiet });
     });
   });
 });

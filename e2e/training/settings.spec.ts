@@ -34,6 +34,28 @@ const watchSlides = async (page: Page) => {
 /** Reads whether a piece slid since the watch started. */
 const readSawSlide = (page: Page) => page.evaluate(() => document.body.dataset.sawSlide === 'true');
 
+/**
+ * Records the file name of every sound the page starts, in the order it starts them. The sound
+ * still plays, so a missing file would still fail to load.
+ */
+const recordSounds = async (page: Page) => {
+  await page.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play;
+    const played: string[] = [];
+    Object.assign(window, { playedSounds: played });
+
+    HTMLMediaElement.prototype.play = function () {
+      played.push(this.src.split('/').pop() ?? '');
+      return play.call(this);
+    };
+  });
+};
+
+/** Reads the sounds the page started so far. */
+const readSounds = (page: Page) => {
+  return page.evaluate(() => (window as unknown as { playedSounds: string[] }).playedSounds);
+};
+
 test.describe('Settings on the board', () => {
   /** Saves the chapter with these settings and opens a session on it. */
   const startWith = async (
@@ -121,5 +143,80 @@ test.describe('Settings on the board', () => {
     await expect(training.playedMoves).toHaveText(['e4', 'e5']);
     await training.waitForYourMove();
     expect(await readSawSlide(page)).toBe(false);
+  });
+
+  test('plays the start sound, then each move followed by whether it was right', async ({
+    chapter,
+    home,
+    page,
+    training,
+  }) => {
+    await recordSounds(page);
+    await startWith(home, chapter, training, { sound: true });
+    await training.waitForYourMove();
+    await expect.poll(() => readSounds(page)).toEqual(['session-start.mp3']);
+
+    await training.dragMove('e2', 'e4');
+    await expect(training.playedMoves).toHaveText(['e4', 'e5']);
+    // The app answers at once, so its move may sound before the user's move is marked correct.
+    await expect
+      .poll(async () => (await readSounds(page)).toSorted())
+      .toEqual(['move-correct.mp3', 'move-opponent.mp3', 'move-self.mp3', 'session-start.mp3']);
+    const afterFirstMove = await readSounds(page);
+    expect(afterFirstMove.indexOf('move-correct.mp3')).toBeGreaterThan(
+      afterFirstMove.indexOf('move-self.mp3'),
+    );
+
+    await training.dragMove('g1', 'f3');
+    await expect(training.status).toContainText('Session complete');
+    await expect
+      .poll(async () => (await readSounds(page)).slice(4))
+      .toEqual(['move-self.mp3', 'result-good.mp3']);
+
+    for (const file of [
+      'session-start',
+      'move-self',
+      'move-correct',
+      'move-opponent',
+      'result-good',
+    ]) {
+      const response = await page.request.get(`/sounds/${file}.mp3`);
+      expect(response.ok(), file).toBe(true);
+    }
+  });
+
+  test('follows a wrong move with the incorrect sound, and plays nothing once Sounds is off', async ({
+    chapter,
+    home,
+    page,
+    training,
+  }) => {
+    await recordSounds(page);
+    await startWith(home, chapter, training, { sound: true });
+    await training.waitForYourMove();
+
+    await training.dragMove('d2', 'd4');
+    await expect(training.status).toContainText('Wrong move');
+    await expect
+      .poll(() => readSounds(page))
+      .toEqual(['session-start.mp3', 'move-self.mp3', 'move-incorrect.mp3']);
+    const response = await page.request.get('/sounds/move-incorrect.mp3');
+    expect(response.ok()).toBe(true);
+    await training.retryButton.click();
+    await training.waitForYourMove();
+
+    await home.openSettings();
+    await home.settingsPopover.getByRole('switch', { name: 'Sounds' }).click();
+    await page.keyboard.press('Escape');
+    await expect(home.settingsPopover).toBeHidden();
+
+    await training.dragMove('e2', 'e4');
+    await expect(training.playedMoves).toHaveText(['e4', 'e5']);
+    await training.waitForYourMove();
+    expect(await readSounds(page)).toEqual([
+      'session-start.mp3',
+      'move-self.mp3',
+      'move-incorrect.mp3',
+    ]);
   });
 });

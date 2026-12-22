@@ -19,6 +19,8 @@ import {
 } from '@/ui/ChessBoard/ChessBoard';
 import { cn } from '@/utils/cn';
 
+import { useBoardSounds } from './useBoardSounds';
+
 export interface IBoardProps {
   /** The attempt to show and play. */
   attempt: IAttempt;
@@ -30,6 +32,8 @@ export interface IBoardProps {
   animationSpeed?: EAnimationSpeed;
   /** Shows dots on the squares a picked-up piece may go to. Defaults to true. */
   showMoveHints?: boolean;
+  /** Plays a sound for each move, a wrong move and a finished drill. Defaults to false. */
+  playSounds?: boolean;
   /** Classes added to the board's frame. */
   className?: string;
 }
@@ -65,8 +69,11 @@ export function Board({
   isLocked = false,
   animationSpeed = EAnimationSpeed.Normal,
   showMoveHints = true,
+  playSounds = false,
   className,
 }: IBoardProps) {
+  useBoardSounds(attempt, playSounds && !isLocked);
+
   const view = useMemo(() => buildBoardView(attempt), [attempt]);
   const [promotion, setPromotion] = useState<IPendingPromotion | null>(null);
   const pendingPromotion = promotion?.attempt === attempt ? promotion : null;
