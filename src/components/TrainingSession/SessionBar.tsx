@@ -28,8 +28,12 @@ export function SessionBar({ drillNumber, doneCount, drillCount, onEnd }: ISessi
         aria-valuenow={doneCount}
         className="h-1.5 flex-1 overflow-hidden rounded-full bg-chip"
       >
-        <div className="h-full bg-accent" style={{ width: `${(doneCount / drillCount) * 100}%` }} />
+        <div
+          className="h-full bg-accent transition-[width] duration-500 ease-out motion-reduce:transition-none"
+          style={{ width: `${(doneCount / drillCount) * 100}%` }}
+        />
       </div>
+
       <ConfirmDialog
         trigger={
           <Button variant="text" size="small" icon={FlagIcon}>
