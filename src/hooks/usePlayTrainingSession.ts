@@ -7,7 +7,7 @@ import {
   type TSessionAction,
   type TSessionEvent,
 } from '@/core/training/types';
-import { ERepositoryErrorCode, RepositoryError } from '@/data/errors';
+import { ERepositoryErrorCode, type RepositoryError, toRepositoryError } from '@/data/errors';
 import { sessionRepository } from '@/data/repositories';
 
 import { useSettings } from './useSettings';
@@ -18,7 +18,10 @@ export interface IUsePlayTrainingSessionResult {
   session: ISession;
   /** Applies what the user asks of the session, such as a move or a hint. */
   dispatch: (action: TSessionAction) => void;
-  /** Why the last save failed. Null while saving works. */
+  /**
+   * Why saves fail now. Null after a save that works. It stays the same object while saves keep
+   * failing with the same code, so a change means saves started to fail, or fail in a new way.
+   */
   saveError: RepositoryError | null;
   /** True when another tab played the session after this one loaded it. This tab stops saving. */
   isTakenOver: boolean;
@@ -73,17 +76,15 @@ export function usePlayTrainingSession(initial: ISession): IUsePlayTrainingSessi
     // The session as given is saved already.
     if (session === initial) return;
 
-    // FIXME: Handle save errors properly. Each save writes the whole state, so the next move
-    // retries a failed save. Reloading the page would drop the moves not saved yet.
-    // - StorageFull: show the "Storage is full" toast with Close and Export backup.
-    // - Unavailable: show the full "Site storage is blocked" page with Reload.
-    // - SessionConflict: keep isTakenOver, which shows "Session open in another tab".
-    // - Any other code: show a short error toast.
-    // Show a toast once when saves start to fail, not on every move, and clear saveError after
-    // the next save that works.
-    sessionRepository.save(session).catch((error: unknown) => {
-      setSaveError(error instanceof RepositoryError ? error : null);
-    });
+    // Each save writes the whole state, so the next change retries a failed save.
+    sessionRepository.save(session).then(
+      () => setSaveError(null),
+      (error: unknown) => {
+        const failure = toRepositoryError(error);
+        // Keep the error from the last failed save if this one failed the same way.
+        setSaveError((current) => (current?.code === failure.code ? current : failure));
+      },
+    );
   }, [session, initial]);
 
   return {

@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { Board } from '@/components/Board/Board';
 import type { ISession } from '@/core/training/types';
 import { buildSessionProgress } from '@/core/training/view';
-import { describeStorageError } from '@/data/errors';
+import { ERepositoryErrorCode, type RepositoryError } from '@/data/errors';
 import { usePlayTrainingSession } from '@/hooks/usePlayTrainingSession';
 import { useSettings } from '@/hooks/useSettings';
 import { useTrainingSession } from '@/hooks/useTrainingSession';
@@ -11,10 +11,37 @@ import { Alert } from '@/ui/Alert/Alert';
 import { Button } from '@/ui/Button/Button';
 import { Card } from '@/ui/Card/Card';
 import { FlagIcon } from '@/ui/icons/icons';
+import { useToast } from '@/ui/Toast/useToast';
 import { formatCount } from '@/utils/format-count';
 
 import { SessionBar } from './SessionBar';
 import { TrainingPanel } from './TrainingPanel';
+
+/**
+ * Checks if a failed save gets a toast. A session taken over by another tab and blocked site
+ * storage get a full message of their own instead.
+ */
+const isToastedSaveError = (error: RepositoryError) => {
+  return (
+    error.code !== ERepositoryErrorCode.SessionConflict &&
+    error.code !== ERepositoryErrorCode.Unavailable
+  );
+};
+
+/** Converts a failed save into a toast's title and text. */
+const describeSaveError = (error: RepositoryError) => {
+  if (error.code === ERepositoryErrorCode.StorageFull) {
+    return {
+      title: 'Storage is full',
+      description: 'Export a backup and delete chapters you no longer need.',
+    };
+  }
+
+  return {
+    title: 'The session could not be saved',
+    description: 'Something went wrong. Try again.',
+  };
+};
 
 export interface ITrainingSessionProps {
   /** The session as it is saved now. */
@@ -30,6 +57,14 @@ export function TrainingSession({ initial }: ITrainingSessionProps) {
   const { session, dispatch, saveError, isTakenOver } = usePlayTrainingSession(initial);
   const { settings } = useSettings();
   const { end } = useTrainingSession();
+  const toast = useToast();
+
+  // The error changes only when saves start to fail, or fail in a new way, so the user is told
+  // once and not on every move.
+  useEffect(() => {
+    if (!saveError || !isToastedSaveError(saveError)) return;
+    toast.show({ tone: 'error', ...describeSaveError(saveError) });
+  }, [saveError, toast]);
 
   // Skip on the last drill ends the session and leaves no attempt. The board and the panel keep
   // showing the last one, locked, with every drill now done.
@@ -45,6 +80,11 @@ export function TrainingSession({ initial }: ITrainingSessionProps) {
   const handleEnd = () => {
     void end();
   };
+
+  // With site storage gone, no later move can be saved. ErrorPage handles this type of error.
+  if (saveError?.code === ERepositoryErrorCode.Unavailable) {
+    throw saveError;
+  }
 
   if (isTakenOver) {
     return (
@@ -80,11 +120,6 @@ export function TrainingSession({ initial }: ITrainingSessionProps) {
     // as it fits: no wider than that width and no taller than the screen under the header. 132px is
     // the page's top and bottom padding, the progress bar and the gap below it.
     <div className="@container flex w-full flex-col gap-4 px-6 pt-6 pb-12 [--gap:--spacing(6)] lg:px-12 lg:[--gap:--spacing(10)]">
-      {saveError && (
-        <Alert tone="error" title="The session could not be saved">
-          {describeStorageError(saveError)}
-        </Alert>
-      )}
       <div className="flex items-stretch justify-center gap-(--gap)">
         <section
           aria-label="Board"

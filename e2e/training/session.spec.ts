@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import { fillStorage } from '../support/faults';
+import { clearFaults, fillStorage } from '../support/faults';
 import { patchRawRow, restoreBackup } from '../support/seed';
 import { expect, test } from '../support/test';
 import { TrainingPage } from '../support/training-page';
@@ -158,16 +158,27 @@ test.describe('Training session', () => {
   });
 
   test.describe('when saving fails', () => {
-    test('says the session could not be saved, and play goes on', async ({ page, training }) => {
-      await expect(training.saveError).toBeHidden();
+    test('says once that storage is full, plays on, and saves again once there is room', async ({
+      home,
+      page,
+      training,
+    }) => {
       await fillStorage(page, 'session');
 
+      // The user move and the app's reply both fail to save.
       await training.dragMove('e2', 'e4');
-
-      await expect(training.saveError).toBeVisible();
-      await expect(page.getByText('Site storage is full.')).toBeVisible();
       await expect(training.playedMoves).toHaveText(['e4', 'e5']);
+
+      const toast = home.toast('Storage is full');
+      await expect(toast).toContainText('Export a backup and delete chapters you no longer need.');
+      await expect(home.toastsOfTone('error')).toHaveCount(1);
+
+      await clearFaults(page);
       await training.dragMove('g1', 'f3');
+      await expect(training.status).toContainText('Session complete');
+
+      await page.reload();
+      await expect(training.playedMoves).toHaveText(['e4', 'e5', 'Nf3']);
       await expect(training.status).toContainText('Session complete');
     });
 
