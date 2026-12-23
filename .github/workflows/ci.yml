@@ -6,9 +6,11 @@ on:
   push:
     branches: [prod]
 
+# Pushes to prod wait in line. A run is never cancelled, because a deploy that is already live
+# still has to publish its release. Of the pushes waiting, only the newest runs.
 concurrency:
   group: deploy-prod
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   # Each deploy ships a new version: its tag must not be taken by another commit, and its notes
