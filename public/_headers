@@ -1,0 +1,7 @@
+# Response headers for the Cloudflare deploy. Every other file keeps Cloudflare's default,
+# "public, max-age=0, must-revalidate" with an ETag, so index.html, sw.js and the manifest are
+# checked on every load and a new version is never missed.
+
+# Built files carry a hash of their content in their name, so a cached copy never goes stale.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

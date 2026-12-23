@@ -1,0 +1,13 @@
+// Cloudflare deploy: a Worker that only serves the built files in dist/, with no code of its own.
+// CI deploys it from the prod branch. See "Deploy" in README.md.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "mainline",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./dist",
+    // Any path that isn't a file gets index.html, so deep links and reloads open the app.
+    "not_found_handling": "single-page-application",
+  },
+}

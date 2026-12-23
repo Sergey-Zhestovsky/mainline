@@ -3,3 +3,5 @@ packages:
 
 allowBuilds:
   esbuild: true
+  # The local Workers runtime, for `wrangler dev`. Deploying static files doesn't need it.
+  workerd: false
