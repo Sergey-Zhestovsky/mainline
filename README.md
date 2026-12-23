@@ -57,7 +57,14 @@ Five layers in `src/`. Which layer may import which is in [docs/coding-guideline
 
 ## Deploy
 
-A push to `prod` runs the CI gate in GitHub Actions and deploys the static build only if it passes. The host must serve `index.html` for every path.
+The app is served by Cloudflare at https://mainline.chess-mainline.workers.dev, as a Worker that only serves the built files (Workers static assets, free plan).
+
+A push to `prod` runs the CI gate in GitHub Actions and deploys `dist/` with `wrangler deploy` only if it passes. To release, fast-forward `prod` to a commit on `main` and push it.
+
+- `wrangler.jsonc` configures the Worker. Any path that isn't a file gets `index.html`, so deep links and reloads open the app.
+- `public/_headers` caches the hashed files in `assets/` for a year. Everything else is checked on every load, so a new `sw.js` is never missed.
+- The deploy uses the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets of the `production` environment, which only `prod` can use.
+- To go back to an earlier version, run `pnpm exec wrangler rollback` with those credentials, or pick the version in the Cloudflare dashboard.
 
 ## Licence
 

@@ -16,3 +16,4 @@ stats.html
 Thumbs.db
 .vscode/*
 .idea/
+.wrangler/
