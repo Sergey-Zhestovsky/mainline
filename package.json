@@ -1,7 +1,7 @@
 {
   "name": "mainline",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Chess opening drills from your own PGN repertoire",
   "license": "GPL-3.0-only",
   "type": "module",
