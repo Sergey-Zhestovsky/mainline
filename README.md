@@ -59,7 +59,7 @@ Five layers in `src/`. Which layer may import which is in [docs/coding-guideline
 
 The app is served by Cloudflare at https://mainline.chess-mainline.workers.dev, as a Worker that only serves the built files (Workers static assets, free plan).
 
-A push to `prod` runs the CI gate in GitHub Actions and deploys `dist/` with `wrangler deploy` only if it passes. To release, fast-forward `prod` to a commit on `main` and push it.
+A push to `prod` runs the CI gate in GitHub Actions and deploys `dist/` with `wrangler deploy` only if it passes. CI then publishes the version's draft GitHub Release, which tags the commit. How to release and hotfix is in [docs/git-workflow.md](docs/git-workflow.md#releases).
 
 - `wrangler.jsonc` configures the Worker. Any path that isn't a file gets `index.html`, so deep links and reloads open the app.
 - `public/_headers` caches the hashed files in `assets/` for a year. Everything else is checked on every load, so a new `sw.js` is never missed.
