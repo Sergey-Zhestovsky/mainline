@@ -45,13 +45,15 @@ test.describe('A chapter with a long list of drills', () => {
     });
     await chapter.open('200 drills');
     await expect(chapter.metaLine).toContainText('200 drills');
+    // The count comes with the chapter, but the rows only after its PGN is parsed. End pressed
+    // before them finds nothing to scroll.
+    await expect(chapter.drillCheckbox(FIRST_DRILL)).toBeVisible();
   });
 
   test('shows the first drills at once, and the last one when scrolled to', async ({
     chapter,
     page,
   }) => {
-    await expect(chapter.drillCheckbox(FIRST_DRILL)).toBeVisible();
     expect(await chapter.drillRows.count()).toBeLessThan(60);
 
     await page.keyboard.press('End');
