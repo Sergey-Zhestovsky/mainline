@@ -251,13 +251,19 @@ export function ImportChapterDialog({ trigger }: IImportChapterDialogProps) {
     try {
       const result = await importChapter({ name, side, pgn });
 
-      if (result.ok) setIsOpen(false);
-      else setStep(buildPgnErrorStep(result.pgnError.message));
+      // On success the dialog stays in its saving state while it closes. Otherwise the name check
+      // would find the chapter just saved and show "already exists" during the close animation.
+      if (result.ok) {
+        setIsOpen(false);
+        return;
+      }
+
+      setStep(buildPgnErrorStep(result.pgnError.message));
     } catch (error) {
       setSaveError(describeSaveError(error));
-    } finally {
-      setIsSaving(false);
     }
+
+    setIsSaving(false);
   };
 
   return (
@@ -337,7 +343,8 @@ export function ImportChapterDialog({ trigger }: IImportChapterDialogProps) {
             required
             value={name}
             onValueChange={setName}
-            error={nameCheck.issue}
+            // The name was valid when saving began. While it saves, the check can see the new chapter.
+            error={isSaving ? null : nameCheck.issue}
           />
 
           <div className="flex flex-col gap-2">
